@@ -6,7 +6,8 @@
   "license": "MIT",
   "files": ["src/", "campuses/", "!campuses/*/raw", "styles.css"],
   "scripts": {
-    "data": "node tools/build-data.mjs",
+    "campus": "node tools/campus.mjs",
+    "data": "node tools/campus.mjs build iisc",
     "serve": "node tools/serve.mjs",
     "shot": "node tools/shot.mjs"
   },

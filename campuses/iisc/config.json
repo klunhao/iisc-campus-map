@@ -5,7 +5,8 @@
   "city": "Bengaluru",
   "country": "IN",
   "osm": {
-    "relation": 9676004
+    "relation": 9676004,
+    "keepTags": ["name:kn"]
   },
   "climate": "tropical-savanna",
   "links": {
