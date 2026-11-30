@@ -9,4 +9,7 @@ const pre = document.createElement('link');
 pre.rel = 'preload'; pre.as = 'fetch'; pre.crossOrigin = 'anonymous'; pre.href = `${pack}campus.json`;
 document.head.append(pre);
 const { startCampusMap } = await import('./shell.js');
-startCampusMap({ pack });
+// dev only (dev/ is not published): ?changes=1 marks what changed in the data since the last commit
+const plugins = [];
+if (new URLSearchParams(location.search).has('changes')) try { plugins.push((await import('../dev/changes.js')).changesPlugin()); } catch { /* published copy: no dev tools */ }
+startCampusMap({ pack, plugins });
