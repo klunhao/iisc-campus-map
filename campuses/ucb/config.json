@@ -1,0 +1,18 @@
+{
+ "id": "ucb",
+ "name": "University of California, Berkeley",
+ "short": "UC Berkeley",
+ "city": "Oakland",
+ "country": "US",
+ "osm": {
+  "relation": 2814221
+ },
+ "center": {
+  "lat": 37.872901,
+  "lon": -122.244066
+ },
+ "dropFromNames": [
+  "UC Berkeley"
+ ],
+ "hero": "w24024507"
+}

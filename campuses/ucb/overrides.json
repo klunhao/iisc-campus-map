@@ -1,0 +1,84 @@
+{
+ "buildings": {
+  "w26133946": {
+   "kind": "academic",
+   "use": "academic",
+   "source": "building name in OSM (raw/osm_campus.json): \"Advanced Light Source\""
+  },
+  "w109192582": {
+   "kind": "admin",
+   "use": "office",
+   "source": "building name in OSM (raw/osm_campus.json): \"Residential & Student Services Building\""
+  },
+  "w109193444": {
+   "kind": "academic",
+   "use": "academic",
+   "source": "building name in OSM (raw/osm_campus.json): \"88-Inch Cyclotron\""
+  },
+  "w128467267": {
+   "kind": "utility",
+   "use": "other",
+   "source": "building name in OSM (raw/osm_campus.json): \"Recreation Maintenance\""
+  },
+  "w38896009": {
+   "kind": "academic",
+   "use": "academic",
+   "source": "building name in OSM (raw/osm_campus.json): \"Molecular Foundry\""
+  },
+  "w277862589": {
+   "kind": "utility",
+   "use": "other",
+   "source": "building name in OSM (raw/osm_campus.json): \"Shipping and Receiving\""
+  },
+  "w24025427": {
+   "kind": "admin",
+   "use": "office",
+   "source": "building name in OSM (raw/osm_campus.json): \"Alumni House\""
+  },
+  "w737094012": {
+   "kind": "academic",
+   "use": "academic",
+   "source": "building name in OSM (raw/osm_campus.json): \"ALS User Support Building\""
+  },
+  "w69020842": {
+   "kind": "amenity",
+   "use": "club",
+   "source": "building name in OSM (raw/osm_campus.json): \"Haas Clubhouse\""
+  },
+  "w128467263": {
+   "kind": "utility",
+   "use": "other",
+   "source": "building name in OSM (raw/osm_campus.json): \"Steam Plant\""
+  },
+  "w277859337": {
+   "kind": "amenity",
+   "use": "amenity",
+   "source": "building name in OSM (raw/osm_campus.json): \"Health Services\""
+  },
+  "w109191196": {
+   "kind": "amenity",
+   "use": "sports",
+   "source": "building name in OSM (raw/osm_campus.json): \"Bancroft Dance Studio\""
+  },
+  "w128467253": {
+   "kind": "amenity",
+   "use": "amenity",
+   "source": "building name in OSM (raw/osm_campus.json): \"Child Care\""
+  },
+  "w118112324": {
+   "kind": "academic",
+   "use": "academic",
+   "source": "building name in OSM (raw/osm_campus.json): \"Berkeley Haas Entrepreneurship Hub\""
+  },
+  "w109191619": {
+   "kind": "admin",
+   "use": "office",
+   "source": "building name in OSM (raw/osm_campus.json): \"Architects & Engineers\""
+  },
+  "r21101303": {
+   "kind": "academic",
+   "use": "academic",
+   "source": "building name in OSM (raw/osm_campus.json): \"Main Stacks\""
+  }
+ }
+}
