@@ -1,0 +1,34 @@
+name: Add a photo
+description: A photo of a building or place for its info card.
+labels: [photo]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Photos must be yours, or already openly licensed (for example on [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Indian_Institute_of_Science)). The easiest way: upload your own photo to Wikimedia Commons and paste its link here.
+  - type: input
+    id: place
+    attributes:
+      label: Which place?
+      placeholder: JRD Tata Memorial Library (w37931109)
+    validations:
+      required: true
+  - type: textarea
+    id: photo
+    attributes:
+      label: The photo
+      description: Drag it here, or paste its Wikimedia Commons link.
+    validations:
+      required: true
+  - type: input
+    id: credit
+    attributes:
+      label: Credit
+      description: The name to show under the photo.
+  - type: checkboxes
+    id: licence
+    attributes:
+      label: Licence
+      options:
+        - label: I took this photo and share it under CC BY-SA 4.0, or it is already openly licensed (CC0, CC BY, CC BY-SA) and I linked its source.
+          required: true

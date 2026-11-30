@@ -2,6 +2,10 @@
 // what you can do next. Desktop: a paper card under the search box. Phones: a bottom sheet that
 // can be dragged down to close.
 //
+// Photos (handlers.photos, src/photos.js) come in a strip under the facts once they are known,
+// each with its credit and licence; a photo opens its source page. At the foot a link opens
+// "Help make this map" about this place (handlers.contribute).
+//
 // Action buttons come from the shell's registry (ui.onAction): 'directions' and 'floors' are
 // placed first with their own icons; any other registered action follows with its label.
 import { h, ICON, glyphFor } from './dom.js';
@@ -79,6 +83,27 @@ export function createCard({ palette, handlers, actions, styleOf }) {
       h('span', { class: 'near-go', html: ICON.chevron })));
   }
 
+  // the photo strip: filled in when the place's photos are known, if the card still shows it
+  function photoStrip(e) {
+    const sec = h('div', { class: 'sec photos', hidden: true });
+    Promise.resolve(handlers.photos?.(e)).then((list) => {
+      if (current !== e || !list?.length) return;
+      const H = 128;
+      sec.append(h('ul', { class: 'photo-strip', 'aria-label': 'Photos' }, list.map((p) => {
+        const w = p.w && p.h ? Math.round((H * p.w) / p.h) : H;
+        const lic = p.licenseUrl ? h('a', { href: p.licenseUrl, target: '_blank', rel: 'noopener license' }, p.license) : p.license;
+        return h('li', { style: `width:${w}px` }, h('figure', {},
+          h('a', { href: p.source, target: '_blank', rel: 'noopener', title: 'The full photo and its licence' },
+            h('img', { src: p.src, alt: p.caption || '', width: w, height: H, loading: 'lazy', decoding: 'async' })),
+          h('figcaption', {},
+            h('span', { class: 'cap', title: p.caption || null }, [p.caption, p.year].filter(Boolean).join(', ')),
+            h('span', { class: 'by' }, p.author ? `${p.author} · ` : '', lic))));
+      })));
+      sec.hidden = false;
+    }).catch((err) => console.error('photos failed:', err));
+    return sec;
+  }
+
   function show(e, o = {}) {
     opts = o; current = e;
     el.replaceChildren();
@@ -119,12 +144,15 @@ export function createCard({ palette, handlers, actions, styleOf }) {
         h('h2', { class: `card-title${e.name ? '' : ' unnamed'}` }, title(e))),
       f.length ? h('p', { class: 'facts' }, f.join(' · ')) : null,
       blurb ? h('p', { class: 'blurb' }, blurb) : null,
+      photoStrip(e),
       inside ? h('div', { class: 'sec' }, h('p', { class: 'sec-label' }, 'Inside'),
         h('ul', { class: 'chips' }, inside.slice(0, 8).map(i => h('li', { title: i.name }, i.name.replace(/^(the )?department of /i, ''))), inside.length > 8 ? h('li', { class: 'more' }, `+${inside.length - 8} more`) : null)) : null,
       near.length ? h('div', { class: 'sec' }, h('p', { class: 'sec-label' }, e.type === 'road' ? 'Along it' : 'Nearby'),
         h('ul', { class: 'near' }, near.map(n => row(n.e, n.min)))) : null,
       h('div', { class: 'card-actions' }, btns,
         osm ? h('a', { class: 'link', href: osm, target: '_blank', rel: 'noopener', title: 'This place on OpenStreetMap' }, 'OSM ', h('span', { html: ICON.out })) : null),
+      handlers.contribute ? h('p', { class: 'card-foot' }, 'Know this place? ',
+        h('button', { class: 'linkish', type: 'button', 'data-contribute': '', onclick: () => handlers.contribute(e) }, 'Add details, a photo or a fix')) : null,
     ].filter(Boolean));
     el.hidden = false;
     el.scrollTop = 0;

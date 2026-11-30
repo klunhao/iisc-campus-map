@@ -20,11 +20,13 @@
 //   ui.setView(v)  ui.setDetail(level, now?)  ui.hintHome(on)  ui.setIndex(index)  ui.setAttribution(text)
 //   ui.setLoading(text, { cover })  ui.toast(text, ms)  ui.disable3d(reason)  ui.focusSearch()
 //   ui.setQuery(text)  ui.closePopups() -> true when one was open  ui.isTyping()
+//   ui.contribute(entry | null)          open "Help make this map", about that place
 //   ui.setKey(data, index) -> key        the map key and index panel (key.js) and its round button;
 //                                         handlers group(use) markers(list) colourBy(mode) for it
 import { search, shortName } from './search.js';
 import { h, ICON, compassSvg, homeSvg, glyphSvg, glyphFor, markMatch } from './dom.js';
 import { createCard } from './card.js';
+import { createContribute } from './contribute.js';
 import { createKey } from './key.js';
 
 export function applyPalette(palette) {
@@ -171,6 +173,8 @@ export function createUI(root, { palette, handlers }) {
       locate: (e) => handlers.locate?.(e) || '',
       near: (e) => { try { return handlers.near?.(e) || []; } catch (err) { console.error(err); return []; } },
       along: (e) => { try { return handlers.along?.(e) || []; } catch (err) { console.error(err); return []; } },
+      photos: (e) => handlers.photos?.(e) || [],
+      contribute: handlers.feedback ? (e) => openContribute(e) : null,
     },
   });
   // the card's box without its slide-in (offsets ignore transforms); null while it is not laid out
@@ -252,7 +256,9 @@ export function createUI(root, { palette, handlers }) {
     h('p', {}, h('span', { class: 'help-ico', html: keyBtn.innerHTML }), ' The map key: what the colours mean, and every department, hostel and canteen by group.'),
     detailRow,
     touch ? null : h('p', { class: 'keys' }, [['/', 'search'], ['Esc', 'back'], ['N', 'north up'], ['H', 'whole campus']].map(([k, t]) => h('span', {}, h('kbd', {}, k), ` ${t}`))),
-    h('p', { class: 'credit' }, 'Drawn in code from open map data. ', credit));
+    handlers.feedback ? h('p', { class: 'feedback' }, 'Know something the map doesn\'t? ',
+      h('button', { class: 'linkish', type: 'button', 'data-contribute': '', onclick: () => openContribute(null) }, 'Help make this map')) : null,
+    h('p', { class: 'credit' }, 'Drawn in code from open map data. ', credit, '. Photos from Wikimedia Commons, credited on each.'));
   let key = null;
   keyBtn.addEventListener('click', () => { if (!key) return; key.toggle(); keyBtn.setAttribute('aria-expanded', String(key.isOpen)); root.classList.toggle('has-key', key.isOpen); if (key.isOpen) setHelp(false); });
   const setHelp = (open) => { help.hidden = !open; helpBtn.setAttribute('aria-expanded', String(open)); root.classList.toggle('has-help', open); };
@@ -263,7 +269,8 @@ export function createUI(root, { palette, handlers }) {
   const attribution = h('p', { class: 'attribution cartouche' },
     h('span', { class: 'cart-title' }, 'Indian Institute of Science'),
     h('span', { class: 'cart-sub' }, h('span', { class: 'cart-city' }, 'Bengaluru'), h('span', { class: 'cart-dot' }, ' · '),
-      h('a', { href: 'https://www.openstreetmap.org/copyright', target: '_blank', rel: 'noopener' }, '© OpenStreetMap contributors')));
+      h('a', { href: 'https://www.openstreetmap.org/copyright', target: '_blank', rel: 'noopener' }, '© OpenStreetMap contributors'),
+      handlers.feedback ? [h('span', { class: 'cart-dot' }, ' · '), h('button', { class: 'linkish cart-help', type: 'button', 'data-contribute': '', onclick: () => openContribute(null) }, 'Contribute')] : null));
   const frameEl = h('div', { class: 'frame', 'aria-hidden': 'true' });
   const loaderText = h('p', { class: 'loader-text' }, 'Drawing the campus');
   const loader = h('div', { class: 'loader', role: 'status' },
@@ -272,8 +279,22 @@ export function createUI(root, { palette, handlers }) {
   const toastEl = h('div', { class: 'toast paper', role: 'status', hidden: true });
   let toastTimer;
 
+  // ---------------------------------------------------------------- help make this map (contribute.js)
+  const contribute = handlers.feedback ? createContribute({ topics: handlers.topics || [], repos: handlers.repos || {}, link: (e, t) => handlers.feedback(e, t) }) : null;
+  function openContribute(e) { if (!contribute) return; setHelp(false); key?.close(); contribute.open(e); }
+  // the sticker: an invitation on the bare map (hidden while a card or a panel is up); × puts it
+  // away in this browser, the caption's Contribute link stays
+  const STICKER_KEY = 'campus-map.sticker';
+  let stickerOff = false;
+  try { stickerOff = localStorage.getItem(STICKER_KEY) === 'off'; } catch {}
+  const sticker = contribute && !stickerOff ? h('div', { class: 'contrib-sticker' },
+    h('button', { class: 'sticker-go', type: 'button', 'data-contribute': '', onclick: () => openContribute(null) },
+      h('span', { class: 'sticker-ico', html: ICON.pencil }), h('span', {}, h('b', {}, 'Know the campus?'), ' Help map it')),
+    h('button', { class: 'sticker-x', type: 'button', 'aria-label': 'Hide this', title: 'Hide this', html: ICON.close,
+      onclick: () => { sticker.remove(); try { localStorage.setItem(STICKER_KEY, 'off'); } catch {} } })) : null;
+
   const top = h('div', { class: 'top' }, searchEl, switchEl);
-  root.append(frameEl, top, card.el, help, controls, attribution, toastEl, loader);
+  root.append(frameEl, top, card.el, help, controls, attribution, ...(contribute ? [contribute.el] : []), ...(sticker ? [sticker] : []), toastEl, loader);
 
   import('../world3d/buildings/style.js').then((m) => {
     styleOf = m.styleOf;
@@ -357,9 +378,11 @@ export function createUI(root, { palette, handlers }) {
       let was = false;
       if (!help.hidden) { setHelp(false); was = true; }
       if (key?.isOpen) { key.close(); was = true; }
+      if (contribute?.isOpen) { contribute.close(); was = true; }
       if (!list.hidden) { closeResults(); input.blur(); was = true; }
       return was;
     },
     isTyping: () => document.activeElement === input,
+    contribute: (e) => openContribute(e || null),
   };
 }

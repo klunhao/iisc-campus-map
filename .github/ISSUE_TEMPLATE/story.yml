@@ -1,0 +1,25 @@
+name: More details or history
+description: What happens in a place, its timings, who is inside, or its story.
+labels: [details]
+body:
+  - type: input
+    id: place
+    attributes:
+      label: Which place?
+      description: Its name as the map shows it. The link from a place's card fills this in.
+      placeholder: Main Building (w93585381)
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What should the map say?
+      description: A line or two a visitor would find useful, or a bit of its history.
+      placeholder: "The reading room is open 8 am to midnight, also on weekends."
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Where is this from?
+      description: A link, a plaque, a book, or "I work there". Please write it in your own words rather than copying text.

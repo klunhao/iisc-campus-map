@@ -1,0 +1,14 @@
+name: Idea or bug
+description: Something that doesn't work, or an idea for the map.
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, or what's the idea?
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Device and browser
+      placeholder: Android phone, Chrome

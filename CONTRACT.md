@@ -103,7 +103,8 @@ Reference material: `ref/landmarks.md` (architectural notes of key buildings, fr
 
 ## Rules
 
-- No external image, texture, font, model or HDR files. Textures, if any, are generated in code (canvas or shader).
+- No external image, texture, font, model or HDR files in the 3D world or the 2D map. Textures, if any, are generated in code (canvas or shader).
+- The one place for real photos is the info card: `data/photos.json` (place id → list of `{ src, w, h, caption, year, author, license, source }`) and `data/photos/*.webp` (at most 640 px on the long side). Only openly licensed photos (CC0, CC BY, CC BY-SA), each credited in the card with author, licence and a link to its source page. They load only when a card with photos opens. Official IISc maps and photos are not openly licensed: use them as facts, never ship them.
 - No new npm dependencies without a strong reason (three addons are fine).
 - Performance budget: under ~150 draw calls on the default view; trees and repeated items instanced.
 - Every module must work if another module is still a stub.

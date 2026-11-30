@@ -1,6 +1,6 @@
 # IISc Campus Map
 
-An illustrated 3D world and 2D map of the [Indian Institute of Science](https://iisc.ac.in), Bengaluru, drawn entirely in code from OpenStreetMap data. No image, texture or model files: every building, tree, gate and road is generated with three.js from the map data.
+An illustrated 3D world and 2D map of the [Indian Institute of Science](https://iisc.ac.in), Bengaluru, drawn entirely in code from OpenStreetMap data. No image, texture or model files in the map itself: every building, tree, gate and road is generated with three.js from the map data. The only pictures are openly licensed photos in a place's info card, credited there.
 
 **Live: https://klunhao.github.io/iisc-campus-map/**
 
@@ -55,10 +55,10 @@ The plugin hooks (`setup`, `select`, `afterView`, `url`, `escape`, …) are list
 
 ## Contributing
 
-Issues and pull requests are welcome. Before opening one:
+Issues and pull requests are welcome. To report a wrong place or add a photo, see [CONTRIBUTING.md](CONTRIBUTING.md) (no code needed). For code changes:
 
 - Check your change with the headless screenshot tool and look at the result: `node tools/shot.mjs "index.html?view=3d" .shots/check.png` (exit code 1 means a console error). It needs Chrome for Testing (`npx playwright install chromium`, or set `CHROME=/path/to/chrome`).
-- Keep it simple, clean and fast: no asset files, no new dependencies without a strong reason, and stay inside the draw-call budgets in `CONTRACT.md`.
+- Keep it simple, clean and fast: no asset files in the map (photos only in the card, see CONTRIBUTING.md), no new dependencies without a strong reason, and stay inside the draw-call budgets in `CONTRACT.md`.
 - Never invent or move buildings: fix the data in OpenStreetMap or in `data/overrides.json`, with a source.
 
 ## Licence

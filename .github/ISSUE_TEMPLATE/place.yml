@@ -1,0 +1,22 @@
+name: Wrong or missing place
+description: A building, department, canteen or gate that is wrong, misnamed, misplaced or missing.
+labels: [data]
+body:
+  - type: input
+    id: place
+    attributes:
+      label: Which place?
+      description: Its name as the map shows it. The link from a place's card fills this in.
+      placeholder: Main Building (w93585381)
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong or missing?
+      placeholder: The canteen moved to the ground floor of the E-Block in 2025.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: How do you know?
+      description: A link, a photo, a sign, or "I was there on <date>". Please don't copy from the official IISc maps or other copyrighted sources; say what you saw instead.

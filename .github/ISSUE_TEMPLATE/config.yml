@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Directions, walk mode or floor plans
+    url: https://github.com/klunhao/iisc-campus-app/issues/new
+    about: Those features live in iisc-campus-app.

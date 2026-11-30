@@ -1,7 +1,9 @@
 // The map shell: both views (3D world, 2D map), search, the info card, camera, URL state.
 // Both views are created lazily and kept alive; selection and camera carry over.
 //
-//   startCampusMap({ dataUrl = 'data/campus.json', plugins = [] }) -> Promise<app>
+//   startCampusMap({ dataUrl = 'data/campus.json', plugins = [], feedbackForm }) -> Promise<app>
+//   Photos for the card are read from photos.json next to the data (src/photos.js). feedbackForm:
+//   the form behind "Help make this map" (src/feedback.js; default FEEDBACK_FORM there).
 //
 // URL: ?view=3d|2d &b=<buildingId> &p=<poi/area/road id> &cam=<x,y,span | preset | name>
 //      &q=low|medium|high  force a detail tier (else the Detail choice kept in this browser, else Auto)
@@ -36,10 +38,12 @@ import { createMap2D } from './map2d/map2d.js';
 import { palette } from './palette.js';
 import { buildIndex, search, nearby, along, makeLocator } from './ui/search.js';
 import { createUI } from './ui/ui.js';
+import { createPhotos } from './photos.js';
+import { FEEDBACK_FORM, REPOS, TOPICS, feedbackLink } from './feedback.js';
 import { detectDevice, isTier, tierRank } from './world3d/tier.js';
 import { startPlacement } from './world3d/nature/place-async.js';
 
-export async function startCampusMap({ dataUrl = 'data/campus.json', plugins = [] } = {}) {
+export async function startCampusMap({ dataUrl = 'data/campus.json', plugins = [], feedbackForm = FEEDBACK_FORM } = {}) {
 
 const timing = (window.__timing = {});
 const mark = (k) => { if (!(k in timing)) timing[k] = Math.round(performance.now()); };
@@ -106,6 +110,7 @@ const busy = () => some('busy');
 // a 3D start: fetch the world, the street furniture and (above the low tier) campus life while the data loads
 if (state.view === '3d' && webglOk) { load('world'); if (on('props')) load('props'); if (on('life') && startTier !== 'low') load('life'); }
 
+const photos = createPhotos(new URL('photos.json', new URL(dataUrl, location.href)).href);
 const ui = createUI(elUi, {
   palette,
   handlers: {
@@ -116,6 +121,9 @@ const ui = createUI(elUi, {
     locate: (e) => (e ? (e.loc ??= locate(e)) : ''),
     near: (e) => nearby(index, e, 3),
     along: (e) => along(index, e, 4),
+    photos: (e) => photos.of(e),
+    feedback: (e, topic) => feedbackLink(feedbackForm, e, topic),
+    topics: TOPICS, repos: REPOS,
     home: () => goHome(),
     north: () => northUp(),
     center: () => { const c = getCam(); return c ? [c.x, c.y] : null; },

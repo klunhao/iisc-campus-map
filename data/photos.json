@@ -1,0 +1,215 @@
+{
+ "_about": "Photos shown in the info card, by place id (data/campus.json). Files are in photos/, WebP, at most 640 px on the long side. Each one is openly licensed: keep the author, licence and source page with it. See CONTRIBUTING.md.",
+ "w93585381": [
+  {
+   "src": "photos/main-building-front.webp",
+   "w": 640,
+   "h": 360,
+   "caption": "The front, from the lawn",
+   "year": 2026,
+   "author": "Akshat9961",
+   "license": "CC BY 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:IISC_Bengaluru.jpg"
+  },
+  {
+   "src": "photos/main-building-tower.webp",
+   "w": 640,
+   "h": 480,
+   "caption": "The tower and the north front",
+   "year": 2022,
+   "author": "Pravega",
+   "license": "CC0",
+   "source": "https://commons.wikimedia.org/wiki/File:IISC_Bangalore_01.jpg"
+  },
+  {
+   "src": "photos/main-building-centre.webp",
+   "w": 640,
+   "h": 427,
+   "caption": "The centre bay",
+   "year": 2010,
+   "author": "Pp391",
+   "license": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:IISc_Main_Building.jpg"
+  },
+  {
+   "src": "photos/main-building-window.webp",
+   "w": 640,
+   "h": 640,
+   "caption": "The great window, from inside",
+   "year": 2023,
+   "author": "Shyamal L.",
+   "license": "CC0",
+   "source": "https://commons.wikimedia.org/wiki/File:IISc_central_office_2.jpg"
+  },
+  {
+   "src": "photos/main-building-corridor.webp",
+   "w": 640,
+   "h": 427,
+   "caption": "A ground floor corridor",
+   "year": 2010,
+   "author": "Pp391",
+   "license": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Corridors_of_Main_IISc_Building.jpg"
+  }
+ ],
+ "w37931109": [
+  {
+   "src": "photos/library-front.webp",
+   "w": 640,
+   "h": 480,
+   "caption": "The library",
+   "year": 2022,
+   "author": "Pravega",
+   "license": "CC0",
+   "source": "https://commons.wikimedia.org/wiki/File:Library_building_at_IISC_Bangalore.jpg"
+  },
+  {
+   "src": "photos/library-side.webp",
+   "w": 640,
+   "h": 640,
+   "caption": "From the road",
+   "year": 2022,
+   "author": "Shyamal",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:IISc_library.jpg"
+  }
+ ],
+ "w103539128": [
+  {
+   "src": "photos/tata-auditorium-hall.webp",
+   "w": 640,
+   "h": 480,
+   "caption": "The hall",
+   "year": 2013,
+   "author": "Dcrjsr",
+   "license": "CC BY 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Tata_Auditorium_Indian_Institute_of_Science.jpg"
+  }
+ ],
+ "r9722962": [
+  {
+   "src": "photos/dese-entrance.webp",
+   "w": 640,
+   "h": 480,
+   "caption": "The entrance, when it was CEDT",
+   "year": 2009,
+   "author": "Sissssou",
+   "license": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:CEDT_IISc.JPG"
+  }
+ ],
+ "w358378471": [
+  {
+   "src": "photos/aerospace-inside.webp",
+   "w": 640,
+   "h": 480,
+   "caption": "Inside the department",
+   "year": 2011,
+   "author": "Subhojit Guharoy, Sk. Mohammadul Haque",
+   "license": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Indian_Institute_of_Science,_Aerospace_Engineering_Department.jpg"
+  }
+ ],
+ "r8727295": [
+  {
+   "src": "photos/ee-building.webp",
+   "w": 640,
+   "h": 480,
+   "caption": "The department",
+   "year": 2012,
+   "author": "Mohammadulhaque",
+   "license": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Indian_Institute_of_Science_-_Electrical_Engineering_Department.jpg"
+  }
+ ],
+ "w346811798": [
+  {
+   "src": "photos/sp-building.webp",
+   "w": 640,
+   "h": 480,
+   "caption": "The Signal Processing building",
+   "year": 2011,
+   "author": "Mohammadulhaque",
+   "license": "CC BY-SA 3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Signal_Processing_Building.jpg"
+  }
+ ],
+ "w1570323574": [
+  {
+   "src": "photos/gymkhana-2024.webp",
+   "w": 640,
+   "h": 640,
+   "caption": "The old Gymkhana, before the rebuild",
+   "year": 2024,
+   "author": "Shyamal",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:IISc_Gymkhana.jpg"
+  },
+  {
+   "src": "photos/gymkhana-2022.webp",
+   "w": 640,
+   "h": 480,
+   "caption": "The old Gymkhana",
+   "year": 2022,
+   "author": "Pravega",
+   "license": "CC0",
+   "source": "https://commons.wikimedia.org/wiki/File:IISC_Bangalore_Gymkhana.jpg"
+  }
+ ],
+ "w93585376": [
+  {
+   "src": "photos/swimming-pool.webp",
+   "w": 640,
+   "h": 480,
+   "caption": "The pool, out of use",
+   "year": 2019,
+   "author": "Shyamal",
+   "license": "CC0",
+   "source": "https://commons.wikimedia.org/wiki/File:IISc_swimming_pool.jpg"
+  }
+ ],
+ "n445607292": [
+  {
+   "src": "photos/tata-statue-door.webp",
+   "w": 640,
+   "h": 640,
+   "caption": "The statue, from the Main Building door",
+   "year": 2023,
+   "author": "Shyamal L.",
+   "license": "CC0",
+   "source": "https://commons.wikimedia.org/wiki/File:IISc_central_office.jpg"
+  },
+  {
+   "src": "photos/tata-statue-calliope.webp",
+   "w": 640,
+   "h": 640,
+   "caption": "Calliope and Minerva, on the plinth",
+   "year": 2024,
+   "author": "Shyamal",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Calliope_and_Minerva.jpg"
+  },
+  {
+   "src": "photos/tata-statue-juno.webp",
+   "w": 640,
+   "h": 640,
+   "caption": "Juno and Vulcan, on the plinth",
+   "year": 2024,
+   "author": "Shyamal",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Juno_and_Vulcan.jpg"
+  }
+ ],
+ "w378597201": [
+  {
+   "src": "photos/gulmohar-marg.webp",
+   "w": 640,
+   "h": 640,
+   "caption": "Gulmohar Marg",
+   "year": 2022,
+   "author": "Shyamal",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:IISc_2.jpg"
+  }
+ ]
+}
