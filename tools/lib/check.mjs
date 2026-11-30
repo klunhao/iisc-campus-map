@@ -2,7 +2,7 @@
 // that say how complete the data is and what to fix first). Used by build and by `campus.mjs check`.
 import fs from 'node:fs';
 import { area, same, selfIntersects, polyArea } from './geom.mjs';
-import { loadPack, campusRef, readJSON } from './pack.mjs';
+import { loadPack, campusRef, readJSON, ROOT } from './pack.mjs';
 import { validate, KINDS, USES, DETAILS } from './validate.mjs';
 
 export const SIZE_BUDGET_KB = 700;   // campus.json is fetched by phones
@@ -101,7 +101,9 @@ function todoList(id, out, config, preset, cov, problems, invalid) {
   if (!preset) T.push({ code: 'DETAIL_MISSING', id: null, what: `style.json detail.preset is not set; this campus (${size}) fits "${cov.detail}"`, fix: { file: sty, at: 'detail.preset', value: cov.detail } });
   else if (DETAILS.indexOf(preset) > DETAILS.indexOf(cov.detail)) T.push({ code: 'DETAIL_HEAVY', id: null, what: `style.json detail.preset is "${preset}" but this campus (${size}) fits "${cov.detail}"`, fix: { file: sty, at: 'detail.preset', value: cov.detail } });
   for (const b of out.buildings.filter(b => b.name && b.kind === 'other').sort(bySize)) T.push({ code: 'KIND_UNKNOWN', id: b.id, what: `${b.id}${named(b)} (${footprint(b)} m2, building=${b.tags?.building || '?'}): no rule knows what it is`, fix: { file: ovr, at: `buildings.${b.id}`, fields: { kind: `one of ${KINDS.join(', ')}`, use: `one of ${USES.join(', ')}` } } });
-  for (const b of out.buildings.filter(b => b.name && b.use === 'other' && !/^(other|utility)$/.test(b.kind)).sort(bySize)) T.push({ code: 'USE_UNKNOWN', id: b.id, what: `${b.id}${named(b)} (${footprint(b)} m2, kind ${b.kind}): use is "other"`, fix: { file: ovr, at: `buildings.${b.id}`, fields: { use: `one of ${USES.join(', ')}` } } });
+  let ovrB = {}; try { ovrB = JSON.parse(fs.readFileSync(ovr.replace(/^campuses\//, `${ROOT}/campuses/`), 'utf8')).buildings || {}; } catch {}
+  // an override that sets `use`, "other" included, is an answer: only unanswered ones are to-dos
+  for (const b of out.buildings.filter(b => b.name && b.use === 'other' && !/^(other|utility)$/.test(b.kind) && !ovrB[b.id]?.use).sort(bySize)) T.push({ code: 'USE_UNKNOWN', id: b.id, what: `${b.id}${named(b)} (${footprint(b)} m2, kind ${b.kind}): use is "other"`, fix: { file: ovr, at: `buildings.${b.id}`, fields: { use: `one of ${USES.join(', ')}` } } });
   for (const b of out.buildings.filter(b => !b.name && !b.partOf && footprint(b) >= BIG_UNNAMED).sort(bySize)) T.push({ code: 'NAME_MISSING', id: b.id, what: `${b.id} (${footprint(b)} m2, kind ${b.kind}, ${b.centroid.map(Math.round).join(', ')} m east, north of the centre): no name`, fix: { file: ovr, at: `buildings.${b.id}`, fields: { name: 'its name on the official campus map', source: 'where the name is from' } } });
   for (const b of out.buildings.filter(b => b.heightSource === 'estimate' && footprint(b) >= BIG_ESTIMATED).sort(bySize)) T.push({ code: 'HEIGHT_ESTIMATED', id: b.id, what: `${b.id}${named(b)} (${footprint(b)} m2): height ${b.height} m (${b.levels} storeys) is a guess from its size and kind`, fix: { file: ovr, at: `buildings.${b.id}`, fields: { levels: 'storeys above ground, counted from a photo (a number from 0.5 to 80)', source: 'the photo or page it was counted from' } } });
   return T;

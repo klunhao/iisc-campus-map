@@ -60,7 +60,7 @@ node tools/campus.mjs check <id> --json --all
 Each item in `todo` has a `code`, the place `id`, `what` is wrong and the `fix`: the file, the field and the allowed values. Work through them in this order:
 
 1. **`HERO_MISSING`**: set `config.json` `hero` to the campus's best-known building, the one on its postcards and in its logo. The suggestion in `fix` is only the biggest named building and is often wrong. Find the id with `node tools/campus.mjs build <id> --list`.
-2. **`KIND_UNKNOWN`, `USE_UNKNOWN`**: what the building is (a dorm is `residential` + `hostel`, a dining hall `amenity` + `food`). Evidence: its name, its OSM tags in `raw/osm_campus.json`, the university's buildings page.
+2. **`KIND_UNKNOWN`, `USE_UNKNOWN`**: what the building is (a dorm is `residential` + `hostel`, a dining hall `amenity` + `food`). Evidence: words in its name that say it ("Residence Hall", "Dining", "Apartments"), its OSM tags in `raw/osm_campus.json`, or the university's buildings page. What you remember about the campus is a lead to look up, not evidence. When the honest answer is `other`, write `"use": "other"`: that answers the to-do too.
 3. **`NAME_MISSING`**: only from a campus map or page that names that exact building.
 4. **`HEIGHT_ESTIMATED`**: storeys counted from a photo or stated on a page.
 

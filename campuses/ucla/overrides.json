@@ -21,9 +21,9 @@
       "source": "Name: UCLA Housing residence hall (Sunset Village / Hill); OSM building=yes, no further tag"
     },
     "w422876537": {
-      "kind": "residential",
-      "use": "hostel",
-      "source": "Name: UCLA Housing residence hall (Sunset Village / Hill); OSM building=yes, no further tag"
+      "kind": "amenity",
+      "use": "food",
+      "source": "Covel Commons is the Hill's dining and conference building (UCLA Housing); corrected in review: it is not a residence hall"
     },
     "w422876540": {
       "kind": "residential",
@@ -82,12 +82,12 @@
     },
     "w1081958241": {
       "kind": "amenity",
-      "use": "amenity",
+      "use": "other",
       "source": "Name: garden pavilion (OSM address Tiverton Drive, near the Botanical Garden)"
     },
     "w792359253": {
       "kind": "amenity",
-      "use": "amenity",
+      "use": "other",
       "source": "OSM tags: tourism=information, operator UCLA Transportation Services (kiosk)"
     },
     "w422876649": {
