@@ -35,7 +35,13 @@ campuses/<id>/
 }
 ```
 
-Fields are added as the work needs them (document each here). Expected additions: `osm.bbox` / `osm.way` for campuses that are not a relation; UI text (loader title, quick searches, words to drop from names such as ", IISc", department groups for the map key); `hero` (the building the home view frames).
+Shared fields every part of the engine reads the same way:
+
+- `hero`: the building id the home view and the 3D hero label are about (IISc: the Main Building).
+- `dropFromNames`: words the campus adds to its own place names, dropped when a name is shown short or searched (IISc: "IISc" in "IISc Main Gate", "Gymkhana, IISc").
+- `center`: `{ lat, lon }` of the campus, written by `campus.mjs new` (climate and sun rules can use it).
+
+Other fields are added as the work needs them (document each here). Expected additions: `osm.bbox` / `osm.way` for campuses that are not a relation; UI text (loader title, quick searches, words to drop from names such as ", IISc", department groups for the map key); `hero` (the building the home view frames).
 
 ### style.json
 
@@ -49,6 +55,6 @@ Deep-merged over the engine's defaults. Keys (to be filled by the look work): `p
 
 - Baselines (before any engine work) are in `.shots/baseline/` (not in git; copy them into a worktree if you need them): `3d-home`, `3d-main`, `3d-library`, `3d-low` (with campus life), the stills `3d-home-still`, `3d-main-still`, `3d-library-still` (`&only=buildings,landmarks,nature,props`, no people), `2d-home`, `2d-main`, `2d-era`, and `campus.json` (the built data).
 - Their URLs: `3d-home-still` = `?view=3d&q=high&only=buildings,landmarks,nature,props`; `3d-main-still` = same plus `&cam=Main%20Building`; `3d-library-still` = plus `&cam=JRD%20Tata%20Memorial%20Library`; `2d-home` = `?view=2d`; `2d-main` = `?view=2d&b=w93585381`; `2d-era` = `?view=2d&cam=Main%20Building`.
-- Take a shot: `node tools/serve.mjs` (port 8777), then `node tools/shot.mjs "<url>" out.png --wait=7000` (exit 1 = console error).
+- Take a shot: `node tools/shot.mjs "<url>" out.png --wait=7000` (it serves the repo on a free port itself; exit 1 = console error). Another pack: add `&pack=<id>` (loads `campuses/<id>/`).
 - Compare: `node tools/compare.mjs .shots/baseline/x.png out.png --diff diff.png`. 2D shots must be identical (0.000%). 3D stills vary by up to ~2% from tree sway between runs: look at the diff image; red only along tree edges is noise, red on buildings, roofs, ground or whole trees is a real change.
 - Data: `campus.json` built from the pack must be byte-identical to the baseline (`cmp`).
