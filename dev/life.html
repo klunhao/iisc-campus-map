@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Campus life (dev)</title>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+<style>
+  :root { --paper: #f3ead8; --ink: #3d3a35; }
+  html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink); overflow: hidden; }
+  #v { position: fixed; inset: 0; }
+  #hud { position: fixed; left: 10px; bottom: 10px; max-width: calc(100vw - 40px); font: 12px/1.45 ui-monospace, Menlo, monospace;
+         background: rgba(255, 250, 240, 0.86); padding: 6px 9px; border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; pointer-events: none; }
+  #hud:empty { display: none; }
+</style>
+</head>
+<body>
+<div id="v"></div>
+<div id="hud"></div>
+<script type="module">
+// Dev page for the campus-life module (owner: life). Builds the world like src/main.js
+// (ground, nature, buildings, landmarks) and adds buildLife on top.
+//   ?at=x,y,dist[,azimuth,polar]   camera (campus metres; azimuth 0 = from the south)
+//   ?mods=ground,nature,...         world modules to build (default: all + life)
+//   ?density=0..1  ?q=low|high  ?graph=1 (movement graph overlay)  ?hud=1 (stats)
+//   ?warm=seconds  (run the simulation ahead before the first frame)
+//   ?show=x,y[,angle]  every model and outfit in a row at (x, y), for close looks
+//   ?near=1        let the camera come much closer than the app allows (model checks)
+// window.world, window.life (the group) and window.lifeDebug are exposed for --eval.
+import * as THREE from 'three';
+import { createWorld } from '../src/world3d/scene.js';
+import { buildLife } from '../src/world3d/life.js';
+
+const q = new URLSearchParams(location.search);
+const mods = new Set((q.get('mods') || 'ground,nature,buildings,landmarks,life').split(','));
+// the other world modules are loaded one by one, so one that is mid-edit cannot stop this page
+const load = async (name, path) => { if (!mods.has(name)) return {}; try { return await import(path); } catch (err) { console.warn(`${name} did not load:`, err.message); mods.delete(name); return {}; } };
+const { buildGround } = await load('ground', '../src/world3d/ground.js');
+const { buildNature } = await load('nature', '../src/world3d/nature.js');
+const { buildBuildings } = await load('buildings', '../src/world3d/buildings.js');
+const { buildLandmarks, claimedIds } = await load('landmarks', '../src/world3d/landmarks.js');
+const hud = document.getElementById('hud');
+const data = await (await fetch('../data/campus.json')).json();
+const world = await createWorld(document.getElementById('v'), data);
+window.world = world;
+const time = {};
+const part = (name, fn) => {
+  if (!mods.has(name)) return null;
+  const t0 = performance.now();
+  try { const g = fn(); world.add(g); time[name] = Math.round(performance.now() - t0); return g; } catch (err) { console.error(`${name} failed:`, err); return null; }
+};
+world.ctx.skipIds = new Set(mods.has('landmarks') ? claimedIds(data) : []);
+part('ground', () => buildGround(data, world.ctx));
+part('nature', () => buildNature(data, world.ctx));
+part('buildings', () => buildBuildings(data, world.ctx));
+part('landmarks', () => buildLandmarks(data, world.ctx));
+const life = part('life', () => buildLife(data, world.ctx, { defer: false }));
+window.life = life;
+window.lifeDebug = life?.userData;
+
+if (life && q.has('density')) life.userData.setDensity(Number(q.get('density')));
+if (life && q.get('warm')) life.userData.warm?.(Number(q.get('warm')));
+
+// movement graph overlay: vehicle roads, footways, paths, steps; Transvahan stops
+if (life && q.get('graph') === '1' && life.userData.graph) {
+  const G = life.userData.graph, cols = ['#d24b3a', '#2f7fbf', '#3d9b55', '#8a4fbf'];
+  const pos = [], col = [], c = new THREE.Color();
+  for (const E of G.edges) {
+    c.set(cols[E.cls] || '#000');
+    for (let i = 1; i < E.pts.length; i++) {
+      pos.push(E.pts[i - 1][0], 0.6, -E.pts[i - 1][1], E.pts[i][0], 0.6, -E.pts[i][1]);
+      col.push(c.r, c.g, c.b, c.r, c.g, c.b);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  const lines = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ vertexColors: true, depthTest: false }));
+  lines.renderOrder = 999; lines.userData.shadow = false; lines.frustumCulled = false;
+  world.scene.add(lines);
+  const nodes = new THREE.InstancedMesh(new THREE.BoxGeometry(1.2, 1.2, 1.2), new THREE.MeshBasicMaterial({ color: '#222', depthTest: false }), G.nNodes);
+  const m4 = new THREE.Matrix4();
+  for (let n = 0; n < G.nNodes; n++) nodes.setMatrixAt(n, m4.makeTranslation(G.nodeX[n], 0.6, -G.nodeY[n]));
+  nodes.renderOrder = 999; nodes.frustumCulled = false; world.scene.add(nodes);
+}
+
+const show = (q.get('show') || '').split(',').map(Number);
+if (life && show.length >= 2 && show.every(Number.isFinite)) life.userData.showcase?.(show[0], show[1], show[2] || 0);
+if (q.get('near') === '1') {
+  const { controls, camera } = world.ctx;
+  if (controls) controls.minDistance = 4;
+  if (camera) { camera.near = 0.4; camera.updateProjectionMatrix(); }
+}
+const at = (q.get('at') || '').split(',').map(Number);
+world.ready();
+if (at.length >= 3 && at.every(Number.isFinite)) world.flyTo(at[0], at[1], { dist: at[2], ...(at.length > 3 ? { azimuth: at[3] } : {}), ...(at.length > 4 ? { polar: at[4] } : {}), immediate: true });
+if (q.get('hud') === '1') {
+  const show = () => {
+    const s = world.stats(), l = life?.userData.stats?.() || {};
+    hud.textContent = `build ms ${JSON.stringify(time)}\ncalls ${s.calls}  tris ${s.triangles}  programs ${s.programs}\nlife ${JSON.stringify(l)}`;
+  };
+  // read between frames: the renderer's counters are reset at the start of each frame
+  setInterval(show, 500); setTimeout(show, 300);
+}
+window.lifeTimes = time;
+</script>
+</body>
+</html>

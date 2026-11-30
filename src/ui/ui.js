@@ -1,0 +1,363 @@
+// App shell DOM (owner: ui): search, view switch, info card, map controls (compass, whole campus,
+// help), the help with the map key, attribution, loader and toast. No framework; colours come
+// from palette.js and reach CSS as variables.
+//
+//   createUI(root, { palette, handlers }) -> ui
+//     handlers  pick(entry)  close()  view('3d'|'2d')  showOther()  home()  north()
+//               locate(entry) -> 'On Gulmohar Marg · about 6 min walk from Main Gate'
+//               near(entry) -> [{ e, min }]   along(roadEntry) -> [entry]
+//               center() -> [x, y]  where the camera looks (alike results come nearest first)
+//               detail('auto' | 'low' | 'medium' | 'high')
+//   ui.showCard(entry | null)             the info card; the search field shows the place's name
+//   ui.onAction(name, fn, opts) -> off    a button on the card. 'directions' and 'floors' come first
+//                                         with their own icons; opts { label, icon: svg, available(entry) }
+//   ui.addControl({ name, icon, label, onClick, only3d, help }) -> button
+//                                         a round button above the compass (plugins: walk, directions);
+//                                         help: a line in the help, after the round icon
+//   ui.insets() -> { l, t, r, b }         screen px the bars, the card and a floor plan cover: frame a selection
+//                                         in what is left
+//   ui.setCompass(rad)                    camera azimuth: the needle turns so it points north
+//   ui.setView(v)  ui.setDetail(level, now?)  ui.hintHome(on)  ui.setIndex(index)  ui.setAttribution(text)
+//   ui.setLoading(text, { cover })  ui.toast(text, ms)  ui.disable3d(reason)  ui.focusSearch()
+//   ui.setQuery(text)  ui.closePopups() -> true when one was open  ui.isTyping()
+import { search, shortName } from './search.js';
+import { h, ICON, compassSvg, homeSvg, glyphSvg, glyphFor, markMatch } from './dom.js';
+import { createCard } from './card.js';
+
+export function applyPalette(palette) {
+  const s = document.documentElement.style;
+  const p = palette || {};
+  s.setProperty('--paper', p.paper || '#f3ead8');
+  s.setProperty('--ink', p.text || p.outline || '#3d3a35');
+  s.setProperty('--accent', p.highlight || '#ffb347');
+  s.setProperty('--line', p.roadEdge || '#d9c9a8');
+  s.setProperty('--sky', p.sky?.top || '#9fd3e6');
+  s.setProperty('--leaf', p.area?.wood || '#8fbf7a');
+  s.setProperty('--water', p.area?.water || '#8cc9d9');
+  s.setProperty('--roof', p.roof?.academic || '#c96f53');
+  s.setProperty('--lantern', p.lantern || '#ffd166');
+}
+
+const QUICK = [['Main Building', 'Main Building', true], ['Library', 'JRD Tata Memorial Library', true], ['Main Gate', 'IISc Main Gate', true],
+  ['Food', 'food'], ['Toilets', 'toilets'], ['ATM', 'atm']];
+
+export function createUI(root, { palette, handlers }) {
+  applyPalette(palette);
+  const P = palette || {};
+  let index = { items: [], byId: new Map() };
+  let view = '3d', can3d = true, results = [], active = -1, shown = '', current = null;
+  const touch = !!window.matchMedia?.('(hover: none)').matches;
+  const phone = window.matchMedia?.('(max-width: 640px)');
+  const actions = new Map();
+  // each building's own roof in the glyphs, once the style module (shared with the maps) is in
+  let styleOf = null;
+
+  // ---------------------------------------------------------------- search
+  const input = h('input', {
+    type: 'search', class: 'search-input', placeholder: 'Search the campus', autocomplete: 'off', spellcheck: 'false',
+    enterkeyhint: 'search', role: 'combobox', 'aria-expanded': 'false', 'aria-controls': 'results', 'aria-autocomplete': 'list',
+    'aria-label': 'Search buildings, departments and places',
+  });
+  const clearBtn = h('button', { class: 'icon-btn search-clear', type: 'button', 'aria-label': 'Clear', hidden: true, html: ICON.close });
+  const list = h('ul', { class: 'results', id: 'results', role: 'listbox', 'aria-label': 'Places', hidden: true });
+  const searchEl = h('div', { class: 'search paper' },
+    h('label', { class: 'search-row' }, h('span', { class: 'search-icon', html: ICON.search }), input, clearBtn), list);
+
+  // a press keeps the field focused, so the list stays open however long it lasts; the pick happens
+  // on click, so a finger scrolling the list never picks what it started on (a pan sends no mousedown)
+  const keepFocus = (el) => el.addEventListener('mousedown', (ev) => ev.preventDefault());
+  const chip = (label, fn) => {
+    const b = h('button', { type: 'button', class: 'chip' }, label);
+    keepFocus(b);
+    b.addEventListener('click', fn);
+    return b;
+  };
+  const quickChips = () => QUICK.map(([label, q, place]) => chip(label, () => (place ? go(q) : ask(q))));
+  const ask = (text) => { input.value = text; renderResults(); input.focus(); };
+  const go = (name) => { const e = search(index, name, 1)[0]; if (e) choose(e); };
+  const limit = () => (phone?.matches ? 6 : 7);
+
+  function subOf(e, via) {
+    const bits = [];
+    if (via) bits.push(`also called ${via}`);
+    const kind = e.short && !(e.name || '').includes(e.short) ? `${e.kindText} · ${e.short}` : e.kindText;
+    if (kind) bits.push(kind);
+    if (e.where) bits.push(e.where);
+    return bits.join(' · ');
+  }
+  function renderResults() {
+    const raw = input.value, q = raw.trim();
+    clearBtn.hidden = !raw;
+    list.replaceChildren();
+    results = []; active = -1;
+    if (!q || raw === shown) {
+      // empty (or still showing the selected place): what most visitors look for
+      if (document.activeElement !== input) return closeResults();
+      list.append(h('li', { class: 'quick', role: 'presentation' }, quickChips()));
+      return openResults();
+    }
+    let center = null;
+    try { center = handlers.center?.() || null; } catch { center = null; }
+    results = search(index, q, limit(), { near: center });
+    const via = results.via || new Map();
+    if (!results.length) {
+      list.append(h('li', { class: 'none', role: 'presentation' },
+        h('p', {}, 'Nothing called “', h('b', {}, q), '” on the map.'),
+        h('div', { class: 'quick' }, h('span', { class: 'try' }, 'Try'), quickChips().slice(0, 4))));
+      return openResults();
+    }
+    active = 0;
+    results.forEach((e, i) => {
+      const sub = subOf(e, via.get(e));
+      const li = h('li', { class: 'result', role: 'option', id: `res-${i}`, 'aria-selected': i === active ? 'true' : 'false' },
+        h('span', { class: 'glyph', html: glyphFor(e, P, styleOf) }),
+        h('span', { class: 'result-text' },
+          h('span', { class: 'result-name', html: markMatch(e.name || e.kindText, q) }),
+          sub ? h('span', { class: 'result-sub' }, sub) : null));
+      keepFocus(li);
+      li.addEventListener('click', () => choose(results[i]));
+      list.append(li);
+    });
+    openResults();
+    markActive();
+  }
+  function markActive() {
+    [...list.querySelectorAll('.result')].forEach((li, i) => li.setAttribute('aria-selected', i === active ? 'true' : 'false'));
+    if (active >= 0) { input.setAttribute('aria-activedescendant', `res-${active}`); list.querySelector(`#res-${active}`)?.scrollIntoView({ block: 'nearest' }); }
+    else input.removeAttribute('aria-activedescendant');
+  }
+  function openResults() { list.hidden = false; input.setAttribute('aria-expanded', 'true'); }
+  function closeResults() { list.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); }
+  function choose(e) {
+    if (!e) return;
+    closeResults(); input.blur();
+    handlers.pick?.(e);
+  }
+  input.addEventListener('input', renderResults);
+  input.addEventListener('focus', () => { if (input.value && input.value === shown) input.select(); renderResults(); });
+  input.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== input) closeResults(); }, 120));
+  input.addEventListener('keydown', (ev) => {
+    if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+      if (!results.length) return;
+      ev.preventDefault();
+      active = (active + (ev.key === 'ArrowDown' ? 1 : -1) + results.length) % results.length; markActive();
+    } else if (ev.key === 'Enter') { ev.preventDefault(); if (results.length) choose(results[Math.max(active, 0)]); }
+    else if (ev.key === 'Escape') {
+      ev.stopPropagation();
+      if (!list.hidden) closeResults();
+      else { if (input.value !== shown) { input.value = shown; clearBtn.hidden = !shown; } input.blur(); }
+    }
+  });
+  clearBtn.addEventListener('click', () => {
+    const wasSel = !!current && input.value === shown;
+    input.value = ''; clearBtn.hidden = true;
+    if (wasSel) handlers.close?.();
+    input.focus(); renderResults();
+  });
+
+  // ---------------------------------------------------------------- view switch
+  const b3 = h('button', { type: 'button', class: 'seg', 'aria-pressed': 'true', title: 'Illustrated 3D view', onclick: () => handlers.view?.('3d') }, '3D');
+  const b2 = h('button', { type: 'button', class: 'seg', 'aria-pressed': 'false', title: 'Flat map', onclick: () => handlers.view?.('2d') }, '2D');
+  const switchEl = h('div', { class: 'switch paper', role: 'group', 'aria-label': 'View' }, b3, b2);
+
+  // ---------------------------------------------------------------- info card
+  const card = createCard({
+    palette: P, actions, styleOf: () => styleOf,
+    handlers: {
+      pick: (e) => handlers.pick?.(e), close: () => handlers.close?.(), showOther: () => handlers.showOther?.(),
+      locate: (e) => handlers.locate?.(e) || '',
+      near: (e) => { try { return handlers.near?.(e) || []; } catch (err) { console.error(err); return []; } },
+      along: (e) => { try { return handlers.along?.(e) || []; } catch (err) { console.error(err); return []; } },
+    },
+  });
+  // the card's box without its slide-in (offsets ignore transforms); null while it is not laid out
+  // (closed, or hidden by another panel such as the directions card)
+  const cardBox = () => {
+    const el = card.el;
+    if (el.hidden || !el.offsetHeight) return null;
+    return { top: el.offsetTop, left: el.offsetLeft, right: el.offsetLeft + el.offsetWidth, width: el.offsetWidth };
+  };
+  const sheetVar = () => {
+    const r = phone?.matches ? cardBox() : null;
+    root.style.setProperty('--sheet', `${r ? Math.max(0, Math.round(root.clientHeight - r.top)) : 0}px`);
+  };
+  if (window.ResizeObserver) new ResizeObserver(sheetVar).observe(card.el);
+  // another panel can hide the card by a class on the root (directions on phones): measure again then
+  if (window.MutationObserver) new MutationObserver(sheetVar).observe(root, { attributes: true, attributeFilter: ['class'] });
+  addEventListener('resize', sheetVar);
+  function showCard(e) {
+    current = e || null;
+    card.show(current, { view, can3d });
+    root.classList.toggle('has-card', !!current);
+    sheetVar();
+    // the field names the place (short form; the whole name on hover)
+    if (document.activeElement !== input) {
+      const was = input.value === shown;
+      shown = current ? shortName(current) || current.kindText || '' : '';
+      if (current?.short && shown.length > (phone?.matches ? 22 : 32)) shown = current.short;   // "SERC" fits the field
+      if (was || current) { input.value = shown; clearBtn.hidden = !shown; }
+      input.title = current?.name || '';
+    }
+  }
+
+  // ---------------------------------------------------------------- map controls
+  const compassBtn = h('button', { class: 'ctl compass paper', type: 'button', 'aria-label': 'Turn north up', title: touch ? 'North up' : 'North up (N)', html: compassSvg(P), onclick: () => { if (view === '3d') handlers.north?.(); } });
+  const needle = compassBtn.querySelector('.needle');
+  let needleDeg = 0;
+  const homeHint = h('span', { class: 'ctl-hint paper', 'aria-hidden': 'true', hidden: true }, 'Whole campus');
+  const homeBtn = h('button', { class: 'ctl home paper', type: 'button', 'aria-label': 'Whole campus', title: touch ? 'Whole campus' : 'Whole campus (H)', html: homeSvg(P), onclick: () => { hintHome(false); handlers.home?.(); } });
+  const helpBtn = h('button', { class: 'ctl help-btn paper', type: 'button', 'aria-label': 'Help and map key', 'aria-expanded': 'false', 'aria-controls': 'help' }, '?');
+  // round buttons that plugins add (walk mode, directions) go above the compass
+  const controls = h('div', { class: 'controls' }, compassBtn, h('span', { class: 'ctl-wrap' }, homeHint, homeBtn), helpBtn);
+  const only3dBtns = [];
+  // camera azimuth (0 = looking north): the needle turns the other way so it keeps pointing north
+  function setCompass(rad) {
+    const d = Math.round((rad * 180) / Math.PI);
+    if (d !== needleDeg) { needleDeg = d; needle.setAttribute('transform', `rotate(${d})`); compassBtn.classList.toggle('turned', Math.abs(d) > 1); }
+  }
+  let hintTimer = 0;
+  function hintHome(on) {
+    clearTimeout(hintTimer);
+    homeHint.hidden = !on;
+    if (on) hintTimer = setTimeout(() => { homeHint.hidden = true; }, 4500);
+  }
+
+  // ---------------------------------------------------------------- help: how to, map key, detail
+  const R = P.buildingsRefiner || {}, ink = P.outline || '#3d3a35';
+  const key = (shape, c, name, era) => h('li', {}, h('span', { class: 'glyph', html: glyphSvg(shape, { ink, ...c }) }),
+    h('span', { class: 'lg-text' }, h('span', { class: 'lg-name' }, name), era ? h('span', { class: 'lg-era' }, era) : null));
+  // Roofs mean the same in both views: each building is drawn in the style of its generation
+  // (src/world3d/buildings/style.js, which the 2D map uses too).
+  const legend = h('ul', { class: 'legend', 'aria-label': 'Map key' },
+    key('tile', { wall: R.heritage?.walls?.[0] || P.plaster, roof: P.roofTile?.[0] || '#c96f53' }, 'Tiled roof', '1910s–50s style'),
+    key('flat', { wall: R.midcentury?.walls?.[0] || '#f1e2bd', fascia: R.midcentury?.fascia?.teal || '#5d9e9a' }, 'Flat roof', '1960s–80s style'),
+    key('modern', { wall: R.modern?.walls?.[0] || '#f5f0e7', glass: R.modern?.glassTop }, 'Tall block', 'since 2010'),
+    key('site', { roof: P.area?.construction || '#dfe0b4', edge: P.hoarding }, 'Being built'),
+    key('gate', { gate: P.gate }, 'Gate'),
+    key('area', { fill: P.area?.wood || '#8fbf7a' }, 'Woods'),
+    key('area', { fill: P.area?.water || '#8cc9d9' }, 'Water'),
+    key('pin', { fill: P.lantern, paper: P.paper }, 'Selected place'));
+  // Detail: Auto picks a tier for this device and steps down if frames are slow; Low / Medium /
+  // High stick in this browser. The note says what Auto chose.
+  const LEVEL = { auto: 'Auto', low: 'Low', medium: 'Medium', high: 'High' };
+  const detailBtns = Object.keys(LEVEL).map((lv) => h('button', { type: 'button', class: 'seg', 'aria-pressed': lv === 'auto' ? 'true' : 'false', 'data-level': lv, onclick: () => { setDetail(lv); handlers.detail?.(lv); } }, LEVEL[lv]));
+  const detailNow = h('span', { class: 'detail-now', 'aria-live': 'polite' });
+  const detailRow = h('div', { class: 'detail' }, h('span', { class: 'detail-label', id: 'detail-label' }, 'Detail'),
+    h('div', { class: 'segs', role: 'group', 'aria-labelledby': 'detail-label' }, detailBtns), detailNow);
+  function setDetail(lv, now) {
+    for (const b of detailBtns) b.setAttribute('aria-pressed', String(b.dataset.level === lv));
+    detailNow.textContent = lv === 'auto' && now ? `now ${LEVEL[now] || now}` : '';
+  }
+  const credit = h('span', {}, '© OpenStreetMap contributors (ODbL)');
+  const howText = (with3d) => (touch ? 'Drag to move, pinch to zoom.' : 'Drag to move, scroll to zoom.')
+    + (with3d ? (touch ? ' In 3D, two fingers turn and tilt.' : ' In 3D, right-drag turns and tilts.') : '');
+  const howTo = h('p', { class: 'help-first' }, howText(true));
+  const walkHelp = h('p', { hidden: true });          // plugins' round buttons, explained
+  const help = h('div', { class: 'help paper', id: 'help', role: 'dialog', 'aria-label': 'Help and map key', hidden: true },
+    h('button', { class: 'icon-btn help-close', type: 'button', 'aria-label': 'Close help', html: ICON.close, onclick: () => setHelp(false) }),
+    howTo,
+    h('p', {}, `${touch ? 'Tap' : 'Click'} a building or a name to see what it is.`),
+    walkHelp,
+    legend,
+    detailRow,
+    touch ? null : h('p', { class: 'keys' }, [['/', 'search'], ['Esc', 'back'], ['N', 'north up'], ['H', 'whole campus']].map(([k, t]) => h('span', {}, h('kbd', {}, k), ` ${t}`))),
+    h('p', { class: 'credit' }, 'Drawn in code from open map data. ', credit));
+  const setHelp = (open) => { help.hidden = !open; helpBtn.setAttribute('aria-expanded', String(open)); root.classList.toggle('has-help', open); };
+  helpBtn.addEventListener('click', (ev) => { ev.stopPropagation(); setHelp(help.hidden); });
+  document.addEventListener('pointerdown', (ev) => { if (!help.hidden && !help.contains(ev.target) && !helpBtn.contains(ev.target)) setHelp(false); });
+
+  // ---------------------------------------------------------------- caption, frame, loader, toast
+  const attribution = h('p', { class: 'attribution cartouche' },
+    h('span', { class: 'cart-title' }, 'Indian Institute of Science'),
+    h('span', { class: 'cart-sub' }, h('span', { class: 'cart-city' }, 'Bengaluru'), h('span', { class: 'cart-dot' }, ' · '),
+      h('a', { href: 'https://www.openstreetmap.org/copyright', target: '_blank', rel: 'noopener' }, '© OpenStreetMap contributors')));
+  const frameEl = h('div', { class: 'frame', 'aria-hidden': 'true' });
+  const loaderText = h('p', { class: 'loader-text' }, 'Drawing the campus');
+  const loader = h('div', { class: 'loader', role: 'status' },
+    h('div', { class: 'loader-inner' }, h('p', { class: 'loader-title' }, 'IISc Bengaluru'), loaderText,
+      h('div', { class: 'lanterns', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'))));
+  const toastEl = h('div', { class: 'toast paper', role: 'status', hidden: true });
+  let toastTimer;
+
+  const top = h('div', { class: 'top' }, searchEl, switchEl);
+  root.append(frameEl, top, card.el, help, controls, attribution, toastEl, loader);
+
+  import('../world3d/buildings/style.js').then((m) => {
+    styleOf = m.styleOf;
+    card.refresh();
+    if (!list.hidden && results.length) renderResults();
+  }).catch(() => {});
+
+  return {
+    showCard,
+    addControl({ name, icon = '', label = name, onClick, only3d = false, help = '' }) {
+      const b = h('button', { class: `ctl ${name}-btn paper`, type: 'button', 'aria-label': label, title: label, html: ICON[icon] || icon, onclick: () => onClick?.() });
+      controls.insertBefore(b, compassBtn);
+      if (only3d) { only3dBtns.push(b); b.hidden = view !== '3d' || !can3d; }
+      if (help) { walkHelp.hidden = false; walkHelp.append(h('span', { class: 'help-ico', html: ICON[icon] || icon }), ` ${help} `); }
+      return b;
+    },
+    onAction(name, fn, opts = {}) {
+      if (typeof fn !== 'function') throw new Error(`ui.onAction(${name}): fn must be a function`);
+      const label = opts.label || { directions: 'Directions', floors: 'Floors' }[name] || name;
+      actions.set(name, { fn, label, icon: opts.icon, available: opts.available });
+      card.refresh();
+      return () => { if (actions.get(name)?.fn === fn) { actions.delete(name); card.refresh(); } };
+    },
+    insets() {
+      const W = innerWidth, H = innerHeight;
+      const t = Math.min(H * 0.4, top.getBoundingClientRect().bottom + 8);
+      let l = 0, b = 0;
+      const r = cardBox();
+      if (r) {
+        if (phone?.matches || r.width > W * 0.6) b = Math.min(H * 0.62, Math.max(0, H - r.top + 8));
+        else l = Math.min(W * 0.5, r.right + 10);
+      }
+      // an open floor plan (src/floors): a column on the right, or a sheet at the bottom on phones
+      let rr = 0;
+      const fp = root.querySelector(':scope > .fl-panel')?.getBoundingClientRect();
+      if (fp && fp.width && fp.height) {
+        if (fp.width > W * 0.6) b = Math.max(b, Math.min(H * 0.7, H - fp.top + 8));
+        else if (fp.left > W / 2) rr = Math.min(W * 0.5, W - fp.left + 10);
+      }
+      return { l, t, r: rr, b };
+    },
+    setAttribution(text) { if (text) credit.textContent = text; },
+    setIndex(ix) { index = ix || index; },
+    setCompass,
+    setView(v) {
+      view = v;
+      b3.setAttribute('aria-pressed', String(v === '3d')); b2.setAttribute('aria-pressed', String(v === '2d'));
+      root.dataset.view = v;
+      compassBtn.disabled = v !== '3d';
+      compassBtn.title = v === '3d' ? (touch ? 'North up' : 'North up (N)') : 'North is up';
+      for (const b of only3dBtns) b.hidden = v !== '3d' || !can3d;
+      detailRow.hidden = !can3d;
+      if (v !== '3d') setCompass(0);
+      card.refresh();
+    },
+    setDetail,
+    hintHome,
+    setLoading(text, { cover = true } = {}) {
+      if (!text) { loader.classList.add('gone'); setTimeout(() => { if (loader.classList.contains('gone')) loader.hidden = true; }, 450); return; }
+      loaderText.textContent = text;
+      loader.hidden = false; loader.classList.toggle('light', !cover);
+      void loader.offsetWidth; loader.classList.remove('gone');
+    },
+    toast(msg, ms = 6000) {
+      toastEl.textContent = msg; toastEl.hidden = false;
+      clearTimeout(toastTimer);
+      if (ms) toastTimer = setTimeout(() => { toastEl.hidden = true; }, ms);
+    },
+    disable3d(reason) { can3d = false; b3.disabled = true; b3.title = reason; detailRow.hidden = true; for (const b of only3dBtns) b.hidden = true; howTo.textContent = howText(false); card.refresh(); },
+    focusSearch() { input.focus(); input.select(); },
+    setQuery(text) { input.value = text || ''; shown = input.value; clearBtn.hidden = !input.value; },
+    closePopups() {
+      let was = false;
+      if (!help.hidden) { setHelp(false); was = true; }
+      if (!list.hidden) { closeResults(); input.blur(); was = true; }
+      return was;
+    },
+    isTyping: () => document.activeElement === input,
+  };
+}

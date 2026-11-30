@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Street props (dev)</title>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+<style>
+  :root { --paper: #f3ead8; --ink: #3d3a35; --line: #d9c9a8; --accent: #ffb347; }
+  html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink); overflow: hidden; font: 13px/1.35 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif; }
+  #v { position: fixed; inset: 0; }
+  #views { position: fixed; top: 10px; left: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 5px; pointer-events: none; }
+  #views button { pointer-events: auto; height: 28px; padding: 0 10px; border: 1.5px solid var(--ink); border-radius: 14px; background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; }
+  #views button[aria-pressed="true"] { background: var(--accent); }
+  #hud { position: fixed; left: 10px; bottom: 10px; max-width: calc(100vw - 40px); font: 12px/1.45 ui-monospace, Menlo, monospace;
+         background: rgba(255, 250, 240, 0.88); padding: 6px 9px; border-radius: 6px; white-space: pre-wrap; pointer-events: none; }
+  #hud:empty { display: none; }
+  #labels { position: fixed; inset: 0; pointer-events: none; }
+  #labels span { position: absolute; transform: translate(-50%, 0); padding: 1px 6px; border-radius: 9px; background: rgba(255, 250, 240, 0.9);
+                 font: italic 12px/1.3 "Iowan Old Style", Palatino, Georgia, serif; white-space: nowrap; }
+  body.clean #views, body.clean #hud { display: none; }
+</style>
+</head>
+<body>
+<div id="v"></div>
+<div id="labels"></div>
+<nav id="views" aria-label="Views"></nav>
+<div id="hud"></div>
+<script type="module">
+// Dev page for the street props module (owner: props). Builds the world like src/main.js
+// (ground, nature, buildings, landmarks) and adds buildProps on top, with the wiring props asks
+// for (ground without its own gate posts, nature's trees handed over as ctx.natureTrees); or,
+// with ?gallery=1, every asset lined up on an empty stage with captions.
+//   ?v=<view>                      a named close-up (see VIEWS) or overview / campus / top
+//   ?at=x,y,dist[,azimuth,polar]   camera (campus metres; azimuth 0 = seen from the south)
+//   ?mods=ground,nature,...        world modules to build (default: all + props)
+//   ?min=<metres>                  closest zoom (default 8 here; the app keeps 70)
+//   ?hud=0  ?ui=0 (no buttons, no hud)  ?q=low|high  ?trees=0 (hide nature, for close-ups)
+//   ?groundGates=1 (keep ground's own gate posts)
+// window.world and window.props (the group, userData.plan / stats) are exposed for --eval.
+// The other world modules are imported one by one (a module that fails to load is reported and
+// skipped, the page still shows the props).
+import * as THREE from 'three';
+import { createWorld } from '../src/world3d/scene.js';
+import { buildProps, buildPropGallery, claimedIds as propClaims } from '../src/world3d/props.js';
+import { palette } from '../src/palette.js';
+
+// [x, y, dist, azimuth, polar, flag?] in campus metres. A view marked 'fixed' is taken as it is;
+// 'bare' hides the trees while it is shown; the others turn away from buildings and crowns in
+// the way (see clearView)
+const VIEWS_G = {};                          // filled from the gallery's rows
+const VIEWS = {
+  gate: [17, -724, 34, -0.5, 1.2],          // Main Gate from C.V. Raman Road
+  'gate-in': [20, -712, 52, 2.75, 0.95, 'bare'],   // ... from inside, trees hidden (a full canopy): open leaves, cabin, boom
+  'gate-high': [20, -712, 95, 0.55, 1.12],
+  lamps: [77, -428, 30, 0.08, 1.4, 'fixed'], // down Gulmohar Marg at eye level: lamps on alternating verges
+  'lamps-high': [78, -440, 70, 0.35, 1.18],
+  junction: [81, -475, 24, 0.9, 1.12, 'bare'],      // finger post where two named roads meet
+  tower: [-89.5, -598, 80, 0.6, 1.1],       // water tower by the library
+  'tower-ne': [676, -660, 80, 2.2, 1.1],    // the one whose tank OSM also traces as a building
+  parking: [-201, 425, 70, 0.4, 1.05],
+  bikes: [596, -235, 40, 0.4, 0.9],         // cycle stands and the rental fleet
+  benches: [574, -200, 44, 2.6, 0.9],       // the mapped stone seats by the Coffee Club
+  coffee: [558.3, -211, 40, 3.16, 0.95],    // Coffee Club kiosk and parasols (front faces north)
+  canteen: [-82.8, -513, 42, 0.16, 0.9],    // Kabini Canteen
+  repair: [-180.8, -441, 36, -0.06, 0.95],  // the cycle shop kiosk
+  atm: [239.6, -695, 40, 0.4, 0.95, 'bare'],         // the booth stands under a tabebuia
+  mess: [-325, -225, 50, 0.4, 0.95],
+  flag: [-371.5, -214, 40, 0.9, 1.05],
+  fountain: [506.7, -749, 40, 0.4, 0.95],
+  busstop: [-489.8, -289.7, 36, 1.08, 1.0],
+  shelters: [-354, -321, 44, 0.5, 0.95],
+  wall: [116, -800, 60, 0.3, 1.1],          // compound wall piers
+  dgate: [-315.5, 375.5, 40, 1.93, 1.0, 'bare'],    // D Gate from inside
+  gymkhana: [-336.5, -553.5, 38, -0.56, 1.0],
+  security: [224, -715, 36, 3.05, 1.0, 'bare'],     // Security Gate: piers, cabin and boom
+};
+const q = new URLSearchParams(location.search);
+const gallery = q.has('gallery');
+const mods = new Set((q.get('mods') || 'ground,nature,buildings,landmarks,props').split(','));
+if (q.get('ui') === '0') document.body.classList.add('clean');
+const hud = document.getElementById('hud'), labelsEl = document.getElementById('labels');
+const data = await (await fetch('../data/campus.json')).json();
+const time = {};
+let world, props, natureGroup = null, treesOn = false;     // treesOn: the trees button
+
+if (gallery) {
+  // an empty stage just big enough for the lineup
+  const stage = { meta: { ...data.meta, bbox: [-40, -26, 40, 36] }, boundary: [[[-40, -26], [40, -26], [40, 36], [-40, 36]]],
+    buildings: [], roads: [], areas: [], trees: [], pois: [], labels: [], context: { roads: [], areas: [] } };
+  world = await createWorld(document.getElementById('v'), stage);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400).rotateX(-Math.PI / 2), world.ctx.material(palette.ground));
+  ground.userData.shadow = 'receive'; world.add(ground);
+  const t0 = performance.now();
+  props = buildPropGallery(world.ctx); world.add(props);
+  time.gallery = Math.round(performance.now() - t0);
+  const spans = props.userData.labels.map((l) => { const s = document.createElement('span'); s.textContent = l.text; labelsEl.append(s); return { s, l }; });
+  const v = new THREE.Vector3();
+  // captions follow their asset; one that would overlap a caption already placed is hidden
+  const placed = [];
+  world.onFrame(() => {
+    const w = innerWidth, h = innerHeight; placed.length = 0;
+    for (const { s, l } of spans) {
+      v.set(l.x, l.h, -l.y).project(world.camera);
+      const px = (v.x + 1) / 2 * w, py = (1 - v.y) / 2 * h, hw = (s.offsetWidth || 60) / 2 + 2;
+      const off = v.z > 1 || Math.abs(v.x) > 1.1 || Math.abs(v.y) > 1.1 || placed.some(([x, y, r]) => Math.abs(x - px) < r + hw && Math.abs(y - py) < 20);
+      s.style.display = off ? 'none' : ''; if (off) continue;
+      placed.push([px, py, hw]);
+      s.style.left = px.toFixed(1) + 'px'; s.style.top = py.toFixed(1) + 'px';
+    }
+  });
+  world.controls.minDistance = 6;
+  world._flown = true;
+  // gallery views: everything, or one row filling the frame
+  // distance that fits a width w (m) across the screen (the camera's vertical fov is 32 degrees)
+  const fit = (w) => (w / 2) / Math.tan(Math.atan(Math.tan(16 * Math.PI / 180) * Math.min(1.6, innerWidth / innerHeight)));
+  VIEWS_G.all = [0, 4, Math.max(96, fit(74) * 0.95), 0, 0.98];
+  // a row fills the width; the big row (a 17 m water tower) also needs the height
+  for (const r of props.userData.rows) VIEWS_G[r.name] = r.name === 'big' ? [r.x, r.y + 2, Math.max(fit(r.w + 4) + 4, 62), 0, 1.12] : [r.x, r.y + 1, fit(r.w + 4) + 4, 0, 1.12];
+  const at = q.get('at')?.split(',').map(Number);
+  if (at) world.flyTo(at[0], at[1], { dist: at[2], azimuth: at[3] ?? 0, polar: at[4] ?? 1.0, immediate: true });
+  else { const v = VIEWS_G[q.get('v') || 'all'] || VIEWS_G.all; world.flyTo(v[0], v[1], { dist: v[2], azimuth: v[3], polar: v[4], immediate: true }); }
+} else {
+  world = await createWorld(document.getElementById('v'), data);
+  const load = async (name) => {
+    if (!mods.has(name)) return null;
+    try { return await import(`../src/world3d/${name}.js`); } catch (err) { console.warn(`${name}: not loaded`, err); return null; }
+  };
+  const [ground, nature, buildings, landmarks] = await Promise.all(['ground', 'nature', 'buildings', 'landmarks'].map(load));
+  const part = (name, fn) => {
+    if (!mods.has(name)) return null;
+    const t0 = performance.now();
+    try { const g = fn(); if (!g) return null; world.add(g); time[name] = Math.round(performance.now() - t0); return g; } catch (err) { console.error(`${name} failed:`, err); return null; }
+  };
+  world.ctx.skipIds = new Set([...(landmarks?.claimedIds?.(data) || []), ...(mods.has('props') ? propClaims(data) : [])]);
+  // nature's tree list (the same deterministic placement nature draws), handed to props as
+  // ctx.natureTrees (a preview of that wiring) and used by the view helper below
+  if (nature) {
+    try { world.ctx.natureTrees = (await import('../src/world3d/nature/place.js')).placeNature(data, { landmarkIds: world.ctx.skipIds }).trees; }
+    catch (err) { console.warn('nature placement: not loaded', err); }
+  }
+  // Preview of the wiring props asks for: ground's own OSM gate posts are left out (props
+  // draws every gate on the wall line). ?groundGates=1 keeps them.
+  const groundData = q.get('groundGates') === '1' ? data : { ...data, pois: (data.pois || []).filter((p) => p.kind !== 'gate') };
+  part('ground', () => ground?.buildGround(groundData, world.ctx));
+  natureGroup = part('nature', () => nature?.buildNature(data, world.ctx));
+  part('buildings', () => buildings?.buildBuildings(data, world.ctx));
+  part('landmarks', () => landmarks?.buildLandmarks(data, world.ctx));
+  props = part('props', () => buildProps(data, world.ctx));
+  world.controls.minDistance = Number(q.get('min') || 8);
+  if (natureGroup) natureGroup.visible = q.get('trees') !== '0';
+  treesOn = natureGroup?.visible ?? false;
+}
+window.world = world; window.props = props;
+
+// ---- views --------------------------------------------------------------------------------------
+// A close-up keeps its azimuth when the line from the subject to the camera is clear of
+// buildings and tree crowns, else turns (then rises) to the clearest nearby one. ?trees=0 or the
+// trees button hides the trees.
+const TC = 16, treeCells = new Map(), tKey = (i, j) => (i + 5000) * 10000 + (j + 5000);
+for (const t of world.ctx?.natureTrees || []) { const k = tKey(Math.floor(t.x / TC), Math.floor(t.y / TC)); let l = treeCells.get(k); if (!l) treeCells.set(k, (l = [])); l.push(t); }
+// is (x, y) at height h inside a tree crown? (tree height taken as about 3.2 x its scaled radius)
+const inCrown = (x, y, h) => {
+  if (!natureGroup?.visible) return false;
+  const i0 = Math.floor(x / TC), j0 = Math.floor(y / TC);
+  for (let i = i0 - 1; i <= i0 + 1; i++) for (let j = j0 - 1; j <= j0 + 1; j++) {
+    for (const t of treeCells.get(tKey(i, j)) || []) if (h < t.r * (t.h ?? 1) * 3.2 + 0.5 && (t.x - x) ** 2 + (t.y - y) ** 2 < (t.r * 0.95) ** 2) return true;
+  }
+  return false;
+};
+const pip = (x, y, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+// how much of the view buildings and crowns hide: samples along three sight lines (the subject
+// and 5 m either side, the middle one counting triple), roofs taken 3 m taller than mapped
+function blocked(x, y, dist, az, pol) {
+  const sp = Math.sin(pol), cp = Math.cos(pol), dx = Math.sin(az), dy = -Math.cos(az), ex = x + dist * sp * dx, ey = y + dist * sp * dy;
+  const near = (data.buildings || []).filter((b) => b.footprint && Math.hypot(b.centroid[0] - (x + ex) / 2, b.centroid[1] - (y + ey) / 2) < dist / 2 + 90);
+  let n = 0;
+  for (const off of [0, -5, 5]) for (let k = 1; k <= 24; k++) {
+    const t = k / 24, px = x - dy * off + (ex - x) * t, py = y + dx * off + (ey - y) * t, h = dist * cp * t;
+    if (near.some((b) => (b.height || 8) + 3 > h && pip(px, py, b.footprint)) || inCrown(px, py, h)) n += off ? 1 : 3;
+  }
+  return n;
+}
+// -> [azimuth, polar]: the asked one when clear, else the clearest nearby (turning first, then rising)
+function clearView(v) {
+  if (gallery) return [v[3], v[4]];
+  let best = null;
+  for (const dp of [0, 0.2, 0.4, 0.6]) for (let i = 0; i <= 16; i++) for (const s of i ? [1, -1] : [1]) {
+    const az = v[3] + s * i * Math.PI / 16, pol = Math.max(0.35, v[4] - dp), n = blocked(v[0], v[1], v[2], az, pol);
+    if (!n) return [az, pol];
+    if (!best || n < best[2]) best = [az, pol, n];
+  }
+  return [best[0], best[1]];
+}
+const nav = document.getElementById('views');
+function go(name, immediate = false) {
+  for (const b of nav.children) if (b.dataset.v) b.setAttribute('aria-pressed', String(b.dataset.v === name));
+  const v = (gallery ? VIEWS_G : VIEWS)[name];
+  if (natureGroup) natureGroup.visible = treesOn && v?.[5] !== 'bare';
+  if (!gallery && ['overview', 'campus', 'top'].includes(name)) return world.preset(name, { immediate });
+  if (!v) return;
+  const [azimuth, polar] = v[5] === 'fixed' ? [v[3], v[4]] : clearView(v);
+  world.flyTo(v[0], v[1], { dist: v[2], azimuth, polar, immediate });
+}
+for (const name of gallery ? Object.keys(VIEWS_G) : ['overview', 'campus', ...Object.keys(VIEWS)]) {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.dataset.v = name;
+  b.addEventListener('click', () => go(name)); nav.append(b);
+}
+if (natureGroup) {
+  const t = document.createElement('button'); t.type = 'button'; t.textContent = 'trees';
+  t.setAttribute('aria-pressed', String(treesOn));
+  t.addEventListener('click', () => { treesOn = !treesOn; natureGroup.visible = treesOn; t.setAttribute('aria-pressed', String(treesOn)); }); nav.append(t);
+}
+const link = document.createElement('button'); link.type = 'button';
+link.textContent = gallery ? 'in the world' : 'gallery';
+link.addEventListener('click', () => { location.search = gallery ? '' : '?gallery=1'; }); nav.append(link);
+if (!gallery) {
+  const at = q.get('at')?.split(',').map(Number);
+  world._flown = true;
+  if (at) world.flyTo(at[0], at[1], { dist: at[2] || 120, azimuth: at[3] ?? 0.3, polar: at[4] ?? 1.1, immediate: true });
+  else go(q.get('v') || 'gate', true);
+} else for (const b of nav.children) if (b.dataset.v) b.setAttribute('aria-pressed', String(b.dataset.v === (q.get('v') || 'all')));
+world.ready();
+
+// ---- hud ----------------------------------------------------------------------------------------
+if (q.get('hud') !== '0') {
+  let n = 0;
+  world.onFrame(() => {
+    if (++n % 20) return;
+    const s = world.stats(), ps = props?.userData?.stats || {}, v = world.getView();
+    hud.textContent = `calls ${s.calls}  tris ${(s.triangles / 1000).toFixed(0)}k  programs ${s.programs}\n` +
+      `build ms ${JSON.stringify(time)}${ps.triangles ? `  props tris ${(ps.triangles / 1000).toFixed(0)}k (low ${(ps.nearLowTris / 1000).toFixed(0)}k near)` : ''}\n` +
+      (ps.lamps != null ? `lamps ${ps.lamps}  benches ${ps.benches}  cars ${ps.cars}  two-wheelers ${ps.scooters}  cycles ${ps.bikes}  boards ${ps.boards}  gates ${ps.gates}  posts ${ps.fingerPosts}\n` : '') +
+      `view ${v.x.toFixed(0)},${v.y.toFixed(0)} dist ${v.dist.toFixed(0)} az ${v.azimuth.toFixed(2)} pol ${v.polar.toFixed(2)}`;
+  });
+}
+</script>
+</body>
+</html>

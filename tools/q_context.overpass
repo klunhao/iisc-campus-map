@@ -1,0 +1,7 @@
+[out:json][timeout:180];
+(
+  way["highway"~"motorway|trunk|primary|secondary|tertiary|residential|unclassified"](13.005,77.555,13.032,77.585);
+  wr["natural"~"water|wood"](13.005,77.555,13.032,77.585);
+  wr["landuse"~"forest|grass|recreation_ground"](13.005,77.555,13.032,77.585);
+);
+out geom;

@@ -1,0 +1,8 @@
+node_modules
+.shots/
+.DS_Store
+_site/
+.claude/
+ref/*
+!ref/landmarks.md
+!ref/maps.md

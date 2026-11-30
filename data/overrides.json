@@ -1,0 +1,427 @@
+{
+  "_about": "Hand-checked corrections applied by tools/build-data.mjs on top of OSM + Overture. buildings: patches by id (depts/places/aliases replace the computed lists; addDepts/addPlaces/addAliases add to them; map2019 = numbers of the 2019 official IISc map index placed on this footprint, kept as history). merge: Overture pieces of one roof joined into one footprint. annex: small detached sheds of a complex. remove: footprints dropped. gates: every entrance on the campus edge, named from the official maps, most important first (unnamed side gates, minor:true, are written to data.minorGates instead of pois). pois: places from the 2019 map index that have no footprint (approximate spots). poiPatches: extra names for OSM points. labels: extra or corrected map labels. Sources: 2019 official map = iisc.ac.in/wp-content/uploads/2019/03/IISc-Map-2019.pdf (ref/photos/map-iisc2019-page1-full.jpg, position fit in ref/maps.md); Open Day 2026 map = btech-ug.iisc.ac.in/images/map_final_2026.jpg (ref/photos/maps-local/btech-openday-map-2026.jpg).",
+  "buildings": {
+    "w93585381": {
+      "kind": "admin", "levels": 2, "height": 11,
+      "note": "Main Building (Faculty Hall, 'Tower Building'; map nos. 84, 98, 100). Two tall storeys: eave about 11 m, tiled roof ridge about 15 m, central tower about 45.7 m (150 ft, as designed). OSM height=10 is the wall height. Front faces north to the J.N. Tata statue. Faculty Hall is on its first floor (iisc.ac.in/locations/faculty-hall-foyer-main-building).",
+      "source": "photos ref/photos/commons-IISc_Bengaluru.jpg, commons-IISC_Bangalore_01.jpg (storeys counted); IISc history PDF 'The Main Building and Morris Travers' (150 ft tower); 2019 official map index; Wikimedia Commons 'IISc Admin Building.jpg' (this façade) and 'IISc central office.jpg' (looking out of its door at the J.N. Tata statue) for the two aliases",
+      "places": ["Faculty Hall", "Public Relations Office"],
+      "aliases": ["Tower Building", "IISc Main Building", "Administrative Building", "Central Office"],
+      "map2019": [84, 98, 100]
+    },
+    "w37931109": {
+      "kind": "academic", "levels": 3, "height": 12.5,
+      "note": "JRD Tata Memorial Library (map no. 52): three storeys, flat roof with a deep green fascia.",
+      "source": "photo ref/photos/commons-Library_building_at_IISC_Bangalore.jpg (storeys counted)",
+      "aliases": ["JRDTML", "JRD Tata Library"],
+      "map2019": [52]
+    },
+    "w103539128": {
+      "kind": "hall",
+      "note": "J.N. Tata Auditorium, National Science Seminar Complex (map no. 85): 750-seat raked auditorium, halls A/B/C, open-air auditorium on the terrace.",
+      "source": "iisc.ac.in/auditoria-and-seminar-halls; 2019 official map index",
+      "places": ["National Science Seminar Complex", "Halls A, B, C"],
+      "aliases": ["J N Tata Auditorium", "JNTA"],
+      "map2019": [85]
+    },
+    "r9675593": {
+      "name": "Chemical Sciences Building",
+      "kind": "academic",
+      "note": "2019 official map no. 9 'New Chemical Sciences Division (U/C)' sits on this footprint. The Open Day 2026 map places IPC, OC and SSCU here (grid 2B/2C), not in their older buildings in the south campus. OSM POI 'A V Rama Rao Auditorium' is inside it.",
+      "source": "2019 official map (position match, ref/photos/_overlay.html) + Open Day 2026 map (btech-ug.iisc.ac.in/images/map_final_2026.jpg)",
+      "addDepts": ["Inorganic and Physical Chemistry (IPC)", "Organic Chemistry (OC)", "Solid State and Structural Chemistry Unit (SSCU)"],
+      "aliases": ["New Chemical Sciences Building"],
+      "map2019": [9]
+    },
+    "w700172514": {
+      "note": "2019 official map no. 10 (Department of Organic Chemistry) is on this footprint. The Open Day 2026 map lists Organic Chemistry in the new Chemical Sciences Building (r9675593) and puts its ICWaR dot at this building's east edge, so this block may have changed hands; the OSM name is kept.",
+      "source": "2019 official map (position match) + Open Day 2026 map",
+      "map2019": [10]
+    },
+    "w1293925368": {
+      "note": "2019 official map no. 11 (Inorganic and Physical Chemistry) is on this footprint. The Open Day 2026 map lists IPC in the new Chemical Sciences Building (r9675593); the OSM name is kept.",
+      "source": "2019 official map (position match) + Open Day 2026 map",
+      "map2019": [11]
+    },
+    "w37975039": {
+      "short": "SSCU",
+      "note": "2019 official map no. 14 (SSCU) and no. 91 (SSCU Auditorium) are on this footprint. The Open Day 2026 map lists SSCU in the new Chemical Sciences Building (r9675593).",
+      "source": "2019 official map (position match) + Open Day 2026 map",
+      "addPlaces": ["SSCU Auditorium"],
+      "map2019": [14, 91]
+    },
+    "w1391861756": {
+      "name": "Aryabhata Married Apartments",
+      "kind": "residential",
+      "note": "2019 official map no. 101 marker sits between this block and w1391861757 (named 'Aryabhatta Hostel' in OSM).",
+      "source": "2019 official map (position match)",
+      "map2019": [101]
+    },
+    "o8223f46250": {
+      "name": "Student Amenities Centre (SAC)",
+      "kind": "amenity",
+      "note": "2019 official map no. 124; OSM POI 'Student Amenities Center' is 2 m from the centroid. Footprint is from Overture, not OSM.",
+      "source": "2019 official map (position match) + OSM POI n734864105",
+      "short": "SAC",
+      "map2019": [124]
+    },
+    "w1293934498": {
+      "name": "State Bank of India",
+      "kind": "amenity",
+      "note": "2019 official map no. 139; OSM POIs 'State Bank of India' (bank and ATM) are 3 m and 15 m from the centroid.",
+      "source": "2019 official map (position match) + OSM POI",
+      "aliases": ["SBI"],
+      "map2019": [139]
+    },
+    "w1319188523": {
+      "name": "Government High School",
+      "kind": "amenity",
+      "note": "2019 official map no. 60; OSM POI school 'Government High School' is 5 m away.",
+      "source": "2019 official map (position match) + OSM POI",
+      "map2019": [60]
+    },
+    "w1319188524": {
+      "name": "Government High School",
+      "kind": "amenity",
+      "note": "Second block of the same school (2019 official map no. 60).",
+      "source": "2019 official map (position match) + OSM POI",
+      "map2019": [60]
+    },
+    "w37974375": {
+      "name": "Society for Innovation and Development (SID)",
+      "kind": "academic",
+      "note": "The data build named this 'CiSTUP' from a POI. The 2019 map puts five tenants on this one building: 19 CiSTUP, 64 Innovation Centre SID, 68 KVPY, 71 IPTeL, 56 Centre for Brain Research (old home). The Open Day 2026 map shows CiSTUP at the new IDR Building (grid 2C) and CBR in its own building, so they are not listed here. OSM POIs SID, IPTeL, KVPY are still inside.",
+      "source": "2019 official map (position match) + Open Day 2026 map + OSM POIs",
+      "short": "SID",
+      "depts": ["Innovation Centre, Society for Innovation and Development", "Kishore Vaigyanik Protsahan Yojana (KVPY)", "Office of Intellectual Property and Technology Licensing (IPTeL)"],
+      "map2019": [19, 56, 64, 68, 71]
+    },
+    "w1263542131": {
+      "note": "IDR Building (new, not on the 2019 map). Open Day 2026 map places RBCCPS and CiSTUP here; OSM POI 'RBCCPS Office' is inside.",
+      "source": "Open Day 2026 map (btech-ug.iisc.ac.in/images/map_final_2026.jpg) + OSM POI",
+      "depts": ["Robert Bosch Centre for Cyber-Physical Systems (RBCCPS)", "Centre for infrastructure, Sustainable Transportation and Urban Planning (CiSTUP)"]
+    },
+    "w37974511": {
+      "note": "2019 official map nos. 28 (RBCCPS, since moved to the IDR Building per the Open Day 2026 map) and 75 (Science Media Center) are on this footprint.",
+      "source": "2019 official map (position match) + Open Day 2026 map",
+      "map2019": [28, 75]
+    },
+    "w696136985": {
+      "note": "One L-shaped building holding both the Centre for High Energy Physics (2019 map no. 45, north arm) and the Astronomy and Astrophysics Programme (no. 41, south arm). The unnamed block w696136984 to its west is newer than the 2019 map.",
+      "source": "2019 official map (position match) + OSM POIs + Open Day 2026 map (CHEP dot)",
+      "short": "CHEP",
+      "map2019": [41, 45]
+    },
+    "w346811783": {
+      "note": "2019 official map no. 123 = IISc Alumni Association on this footprint; OSM has POIs for both the Alumni Association and the Office of International Relations within 10 m.",
+      "source": "2019 official map (position match) + OSM POIs",
+      "map2019": [123]
+    },
+    "w1117442650": {
+      "note": "2019 official map nos. 53 (Office of Development and Alumni Affairs) and 72 (Office of International Relations) were here; OSM now tags it Little Elly (preschool). Kept the OSM name as the newer one.",
+      "source": "2019 official map (position match)",
+      "map2019": [53]
+    },
+    "w1570323574": {
+      "note": "The 2019 official map shows the Gymkhana (no. 122) at this spot. OSM (2026) tags this footprint building=construction inside a landuse=construction area, so the old Gymkhana block looks to be under redevelopment. Named after the 2019 map entry.",
+      "source": "2019 official map (position match) + OSM tags",
+      "name": "Gymkhana (being rebuilt)",
+      "aliases": ["Gymkhana", "IISc Gymkhana"],
+      "map2019": [122]
+    },
+    "w1570323575": {
+      "note": "2019 official map: Gymkhana Cafe (no. 143) / basketball court (no. 150) area. OSM (2026): building=construction.",
+      "source": "2019 official map (position match) + OSM tags",
+      "map2019": [150]
+    },
+    "w1570323568": {
+      "note": "2019 official map: the strip holding DIGITS (92), CSSP (49) and Choksi Hall (83) stood here. OSM (2026): building=construction (B Tech Complex site).",
+      "source": "2019 official map (position match) + OSM tags",
+      "map2019": [49, 83, 92]
+    },
+    "w1570323569": {
+      "note": "2019 official map: Lecture Hall Complex (69), GATE Office (59), Centre for Continuing Education (50) stood here. OSM (2026): building=construction.",
+      "source": "2019 official map (position match) + OSM tags",
+      "map2019": [50, 59, 69]
+    },
+    "w1570323567": {
+      "note": "2019 official map: east end of the Administrative Offices block (93) stood here. OSM (2026): building=construction (B Tech Complex site).",
+      "source": "2019 official map (position match) + OSM tags"
+    },
+    "w1351252484": {
+      "note": "Inside the OSM construction area 'IISc Medical School' (official_name Bagchi-Parthasarathy IISc Hospital). Not on the 2019 map (airstrip land then).",
+      "source": "OSM landuse=construction way 1077744659 tags"
+    },
+    "r9675592": {
+      "kind": "admin",
+      "note": "2019 official map no. 93 'Administrative Offices' (non-academic).",
+      "source": "2019 official map (position match)",
+      "aliases": ["Administrative Offices"],
+      "map2019": [93]
+    },
+    "r9675592_1": {
+      "kind": "admin",
+      "note": "2019 official map no. 93 'Administrative Offices' (non-academic).",
+      "source": "2019 official map (position match)",
+      "aliases": ["Administrative Offices"],
+      "map2019": [93]
+    },
+    "r9675592_2": {
+      "kind": "admin",
+      "note": "2019 official map no. 93 'Administrative Offices' (non-academic).",
+      "source": "2019 official map (position match)",
+      "aliases": ["Administrative Offices"],
+      "map2019": [93]
+    },
+    "w1293925367": {
+      "kind": "admin",
+      "note": "Central Purchase and Stores (2019 map no. 55, marker at its north-east corner), non-academic. The 2019 map's Hoysala Guest House marker (no. 159) sits on its south edge; no footprint could be matched to the guest house, so it is kept as an approximate point.",
+      "source": "2019 official map legend colour + index",
+      "map2019": [55]
+    },
+    "w37976779": {
+      "kind": "admin",
+      "note": "Undergraduate Office (2019 map no. 80).",
+      "source": "2019 official map index",
+      "map2019": [80]
+    },
+    "w1293934506": {
+      "kind": "admin",
+      "note": "Hostel Office (2019 map no. 96), non-academic admin. Kabini Canteen (2019 no. 146, OSM node 4 m away) is at its south side.",
+      "source": "2019 official map index + OSM POI n625145275",
+      "addPlaces": ["Kabini Canteen"],
+      "map2019": [96, 146]
+    },
+    "w102765292": {
+      "kind": "amenity",
+      "note": "BSNL Customer Service Centre (2019 map no. 135, 'Amenities and Medical'); the 2019 map also puts the water supply customer care centre (no. 94) on this footprint.",
+      "source": "2019 official map index (position match)",
+      "addPlaces": ["Customer Care Center for Water Supply and Sewerage System"],
+      "map2019": [94, 135]
+    },
+    "w102654158": {
+      "kind": "utility",
+      "note": "Diesel captive power station.",
+      "source": "OSM name"
+    },
+    "w37976442": {
+      "kind": "utility",
+      "note": "Gas and Steam House.",
+      "source": "OSM name"
+    },
+    "w346807644": {
+      "kind": "amenity",
+      "note": "Janata Bazaar: campus shop (2019 map no. 130 'Shopping Plaza' is next to it).",
+      "source": "OSM name + 2019 official map"
+    },
+    "w700366989": {
+      "kind": "amenity",
+      "note": "Sarvam Complex: food court and shops (2019 map no. 145, 'Food'; Open Day 2026: 'Sarvam Complex (Veg & Non Veg)').",
+      "source": "2019 official map index + Open Day 2026 map",
+      "map2019": [145]
+    },
+    "w346811794": {
+      "kind": "amenity",
+      "note": "Tata Memorial Club (2019 map no. 126, 'Activities').",
+      "source": "2019 official map index",
+      "aliases": ["TMC"],
+      "map2019": [126]
+    },
+    "w346811776": {
+      "kind": "hall",
+      "note": "Old Amenities Hall (2019 map no. 89, 'Auditorium and Halls').",
+      "source": "2019 official map index",
+      "aliases": ["Old Amenities Hall"],
+      "map2019": [89]
+    },
+    "w346811787": {
+      "kind": "amenity",
+      "note": "Students' Council (2019 map no. 125, 'Activities').",
+      "source": "2019 official map index",
+      "aliases": ["Students' Council"],
+      "map2019": [125]
+    },
+    "w346876258": {
+      "kind": "residential",
+      "note": "Jawahar Visitors House: guest house (2019 map no. 161).",
+      "source": "2019 official map index",
+      "map2019": [161]
+    },
+    "w346807867": {
+      "kind": "residential",
+      "note": "Centenary Visitors House: guest house (2019 map no. 158).",
+      "source": "2019 official map index",
+      "map2019": [158]
+    },
+    "w696136972": {
+      "name": "Director's Bungalow",
+      "note": "Spelling fix of OSM 'Directors Bunglow' (2019 map no. 164).",
+      "source": "2019 official map index",
+      "map2019": [164]
+    },
+    "w1034859476": {
+      "name": "Centre for Brain Research",
+      "note": "Spelling as IISc writes it (2019 map no. 56 was its old home in the SID building; this is the new building).",
+      "source": "2019 official map index; Open Day 2026 map 'CBR' at grid 4E",
+      "short": "CBR"
+    },
+
+    "w398078191": {
+      "note": "One large building for the Division of Biological Sciences (2019 map nos. 1, 2, 3, 6, 8, 20 and its main auditorium no. 87). The Open Day 2026 map shows the BC, MCB, MRDG and BSSE dots on it.",
+      "source": "2019 official map (position match) + Open Day 2026 map + OSM POIs",
+      "depts": ["Biochemistry (BC)", "Centre for BioSystems Science and Engineering (BSSE)", "Centre for Ecological Sciences (CES)", "Microbiology and Cell Biology (MCB)", "Molecular Reproduction, Development and Genetics (MRDG)"],
+      "addPlaces": ["Main Auditorium, New Biological Sciences Building"],
+      "aliases": ["New Biological Sciences Building", "Biological Sciences Building"],
+      "map2019": [1, 2, 3, 6, 8, 20, 87]
+    },
+    "w37948000": { "aliases": ["Centre for Neuro Sciences"], "source": "2019 official map index (no. 5) + Open Day 2026 map (CNS)", "map2019": [5] },
+    "w37947764": { "aliases": ["Molecular Biophysics Unit"], "source": "2019 official map index (no. 7) + Open Day 2026 map (MBU)", "map2019": [7] },
+    "w37974755": { "aliases": ["Materials Research Centre"], "source": "2019 official map index (no. 12) + Open Day 2026 map (MRC)", "map2019": [12] },
+    "w315316492": { "short": "NRC", "aliases": ["NMR Research Centre"], "source": "2019 official map index (no. 13) + Open Day 2026 index 'NMR Research Centre (NRC)'", "map2019": [13] },
+    "r8727294": { "source": "2019 official map index (no. 15) + Open Day 2026 map (CSA)", "map2019": [15] },
+    "r9722962": { "aliases": ["ESE", "Electronic Systems Engineering", "CEDT"], "note": "Formerly the Centre for Electronics Design and Technology (CEDT); 2019 map no. 16.", "source": "2019 official map index ('Snack Centre, DESE/CEDT') + Open Day 2026 map (ESE) + ref/landmarks.md", "map2019": [16] },
+    "w37947999": { "source": "2019 official map index (no. 17) + Open Day 2026 map (ECE)", "map2019": [17] },
+    "r8727295": {
+      "levels": 2,
+      "note": "Electrical Engineering (2019 map no. 18): 2 storeys of pale buff stone blocks with a teal canopy.",
+      "source": "photo ref/photos/commons-Indian_Institute_of_Science_Electrical_Engineering_Department.jpg (storeys counted, ref/landmarks.md)",
+      "map2019": [18]
+    },
+    "w37974512": { "addDepts": ["Electrical Engineering (EE)"], "note": "High Voltage Engineering (2019 map no. 61). The Open Day 2026 map puts its second EE dot (EE is listed at grids 3E and 4E) on this building.", "source": "2019 official map index + Open Day 2026 map", "map2019": [61] },
+    "w37945495": { "depts": ["Department of Computational and Data Sciences (CDS)"], "source": "2019 official map index (nos. 23, 29) + Open Day 2026 map (CDS, SERC)", "map2019": [23, 29] },
+    "w37947768": { "addDepts": ["IISc Mathematics Initiative (IMI)"], "aliases": ["MATH"], "source": "2019 official map index (nos. 25, 44) + Open Day 2026 index 'Mathematics (MATH)'", "map2019": [25, 44] },
+    "w398078184": { "short": "ICER", "source": "2019 official map index (no. 26)", "note": "2019 map no. 26. The Open Day 2026 map draws its ICER dot on the ICWaR building next door (w37947761).", "map2019": [26] },
+    "w37947761": { "short": "ICWaR", "source": "2019 official map index (no. 27)", "map2019": [27] },
+    "w705794437": { "short": "AFMM", "addPlaces": ["Official Language Unit"], "source": "2019 official map index (nos. 30, 97)", "map2019": [30, 97] },
+    "w358378471": {
+      "levels": 4,
+      "note": "Aerospace Engineering (2019 map nos. 31, 63): four floors of galleries round a glazed atrium under a space-frame roof.",
+      "source": "photo ref/photos/commons-Indian_Institute_of_Science_Aerospace_Engineering_Department.jpg (atrium floors counted) + 2019 official map index",
+      "map2019": [31, 63]
+    },
+    "w351346161": { "addDepts": ["Department of Aerospace Engineering"], "source": "Open Day 2026 map (second AE dot, between this lab and w351346160)" },
+    "w351346160": { "addDepts": ["Department of Aerospace Engineering"], "source": "Open Day 2026 map (second AE dot, between this lab and w351346161)" },
+    "r11005616": { "depts": ["Divecha Centre for Climate Change (DCCC)"], "source": "2019 official map index (nos. 32, 38) + Open Day 2026 map (CAOS, DCCC)", "map2019": [32, 38] },
+    "w50531779": { "source": "2019 official map index (no. 33) + Open Day 2026 map (CEaS)", "map2019": [33] },
+    "w398078185": { "addPlaces": ["Centre for Counselling and Support"], "source": "2019 official map index (nos. 34, 48) + OSM POI", "map2019": [34, 48] },
+    "w37974374": { "aliases": ["ASTRA"], "source": "2019 official map index (no. 35) + Open Day 2026 map (CST)", "map2019": [35] },
+    "w37947760": { "short": "CE", "aliases": ["Department of Chemical Engineering"], "source": "2019 official map index (no. 36) + Open Day 2026 index 'Chemical Engineering (CE)'", "map2019": [36] },
+    "w37976012": { "short": "CiE", "aliases": ["Department of Civil Engineering"], "source": "2019 official map index (no. 37) + Open Day 2026 index 'Civil Engineering (CiE)'", "map2019": [37] },
+    "w37974752": { "addDepts": ["Department of Civil Engineering"], "source": "2019 official map index (no. 62; the no. 37 Civil Engineering marker is on it) + Open Day 2026 map (CiE dot)", "map2019": [62] },
+    "w37974753": { "addDepts": ["Department of Civil Engineering"], "source": "2019 official map index (no. 77)", "map2019": [77] },
+    "w37974629": { "source": "2019 official map index (no. 79)", "map2019": [79] },
+    "w37945490": { "aliases": ["Mat Eng", "Materials Engineering"], "source": "2019 official map index (no. 39) + Open Day 2026 map (Mat Eng)", "map2019": [39] },
+    "w50339429": { "source": "2019 official map index (no. 40) + Open Day 2026 map (ME)", "map2019": [40] },
+    "w37945494": { "source": "2019 official map index (no. 43) + Open Day 2026 map (IAP)", "map2019": [43] },
+    "w696136986": { "source": "2019 official map index (no. 46) + Open Day 2026 map (PHY)", "map2019": [46] },
+    "w50280507": { "source": "2019 official map index (no. 47)", "map2019": [47] },
+    "w37974425": { "depts": ["Karnataka State Council for Science and Technology (KSCST)"], "addPlaces": ["Satish Dhawan Auditorium"], "source": "2019 official map index (nos. 51, 66, 90; the auditorium is drawn on this block) + OSM POIs", "map2019": [51, 66, 90] },
+    "w37974426": { "aliases": ["Management Studies"], "source": "2019 official map index (no. 24) + Open Day 2026 index 'Management Studies (MS)'", "map2019": [24] },
+    "w116902545": { "source": "2019 official map index (no. 54) + Open Day 2026 map (CAF)", "map2019": [54] },
+    "w116902548": { "source": "2019 official map index (no. 74)", "map2019": [74] },
+    "w49396563": { "source": "2019 official map index (no. 57) + Open Day 2026 map (CGPL)", "map2019": [57] },
+    "w699694051": { "source": "OSM name + Open Day 2026 map (CIDR dot on it); the 2019 marker no. 4 sits 55 m north-east, on the Animal Research Complex", "map2019": [4] },
+    "r18765506": { "aliases": ["Kendriya Vidyalaya"], "source": "2019 official map index (no. 67)", "map2019": [67] },
+    "w37976778": { "short": "CCS", "addPlaces": ["CCS Seminar Hall"], "note": "2019 map nos. 21 and 81 (CCS Seminar Hall). The Centre for Society and Policy (CSP) dot on the Open Day 2026 map sits on this block's south edge.", "source": "2019 official map index + Open Day 2026 map", "map2019": [21, 81] },
+    "w696136969": { "short": "CSP", "note": "Newer than the 2019 map: its site held the Open Circuit Wind Tunnel (no. 73).", "source": "OSM name + 2019 official map + Open Day 2026 index 'Centre for Society and Policy (CSP)'" },
+    "w398078187": { "addPlaces": ["CeNSE Auditorium"], "source": "2019 official map index (nos. 22, 82) + Open Day 2026 map (CeNSE)", "map2019": [22, 82] },
+    "w407212192": { "source": "2019 official map index (no. 147) + Open Day 2026 index 'Nesara (Veg & Non Veg)'", "map2019": [147] },
+    "w346811798": { "source": "2019 official map index (no. 76)", "map2019": [76] },
+    "w50280546": { "source": "2019 official map index (no. 121)", "map2019": [121] },
+    "w37976777": { "source": "2019 official map index (no. 129) + Open Day 2026 index 'Health Centre'", "map2019": [129] },
+    "w691764378": { "source": "OSM name (2019 no. 138 marker is 12 m away)", "map2019": [138] },
+    "w696136995": { "aliases": ["C Mess", "D Mess", "C and D Mess"], "source": "2019 official map index (no. 142)", "map2019": [142] },
+    "w37931110": { "aliases": ["NHC Block 2"], "source": "2019 official map index (nos. 111, 141)", "map2019": [111, 141] },
+    "w37931111": { "aliases": ["NHC Block 1"], "source": "2019 official map index (nos. 112, 140)", "map2019": [112, 140] },
+    "w700366985": { "source": "2019 official map index (no. 102)", "map2019": [102] },
+    "w346811791": { "source": "2019 official map index (no. 103)", "map2019": [103] },
+    "w696136968": { "source": "2019 official map index (no. 104)", "map2019": [104] },
+    "w1158225962": { "source": "2019 official map index (no. 105)", "map2019": [105] },
+    "w700366986": { "source": "2019 official map index (no. 106)", "map2019": [106] },
+    "w51188043": { "source": "2019 official map index (no. 107)", "map2019": [107] },
+    "w50978306": { "source": "2019 official map index (no. 108)", "map2019": [108] },
+    "w314078092": { "source": "2019 official map index (no. 109)", "map2019": [109] },
+    "w314078500": { "source": "2019 official map index (no. 110)", "map2019": [110] },
+    "w700516079": { "source": "2019 official map index (no. 113)", "map2019": [113] },
+    "w346876430": { "source": "2019 official map index (no. 114)", "map2019": [114] },
+    "w365617349": { "source": "2019 official map index (no. 115)", "map2019": [115] },
+    "r10330218": { "aliases": ["Ramanujam Married Apartments"], "source": "2019 official map index (no. 116, spelt 'Ramanujam')", "map2019": [116] },
+    "r10330218_1": { "aliases": ["Ramanujam Married Apartments"], "source": "2019 official map index (no. 116, spelt 'Ramanujam')", "map2019": [116] },
+    "w346811781": { "source": "2019 official map index (no. 117)", "map2019": [117] },
+    "w50280548": { "source": "2019 official map index (no. 118)", "map2019": [118] },
+    "r16170559": { "source": "2019 official map index (no. 160)", "map2019": [160] },
+    "w346811784": { "source": "OSM name (2019 no. 162 marker is 22 m away)", "map2019": [162] },
+    "w346811775": { "source": "2019 official map index (no. 165)", "map2019": [165] },
+
+    "w1293934507": {
+      "name": "Science Institute Post Office",
+      "kind": "amenity",
+      "aliases": ["IISc Post Office", "Post Office"],
+      "note": "Unnamed in OSM. The OSM node 'IISc Post Office' (n295751003) is 0.3 m from this footprint and the 2019 official map's no. 132 'Science Institute Post Office' marker is 6 m away.",
+      "source": "OSM POI n295751003 + 2019 official map index (position match)",
+      "map2019": [132]
+    },
+    "o38c3d22032": {
+      "name": "Prakruti",
+      "kind": "amenity",
+      "note": "Small canteen block (footprint from Overture). The OSM node 'Prakruti' (n598969459) is 5 m away and the 2019 official map's no. 148 'Prakruti' (Food) marker 21 m away; no other building is closer.",
+      "source": "OSM node n598969459 + 2019 official map index"
+    },
+    "oa0e01e4d55": {
+      "name": "Shopping Plaza",
+      "kind": "amenity",
+      "note": "Footprint from Overture. The 2019 official map's no. 130 'Shopping Plaza' marker sits on it (1 m); Janata Bazaar is across the road.",
+      "source": "2019 official map index (position match)",
+      "map2019": [130]
+    },
+    "o8737f151fa": {
+      "name": "Centre for Cryogenic Technology",
+      "kind": "academic",
+      "short": "CCT",
+      "addDepts": ["Undergraduate Programme (UG Prog)"],
+      "note": "Joined from five touching Overture pieces of one roof. Missing from OSM. The 2019 official map draws one block here with no. 42 (Centre for Cryogenic Technology) and no. 159 (Hoysala Guest House); OSM has a 'Centre for Cryogenic Technology' node at its south-west sheds; the Open Day 2026 map puts its CCT dot on this block and the UG Programme dot (grid 2D) 12 m east of it.",
+      "source": "2019 official map (position match) + OSM node n6577109017 + Open Day 2026 map",
+      "map2019": [42]
+    }
+  },
+  "merge": [
+    { "into": "o8737f151fa", "ids": ["o0ac878a072", "of84c82d2b6", "o901555f3bc", "oec5a1cfaac"], "why": "Overture split one roof into touching pieces (shared edges, gaps under 2 cm)" }
+  ],
+  "annex": [
+    { "parent": "o8737f151fa", "ids": ["o42f67dade1", "oa6487aca47", "odecc7ba3af", "o8cab6cedbc"], "kind": "academic", "why": "small sheds of the cryogenics complex (60-110 m2, inside the 2019 map's block)" }
+  ],
+  "remove": ["o5867307715", "o7ce0c5018a"],
+  "_removeWhy": { "o5867307715": "27 m2 Microsoft ML footprint (no confidence) in the cryogenics yard", "o7ce0c5018a": "28 m2 Microsoft ML footprint (no confidence) in the cryogenics yard" },
+  "gates": [
+    { "id": "n12151499015", "name": "Main Gate", "aliases": ["IISc Main Gate"], "priority": 1, "map2019": 175, "note": "Red arrow on the 2019 map; 'Main gate' on the Open Day 2026 map. Opens onto C V Raman Road." },
+    { "id": "n445346238", "name": "D Gate", "priority": 1, "map2019": 171, "note": "Red arrow on the 2019 map; 'D gate' on the Open Day 2026 map. Opens onto M S Ramaiah Road." },
+    { "id": "n445350683", "name": "Security Gate", "aliases": ["ATM / Security Gate", "ATM Gate"], "priority": 1, "map2019": 169, "note": "'Security gate' on the Open Day 2026 map." },
+    { "id": "n445350685", "name": "CVH Gate", "aliases": ["New BEL Road Gate", "Ramaiah College, New BEL Road Gate", "Ramaiah College Gate"], "priority": 1, "map2019": 179, "note": "Next to the Centenary Visitors House; named 'CVH gate' on the Open Day 2026 map, 'Ramaiah College, New BEL Road Gate' on the 2019 map." },
+    { "id": "n625233487", "name": "Maramma Circle Gate", "aliases": ["Circle Maramma Gate", "Maramma Circle"], "priority": 1, "map2019": 170, "note": "Red arrow on the 2019 map ('Circle Maramma Gate'); the Open Day 2026 map marks Maramma Circle here." },
+    { "id": "n1085546894", "name": "Substation Gate", "priority": 1, "note": "Named on the Open Day 2026 map ('Substation gate'), on New BEL Road at Silver Oak Marg; not on the 2019 map." },
+    { "id": "gate177", "at": [-458.2, -247.1], "name": "Mattikere Road Gate", "aliases": ["Mattikere Gate"], "priority": 1, "map2019": 177, "note": "Red arrow on the 2019 map. No OSM gate node: placed where the service road w465108622 crosses the campus edge onto M S Ramaiah Road (Mattikere side)." },
+    { "id": "n735032276", "name": "JN Tata Auditorium Gate", "aliases": ["J N Tata Auditorium Gate"], "priority": 2, "map2019": 173 },
+    { "id": "n735032277", "name": "Management Studies Gate", "aliases": ["DoMS Gate"], "priority": 2, "map2019": 176 },
+    { "id": "n14305770857", "name": "Gymkhana Gate", "priority": 2, "map2019": 172 },
+    { "id": "n625268712", "name": "KV Gate", "aliases": ["Kendriya Vidyalaya Gate"], "priority": 2, "map2019": 174, "note": "Into the Kendriya Vidyalaya and Aryabhata block across M S Ramaiah Road from the Mattikere Road Gate." },
+    { "id": "gate178", "at": [-251.6, 1004.0], "name": "NIAS Gate (closed)", "aliases": ["NIAS Gate"], "priority": 3, "closed": true, "map2019": 178, "note": "Marked 'CLOSED NIAS gate' on the Open Day 2026 map. On NIAS Road just short of MSRIT Road, outside the OSM campus boundary (NIAS land)." },
+    { "id": "n6575118677", "name": null, "minor": true, "priority": 3, "note": "Unnamed OSM gate on the campus edge, 28 m from the Gymkhana Gate." },
+    { "id": "n10220119215", "name": null, "minor": true, "priority": 3, "note": "Unnamed OSM gate on the campus edge, onto C V Raman Road near SID." },
+    { "id": "n9780937802", "name": null, "minor": true, "priority": 3, "note": "Unnamed OSM gate on the campus edge, south-east corner." },
+    { "id": "n6578360280", "name": null, "minor": true, "priority": 3, "access": "foot", "note": "Unnamed OSM pedestrian gate on the west edge." }
+  ],
+  "pois": [
+    { "id": "map159", "kind": "guest_house", "name": "Hoysala Guest House", "at": [-18, -390], "approx": true, "map2019": 159, "note": "2019 official map marker spot; no footprint matched (between Central Purchase and Stores and the cryogenics block)." },
+    { "id": "map119", "kind": "apartments", "name": "Studio Apartments", "at": [-465, -204], "approx": true, "map2019": 119, "note": "2019 official map marker spot; no footprint there in OSM or Overture." },
+    { "id": "map136", "kind": "telecom", "name": "BSNL Telephone Exchange", "at": [743, -440], "approx": true, "map2019": 136, "note": "2019 official map marker spot, by the Substation Gate." },
+    { "id": "map167", "kind": "wood", "name": "CES Mini-forest", "at": [548, -325], "approx": true, "map2019": 167, "note": "2019 official map marker spot." }
+  ],
+  "poiPatches": {
+    "n299524904": { "aliases": ["Tata Book House", "Campus Book House"], "note": "2019 official map no. 134 'Tata Book House'; Open Day 2026 map 'Campus Book House' (CBH dot on this spot)." },
+    "n625145275": { "note": "2019 official map no. 146." },
+    "n3696421497": { "aliases": ["Shubhodaya Child Care Centre"], "note": "2019 official map no. 133." }
+  },
+  "labels": [
+    { "text": "National Institute of Advanced Studies (NIAS)", "at": [-190, 935], "kind": "area", "priority": 3, "id": "nias", "outside": true }
+  ]
+}

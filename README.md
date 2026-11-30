@@ -1,0 +1,65 @@
+# IISc Campus Map
+
+An illustrated 3D world and 2D map of the [Indian Institute of Science](https://iisc.ac.in), Bengaluru, drawn entirely in code from OpenStreetMap data. No image, texture or model files: every building, tree, gate and road is generated with three.js from the map data.
+
+**Live: https://klunhao.github.io/iisc-campus-map/**
+
+![The campus in 3D](docs/screenshot.jpg)
+
+- Building positions, footprints and names come from OpenStreetMap; landmark buildings (Main Building, JRD Tata Library, …) are modelled from photos.
+- Runs on budget phones: three detail tiers (low, medium, high) picked for the device, and the 2D map on devices too weak for 3D.
+- Search, an info card per place, and shareable links (`?b=<building id>`, `?cam=…`).
+
+Walking directions, walk mode and floor plans are in a separate repo, [iisc-campus-app](https://github.com/klunhao/iisc-campus-app), which builds on this one.
+
+## Run it
+
+```sh
+npm install
+npm run serve          # http://127.0.0.1:8777/
+```
+
+There is no build step: plain ES modules, with three.js loaded from `node_modules` through the importmap in `index.html`.
+
+## What's where
+
+| Path | What |
+| --- | --- |
+| `src/world3d/` | the 3D world: scene, ground, buildings, landmarks, nature, props, campus life, labels, detail tiers |
+| `src/map2d/` | the illustrated 2D map |
+| `src/ui/` | search, info card, buttons, help |
+| `src/shell.js` | ties it together: both views, camera, selection, URL; `startCampusMap({ plugins })` |
+| `src/palette.js` | every colour |
+| `data/campus.json` | the campus, built by `tools/build-data.mjs` from `data/raw/` (OSM and Overture) and `data/overrides.json` (hand-checked fixes) |
+| `dev/` | stand-alone test pages for props and campus life |
+| `CONTRACT.md` | the architecture: module interfaces, data schema, coordinates, detail tiers, performance budget |
+
+## Using the map in another project
+
+Add it as a dependency (`npm install github:klunhao/iisc-campus-map`), map it in your importmap, and start it with plugins:
+
+```html
+<script type="importmap">{"imports":{
+  "three": "./node_modules/three/build/three.module.js",
+  "three/addons/": "./node_modules/three/examples/jsm/",
+  "iisc-campus-map/": "./node_modules/iisc-campus-map/src/"}}</script>
+```
+
+```js
+import { startCampusMap } from 'iisc-campus-map/shell.js';
+startCampusMap({ dataUrl: 'node_modules/iisc-campus-map/data/campus.json', plugins: [myPlugin] });
+```
+
+The plugin hooks (`setup`, `select`, `afterView`, `url`, `escape`, …) are listed at the top of `src/shell.js`; iisc-campus-app's `src/plugins/` are worked examples.
+
+## Contributing
+
+Issues and pull requests are welcome. Before opening one:
+
+- Check your change with the headless screenshot tool and look at the result: `node tools/shot.mjs "index.html?view=3d" .shots/check.png` (exit code 1 means a console error). It needs Chrome for Testing (`npx playwright install chromium`, or set `CHROME=/path/to/chrome`).
+- Keep it simple, clean and fast: no asset files, no new dependencies without a strong reason, and stay inside the draw-call budgets in `CONTRACT.md`.
+- Never invent or move buildings: fix the data in OpenStreetMap or in `data/overrides.json`, with a source.
+
+## Licence
+
+Code: [MIT](LICENSE). Map data: © OpenStreetMap contributors, [ODbL](data/LICENSE.md). Keep the OpenStreetMap credit visible.
