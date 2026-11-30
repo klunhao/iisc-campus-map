@@ -72,7 +72,7 @@ export function coverage(out) {
 }
 
 
-// config.detail (how much the engine draws: PACKS.md) from the size of the campus. The reference
+// style.json detail.preset (how much the engine draws: PACKS.md) from the size of the campus. The reference
 // is a 176 ha campus with about 350 buildings, which is "balanced".
 export function detailFor({ buildings = 0, areaHa = 0, roads = 0 }) {
   if (buildings > 600 || areaHa > 400 || roads > 3000) return 'performance';
