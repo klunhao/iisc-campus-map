@@ -18,6 +18,7 @@
 //                                         in what is left
 //   ui.setCompass(rad)                    camera azimuth: the needle turns so it points north
 //   ui.setView(v)  ui.setDetail(level, now?)  ui.hintHome(on)  ui.setIndex(index)  ui.setAttribution(text)
+//   ui.setMadeOf({ buildings, known, manual, gapFill })  "How this map is made" in the help, from the data
 //   ui.setLoading(text, { cover })  ui.toast(text, ms)  ui.disable3d(reason)  ui.focusSearch()
 //   ui.setQuery(text)  ui.closePopups() -> true when one was open  ui.isTyping()
 //   ui.contribute(entry | null)          open "Help make this map", about that place
@@ -268,6 +269,8 @@ export function createUI(root, { palette, handlers }) {
     detailNow.textContent = lv === 'auto' && now ? `now ${LEVEL[now] || now}` : '';
   }
   const credit = h('span', {}, '© OpenStreetMap contributors (ODbL)');
+  // "How this map is made": filled from the data (setMadeOf), hidden until then
+  const madeOf = h('details', { class: 'made', hidden: true });
   const howText = (with3d) => (touch ? 'Drag to move, pinch to zoom.' : 'Drag to move, scroll to zoom.')
     + (with3d ? (touch ? ' In 3D, two fingers turn and tilt.' : ' In 3D, right-drag turns and tilts.') : '');
   const howTo = h('p', { class: 'help-first' }, howText(true));
@@ -280,7 +283,8 @@ export function createUI(root, { palette, handlers }) {
     h('p', {}, h('span', { class: 'help-ico', html: keyBtn.innerHTML }), ` ${C.text?.keyHelp || 'The map key: what the colours mean, and every department, residence and place to eat by group.'}`),
     detailRow,
     touch ? null : h('p', { class: 'keys' }, [['/', 'search'], ['Esc', 'back'], ['N', 'north up'], ['H', 'whole campus']].map(([k, t]) => h('span', {}, h('kbd', {}, k), ` ${t}`))),
-    handlers.feedback ? h('p', { class: 'feedback' }, 'This map is built mostly from OpenStreetMap, so a place can be missing, misplaced or out of date. Seen something wrong? ',
+    madeOf,
+    handlers.feedback ? h('p', { class: 'feedback' }, 'Seen something wrong? ',
       h('button', { class: 'linkish', type: 'button', 'data-contribute': '', onclick: () => openContribute(null) }, 'Help make this map')) : null,
     h('p', { class: 'credit' }, 'Drawn in code from open map data. ', credit, C.photos ? '. Photos from Wikimedia Commons, credited on each.' : '.'));
   let key = null;
@@ -362,6 +366,17 @@ export function createUI(root, { palette, handlers }) {
       return { l, t, r: rr, b };
     },
     setAttribution(text) { if (text) credit.textContent = text; },
+    setMadeOf({ buildings = 0, known = 0, manual = 0, gapFill = 0 } = {}) {
+      if (!buildings) return;
+      const pct = (n) => `${Math.round((100 * n) / buildings)}%`;
+      madeOf.replaceChildren(h('summary', {}, 'How this map is made'),
+        h('p', {}, 'Building outlines and names come from OpenStreetMap, the map volunteers draw.',
+          gapFill ? ` Where it had none, outlines traced from satellite images fill in (${gapFill}).` : '',
+          manual ? ` A few (${manual}) were added by hand from the campus's own map.` : ''),
+        h('p', {}, `Heights: ${known} of ${buildings} buildings have a mapped or counted height. The rest (${pct(buildings - known)}) are estimated from their size and use, so a block can be a floor off. Nothing was surveyed.`),
+        h('p', {}, 'The famous buildings are modelled by hand from photos. Everything is drawn in code: no 3D models or images.'));
+      madeOf.hidden = false;
+    },
     setIndex(ix) { index = ix || index; quick = quickFor(index); },
     setKey(data, ix) {
       key?.el.remove();

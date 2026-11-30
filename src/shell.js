@@ -196,6 +196,11 @@ const index = buildIndex(data);
 ui.setIndex(index);
 ui.setKey(data, index).setColour(state.key.colour);
 ui.setAttribution(data.meta?.attribution);
+{
+  const bs = data.buildings || [];
+  ui.setMadeOf({ buildings: bs.length, known: bs.filter(b => /^(osm-height|osm-levels|override)$/.test(b.heightSource)).length,
+    manual: bs.filter(b => b.source === 'manual').length, gapFill: bs.filter(b => b.source === 'overture').length });
+}
 
 // ---- camera: one shape for both views: centre (campus metres) + span (metres of ground across the screen height) ----
 const fovK = () => 2 * Math.tan(((state.world?.camera?.fov || 32) * Math.PI) / 360);   // 3D span ≈ dist × this
