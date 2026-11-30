@@ -1,0 +1,14 @@
+{
+  "id": "iisc",
+  "name": "Indian Institute of Science",
+  "short": "IISc",
+  "city": "Bengaluru",
+  "country": "IN",
+  "osm": { "relation": 9676004 },
+  "climate": "tropical-savanna",
+  "links": {
+    "repo": "https://github.com/klunhao/iisc-campus-map",
+    "app": "https://github.com/klunhao/iisc-campus-app",
+    "feedbackForm": "https://tally.so/r/2jP9Og"
+  }
+}

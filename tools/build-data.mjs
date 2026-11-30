@@ -1,4 +1,4 @@
-// Build data/campus.json from data/raw/* (Overpass "out geom" results + Overture footprints).
+// Build campuses/iisc/campus.json from campuses/iisc/raw/* (Overpass "out geom" results + Overture footprints).
 // Schema is fixed by CONTRACT.md; this script only improves the contents and adds fields.
 //
 //   node tools/build-data.mjs            (from anywhere; paths are relative to the repo root)
@@ -18,15 +18,15 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const F = (p) => path.join(ROOT, p);
 const readJSON = (p) => JSON.parse(fs.readFileSync(F(p), 'utf8'));
 
-const raw = readJSON('data/raw/osm_campus.json');
-const ctxRaw = readJSON('data/raw/osm_context.json');
+const raw = readJSON('campuses/iisc/raw/osm_campus.json');
+const ctxRaw = readJSON('campuses/iisc/raw/osm_context.json');
 const CAMPUS_REL = 9676004;
 const CONTEXT_MARGIN = 1200; // metres around the campus bbox kept in data.context
 const warnings = [];
 const warn = (m) => warnings.push(m);
 // data/overrides.json (hand-checked corrections): read once here, applied in stages below
 let OVR = null;
-if (fs.existsSync(F('data/overrides.json'))) { try { OVR = readJSON('data/overrides.json'); } catch (e) { warn(`data/overrides.json is not valid JSON (${e.message}): ignored`); } }
+if (fs.existsSync(F('campuses/iisc/overrides.json'))) { try { OVR = readJSON('campuses/iisc/overrides.json'); } catch (e) { warn(`data/overrides.json is not valid JSON (${e.message}): ignored`); } }
 
 // ---------- projection (local metres, x = east, y = north) ----------
 const campusRel = raw.elements.find(e => e.type === 'relation' && e.id === CAMPUS_REL);
@@ -463,8 +463,8 @@ for (const b of out.buildings) if (b.kind === 'other' && !b.name && b._t.buildin
 
 // ---------- Overture gap fill ----------
 const ovStats = { candidates: 0, outside: 0, overlapOsm: 0, overlapSelf: 0, lowConf: 0, tiny: 0, onRoad: 0, onPitch: 0, added: 0 };
-if (fs.existsSync(F('data/raw/overture_bld.geojson'))) {
-  const ov = readJSON('data/raw/overture_bld.geojson');
+if (fs.existsSync(F('campuses/iisc/raw/overture_bld.geojson'))) {
+  const ov = readJSON('campuses/iisc/raw/overture_bld.geojson');
   const osmPolys = out.buildings.map(b => ({ ring: b.footprint, holes: b.holes, bb: b.bb }));
   const carRoads = rawRoads.filter(r => !/footway|path|steps|cycleway|track/.test(r.kind)).map(r => ({ line: r.line, bb: bboxOf(r.line) }));
   const noBuild = out.areas.filter(a => /pitch|water|fountain|playground/.test(a.kind)).map(a => ({ ring: a.ring, holes: a.holes, bb: bboxOf(a.ring) }));
@@ -499,7 +499,7 @@ if (fs.existsSync(F('data/raw/overture_bld.geojson'))) {
     if (b.kind === 'other' && resAreas.some(a => insidePoly(b.centroid, a.ring, a.holes))) b.kind = 'residential';
     out.buildings.push(b); ovStats.added++;
   }
-} else warn('data/raw/overture_bld.geojson missing: no Overture fill');
+} else warn('campuses/iisc/raw/overture_bld.geojson missing: no Overture fill');
 
 // ---------- overrides, stage 1: joined roofs, annexes, removals (before heights) ----------
 const st1 = { merged: 0, annexed: 0, removed: 0 }; const overridesMissing = [];
@@ -785,12 +785,12 @@ const json = JSON.stringify(out);
 if (/NaN|null,null|Infinity/.test(json.replace(/"[^"]*"/g, '""'))) problems.push('NaN/Infinity somewhere in the JSON');
 
 // write to a temp file then rename: other agents load campus.json while this runs
-const tmp = F(`data/.campus.json.${process.pid}.tmp`);
-fs.writeFileSync(tmp, json); fs.renameSync(tmp, F('data/campus.json'));
+const tmp = F(`campuses/iisc/.campus.json.${process.pid}.tmp`);
+fs.writeFileSync(tmp, json); fs.renameSync(tmp, F('campuses/iisc/campus.json'));
 
 // ---------- summary ----------
 const count = (arr, f) => { const c = {}; for (const x of arr) { const k = f(x); c[k] = (c[k] || 0) + 1; } return Object.entries(c).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', '); };
-const kb = (fs.statSync(F('data/campus.json')).size / 1024).toFixed(0);
+const kb = (fs.statSync(F('campuses/iisc/campus.json')).size / 1024).toFixed(0);
 console.log(`campus.json v${out.meta.version}: ${kb} KB${kb > 700 ? '  (!! over the 700 KB budget)' : ''}`);
 console.log(`  buildings ${out.buildings.length}  (source: ${count(out.buildings, b => b.source)})`);
 console.log(`    kinds:   ${count(out.buildings, b => b.kind)}`);
@@ -804,7 +804,7 @@ console.log(`  areas ${out.areas.length} (${count(out.areas, a => a.kind)})`);
 console.log(`  trees ${out.trees.length}, pois ${out.pois.length} (${out.pois.filter(p => p.building).length} inside a building); gates ${out.pois.filter(p => p.kind === 'gate').length} in pois (named ${gateStats.named}) + ${out.minorGates.length} minor side gates (${gateStats.minor}), closed ${gateStats.closed}, placed from the maps ${gateStats.fromMap})`);
 console.log(`  context: roads ${out.context.roads.length} (from ${ctxStats.roadsRaw} ways, ${ctxStats.roadsInside} inside campus dropped; ${count(out.context.roads, r => r.kind)}), areas ${out.context.areas.length} (${ctxStats.areasInside} inside campus dropped), clip ${clip.map(Math.round)}`);
 console.log(`  labels ${out.labels.length} (${count(out.labels, l => `${l.kind} p${l.priority}`)})`);
-console.log(`  overrides: ${fs.existsSync(F('data/overrides.json')) ? `${overridesApplied} applied${overridesMissing.length ? `, unknown ids: ${overridesMissing.join(' ')}` : ''}` : 'no data/overrides.json'}`);
+console.log(`  overrides: ${fs.existsSync(F('campuses/iisc/overrides.json')) ? `${overridesApplied} applied${overridesMissing.length ? `, unknown ids: ${overridesMissing.join(' ')}` : ''}` : 'no data/overrides.json'}`);
 if (warnings.length) { console.log(`  notes (${warnings.length}):`); for (const w of warnings.slice(0, 40)) console.log(`    - ${w}`); if (warnings.length > 40) console.log(`    … ${warnings.length - 40} more`); }
 if (problems.length) { console.log(`  PROBLEMS (${problems.length}):`); for (const p of problems.slice(0, 60)) console.log(`    ! ${p}`); process.exitCode = 1; } else console.log('  sanity: no NaN, every building has a simple CCW footprint (holes CW), heights 0-60 m, ids unique');
 if (process.argv.includes('--list')) {

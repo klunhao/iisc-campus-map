@@ -1,4 +1,4 @@
-// Photos for the info card (data/photos.json): openly licensed pictures of a place, keyed by its
+// Photos for the info card (the pack's photos.json): openly licensed pictures of a place, keyed by its
 // id. Fetched once, the first time a card asks; nothing loads before that. Image paths in the file
 // are relative to it. A department in a shared building shows its building's photos.
 export function createPhotos(url) {

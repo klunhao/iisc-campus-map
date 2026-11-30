@@ -4,7 +4,7 @@
   "description": "An illustrated 3D world and 2D map of the IISc Bengaluru campus, drawn in code from OpenStreetMap data",
   "type": "module",
   "license": "MIT",
-  "files": ["src/", "data/campus.json", "data/photos.json", "data/photos/", "styles.css"],
+  "files": ["src/", "campuses/", "!campuses/*/raw", "styles.css"],
   "scripts": {
     "data": "node tools/build-data.mjs",
     "serve": "node tools/serve.mjs",

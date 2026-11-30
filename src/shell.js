@@ -1,9 +1,10 @@
 // The map shell: both views (3D world, 2D map), search, the info card, camera, URL state.
 // Both views are created lazily and kept alive; selection and camera carry over.
 //
-//   startCampusMap({ dataUrl = 'data/campus.json', plugins = [], feedbackForm }) -> Promise<app>
-//   Photos for the card are read from photos.json next to the data (src/photos.js). feedbackForm:
-//   the form behind "Help make this map" (src/feedback.js; default FEEDBACK_FORM there).
+//   startCampusMap({ pack = 'campuses/iisc/', dataUrl, plugins = [], feedbackForm }) -> Promise<app>
+//   pack: the campus pack folder (PACKS.md): config.json, campus.json (the data, unless dataUrl
+//   says otherwise), style.json, photos.json. feedbackForm: the form behind "Help make this map"
+//   (default: the pack's links.feedbackForm, else FEEDBACK_FORM in src/feedback.js).
 //
 // URL: ?view=3d|2d &b=<buildingId> &p=<poi/area/road id> &cam=<x,y,span | preset | name>
 //      &q=low|medium|high  force a detail tier (else the Detail choice kept in this browser, else Auto)
@@ -31,7 +32,7 @@
 //   escape() -> true        Escape was the plugin's
 //   start(query)            after the first view is shown (read the plugin's URL parameters)
 //
-// app (also window.app): { ui, data, index, state, device, webglOk, only, q, el3d, el2d, elUi, plugins,
+// app (also window.app): { pack, ui, data, index, state, device, webglOk, only, q, el3d, el2d, elUi, plugins,
 //   search(text, n), select(entry | id, { fly }), switchView(v), buildWorld(), camFor(entry), setCam(cam),
 //   syncUrl(), refreshGlow(), preloadThree(), settled(el), nextFrame(), coarse(), tier() }
 import { createMap2D } from './map2d/map2d.js';
@@ -39,11 +40,13 @@ import { palette } from './palette.js';
 import { buildIndex, search, nearby, along, makeLocator } from './ui/search.js';
 import { createUI } from './ui/ui.js';
 import { createPhotos } from './photos.js';
+import { pack, loadPack, mergeInto } from './pack.js';
 import { FEEDBACK_FORM, REPOS, TOPICS, feedbackLink } from './feedback.js';
 import { detectDevice, isTier, tierRank } from './world3d/tier.js';
 import { startPlacement } from './world3d/nature/place-async.js';
 
-export async function startCampusMap({ dataUrl = 'data/campus.json', plugins = [], feedbackForm = FEEDBACK_FORM } = {}) {
+export async function startCampusMap({ pack: packBase = 'campuses/iisc/', dataUrl = null, plugins = [], feedbackForm = null } = {}) {
+dataUrl ||= new URL('campus.json', new URL(packBase.endsWith('/') ? packBase : `${packBase}/`, location.href)).href;
 
 const timing = (window.__timing = {});
 const mark = (k) => { if (!(k in timing)) timing[k] = Math.round(performance.now()); };
@@ -58,6 +61,7 @@ if (only || q.get('ui') === '0') document.body.classList.add('bare');
 // fetches the world's modules now, while the device is being looked at
 const dataP = fetch(dataUrl).then((r) => { if (!r.ok) throw new Error(`campus.json: HTTP ${r.status}`); return r.arrayBuffer(); });
 const placedP = !only || only.has('nature') ? startPlacement(dataP.then((b) => b.slice(0))) : null;
+const packP = loadPack(packBase);                   // config.json + style.json, small: in parallel with the data
 
 // Optional modules, each fetched once (the promise is shared); a failure is reported, not fatal.
 const LAZY = {
@@ -110,7 +114,11 @@ const busy = () => some('busy');
 // a 3D start: fetch the world, the street furniture and (above the low tier) campus life while the data loads
 if (state.view === '3d' && webglOk) { load('world'); if (on('props')) load('props'); if (on('life') && startTier !== 'low') load('life'); }
 
-const photos = createPhotos(new URL('photos.json', new URL(dataUrl, location.href)).href);
+// the campus pack: before the UI and any view, which read it (src/pack.js)
+try { await packP; } catch (err) { document.getElementById('ui').textContent = 'The campus pack did not load.'; throw err; }
+if (pack.style.palette) mergeInto(palette, pack.style.palette);
+feedbackForm ||= pack.config.links?.feedbackForm || FEEDBACK_FORM;
+const photos = createPhotos(pack.url('photos.json'));
 const ui = createUI(elUi, {
   palette,
   handlers: {
@@ -564,7 +572,7 @@ async function settled(el) {
   }
 }
 
-const app = window.app = {
+const app = window.app = { pack,
   ui, data, index, state, device, webglOk, only, q, el3d, el2d, elUi,
   plugins: Object.fromEntries(plugins.filter((p) => p.name).map((p) => [p.name, p])),
   search: (text, n = 8) => search(index, text, n),
