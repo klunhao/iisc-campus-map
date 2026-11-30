@@ -16,5 +16,47 @@
   "hero": "w93585381",
   "dropFromNames": [
     "IISc"
-  ]
+  ],
+  "photos": "photos.json",
+  "quick": [
+    {
+      "label": "Main Building",
+      "find": "Main Building"
+    },
+    {
+      "label": "Library",
+      "find": "JRD Tata Memorial Library"
+    },
+    {
+      "label": "Main Gate",
+      "find": "IISc Main Gate"
+    },
+    {
+      "label": "Food",
+      "ask": "food"
+    },
+    {
+      "label": "Toilets",
+      "ask": "toilets"
+    },
+    {
+      "label": "ATM",
+      "ask": "atm"
+    }
+  ],
+  "divisions": [
+    "Biological Sciences",
+    "Chemical Sciences",
+    "Electrical Sciences",
+    "Interdisciplinary Research",
+    "Mechanical Sciences",
+    "Physical and Mathematical Sciences",
+    "Centres, labs and facilities"
+  ],
+  "useLabels": {
+    "hostel": "Hostels"
+  },
+  "text": {
+    "keyHelp": "The map key: what the colours mean, and every department, hostel and canteen by group."
+  }
 }

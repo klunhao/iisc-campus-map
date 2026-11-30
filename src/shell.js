@@ -3,8 +3,8 @@
 //
 //   startCampusMap({ pack = 'campuses/iisc/', dataUrl, plugins = [], feedbackForm }) -> Promise<app>
 //   pack: the campus pack folder (PACKS.md): config.json, campus.json (the data, unless dataUrl
-//   says otherwise), style.json, photos.json. feedbackForm: the form behind "Help make this map"
-//   (default: the pack's links.feedbackForm, else FEEDBACK_FORM in src/feedback.js).
+//   says otherwise), style.json, photos. feedbackForm: the form behind "Help make this map"
+//   (default: the pack's links.feedbackForm; with no form and no repo in the pack, no such panel).
 //
 // URL: ?view=3d|2d &b=<buildingId> &p=<poi/area/road id> &cam=<x,y,span | preset | name>
 //      &q=low|medium|high  force a detail tier (else the Detail choice kept in this browser, else Auto)
@@ -15,7 +15,7 @@
 // life come after the 3D view's first frame (life not at all on the low tier). A device too weak
 // for 3D (tier.js) opens on the 2D map.
 //
-// Plugins add features on top (directions, walk mode, floor plans live in iisc-campus-app). A plugin
+// Plugins add features on top (directions, walk mode and floor plans live in an app repo). A plugin
 // is an object; every field is optional:
 //   name                    app.plugins[name] is the plugin, so plugins can find each other
 //   setup(app)              once the data is in, before the first view; add card actions
@@ -41,7 +41,7 @@ import { buildIndex, search, nearby, along, makeLocator } from './ui/search.js';
 import { createUI } from './ui/ui.js';
 import { createPhotos } from './photos.js';
 import { pack, loadPack, mergeInto } from './pack.js';
-import { FEEDBACK_FORM, REPOS, TOPICS, feedbackLink } from './feedback.js';
+import { topicsFor, feedbackLink } from './feedback.js';
 import { detectDevice, isTier, tierRank } from './world3d/tier.js';
 import { startPlacement } from './world3d/nature/place-async.js';
 
@@ -117,8 +117,10 @@ if (state.view === '3d' && webglOk) { load('world'); if (on('props')) load('prop
 // the campus pack: before the UI and any view, which read it (src/pack.js)
 try { await packP; } catch (err) { document.getElementById('ui').textContent = 'The campus pack did not load.'; throw err; }
 if (pack.style.palette) mergeInto(palette, pack.style.palette);
-feedbackForm ||= pack.config.links?.feedbackForm || FEEDBACK_FORM;
-const photos = createPhotos(pack.url('photos.json'));
+// where help with the map goes (src/feedback.js): the pack's links; none, and the UI does not ask
+const links = { ...pack.config.links, ...(feedbackForm ? { feedbackForm } : {}) };
+const topics = topicsFor(links);
+const photos = createPhotos(pack.config.photos ? pack.url(pack.config.photos) : null);
 const ui = createUI(elUi, {
   palette,
   handlers: {
@@ -130,8 +132,8 @@ const ui = createUI(elUi, {
     near: (e) => nearby(index, e, 3),
     along: (e) => along(index, e, 4),
     photos: (e) => photos.of(e),
-    feedback: (e, topic) => feedbackLink(feedbackForm, e, topic),
-    topics: TOPICS, repos: REPOS,
+    feedback: topics.length ? (e, topic) => feedbackLink(links, e, topic) : null,
+    topics, repos: links,
     home: () => goHome(),
     north: () => northUp(),
     center: () => { const c = getCam(); return c ? [c.x, c.y] : null; },
@@ -210,7 +212,7 @@ function setCam(cam, v = state.view) {
   if (!cam) return;
   if (cam.preset) {
     if (v === '3d') return state.world?.preset?.(cam.preset);
-    const main = cam.preset === 'main' && search(index, 'Main Building', 1)[0];
+    const main = cam.preset === 'main' && index.byId.get(pack.config.hero);   // no hero: the whole campus
     if (!main) return state.map?.fit?.();
     cam = camFor(main);
   }

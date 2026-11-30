@@ -22,10 +22,12 @@
 //   4  looser: word stems, short prefixes, generic words the name lacks       "biology" -> Biological
 //   5  last resort: inside a word, a typo or two                              "libary", "biophysics"
 
+import { pack } from '../pack.js';
+
 const TYPE_RANK = { building: 3, poi: 2, area: 1, road: 0 };
 const STOP = new Set(['of', 'and', 'for', 'the', 'in', 'at', 'on', 'to', 'a', 'an', 'with', 'near']);
-// words that say little on their own ("Department of", "Centre for", "IISc"): a query may leave them out
-const SOFT = new Set(['department', 'dept', 'centre', 'division', 'building', 'bldg', 'iisc', 'unit']);
+// words that say little on their own ("Department of", "Centre for"): a query may leave them out
+const SOFT = new Set(['department', 'dept', 'centre', 'division', 'building', 'bldg', 'unit']);
 // of those, the ones naming a thing rather than an organisation: "main building" is not the Main Gate
 const PHYSICAL = new Set(['building', 'bldg']);
 const LEAD = new Set(['department', 'centre', 'division', 'office', 'dept', 'laboratory', 'school']);
@@ -95,7 +97,29 @@ const CATS = [
 export const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
   .replace(/['’`]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim().replace(/\bcenter\b/g, 'centre');
 const words = (n) => (n ? n.split(' ').filter(Boolean) : []);
-const sig = (n) => words(n).filter(w => !STOP.has(w) && !SOFT.has(w));
+
+// What a campus adds to its own place names ("Acme Main Gate", "Sports Club, Acme"): the pack's
+// config.json dropFromNames. Such a word says little too, and a short name or a gate goes without it.
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+let dropOf = null, drop = null;
+function drops() {
+  const list = pack.config.dropFromNames;
+  if (drop && list === dropOf) return drop;
+  dropOf = list;
+  const raw = (Array.isArray(list) ? list : []).map((s) => String(s).trim()).filter(Boolean);
+  const ns = raw.map(norm).filter(Boolean);
+  const any = (a) => `(?:${a.map(esc).join('|')})`;
+  const re = (a, src, flags) => (a.length ? new RegExp(src(any(a)), flags) : null);
+  return (drop = {
+    soft: new Set(ns.filter((n) => !n.includes(' '))),
+    lead: re(ns, (x) => `^${x} `), trail: re(ns, (x) => ` ${x}$`),               // in a normalised name
+    shownLead: re(raw, (x) => `^${x} `, 'i'), shownTrail: re(raw, (x) => `\\s*,\\s*${x}$`, 'i'),   // in a name as written
+  });
+}
+const cut = (s, re) => (re ? s.replace(re, '') : s);
+const isSoft = (w) => SOFT.has(w) || drops().soft.has(w);
+const noLead = (n) => cut(n, drops().lead);
+const sig = (n) => words(n).filter(w => !STOP.has(w) && !isSoft(w));
 
 // What a visitor would call a building, from its name, tags and kind.
 function plainKind(b) {
@@ -220,7 +244,7 @@ function entry(o, aliasNames = []) {
   const al = [], raw = [];
   for (const a of aliasNames) { const k = norm(a); if (k && k !== n && !al.includes(k)) { al.push(k); raw.push(String(a).trim()); } }
   const acr = o.generic ? [] : [...new Set(acronyms(o.name))].filter(a => a.length >= 2 && a !== n);
-  const bare = n.replace(/^iisc /, '').replace(/ iisc$/, '');
+  const bare = cut(noLead(n), drops().trail);
   return {
     ...o, n, words: words(n), alias: al, aliasRaw: raw, aliasWords: al.map(words), acr, full: new Set([n, bare, ...al, ...acr]),
     inside: o.inside || [], parts: o.parts || [o.id], kinds: new Set([o.kind, ...(o.kinds || [])].filter(Boolean)),
@@ -241,7 +265,7 @@ export function shortName(e) {
   let s = (e.b?.label || e.name || e.kindText || '').trim();
   s = s.replace(/^(the )?department of /i, '');
   if (s.length > 34) s = s.replace(/\s*\([^)]*\)/g, '');
-  return s.replace(/\s*,\s*IISc$/i, '');
+  return cut(s, drops().shownTrail);
 }
 // An acronym worth showing next to the name ("ECE", "SERC"), from the data's short names.
 function displayShort(b) {
@@ -513,7 +537,7 @@ function tokenMatch(e, t, last) {
 }
 function rate(e, q) {
   let tier = 0, s = 0;
-  if (e.full.has(q.qn)) { tier = 1; s = e.n === q.qn || e.n.replace(/^iisc /, '') === q.qn ? 1.1 : 1; }
+  if (e.full.has(q.qn)) { tier = 1; s = e.n === q.qn || noLead(e.n) === q.qn ? 1.1 : 1; }
   else {
     let min = 1, sum = 0;
     for (const t of q.hard) {
@@ -552,7 +576,7 @@ function viaName(e, q) {
   if (q.qn.length < 3) return null;
   // a word match (whole, plural or a typed prefix; not a typo or the inside of a word) explains a row
   const ok = (ws) => q.hard.every(t => ws.some((w, i) => matchWord(t, w, t === q.last, i === 0) >= 0.55));
-  if (e.n === q.qn || e.n.replace(/^iisc /, '') === q.qn || ok(e.words)) return null;
+  if (e.n === q.qn || noLead(e.n) === q.qn || ok(e.words)) return null;
   if (e.acr.includes(q.qn)) return null;                     // "CDS" explains itself
   for (let i = 0; i < e.alias.length; i++) {
     if (e.alias[i] !== q.qn && !ok(e.aliasWords[i])) continue;
@@ -567,8 +591,8 @@ export function search(index, query, limit = 8, opts = {}) {
   const qn = norm(query);
   if (!qn) return [];
   const toks = words(qn);
-  let hard = toks.filter(t => !STOP.has(t) && !SOFT.has(t));
-  let soft = toks.filter(t => SOFT.has(t));
+  let hard = toks.filter(t => !STOP.has(t) && !isSoft(t));
+  let soft = toks.filter(t => isSoft(t));
   if (!hard.length) { hard = toks.filter(t => !STOP.has(t)); soft = []; }
   if (!hard.length) hard = toks;
   const q = { qn, hard, soft, last: toks[toks.length - 1], cat: CATS.find(c => c.re.test(qn))?.key || null, roadish: ROADISH.test(qn) };
@@ -655,7 +679,7 @@ export function makeLocator(data) {
     if (!e?.at || e.kind === 'gate') return null;
     let g = null, gd = Infinity;
     for (const p of gates) { const d = Math.hypot(p.at[0] - e.at[0], p.at[1] - e.at[1]); if (d < gd) { gd = d; g = p; } }
-    return g ? { name: g.name.replace(/^IISc /i, ''), id: g.id, min: walkMin(gd), d: gd } : null;
+    return g ? { name: cut(g.name, drops().shownLead), id: g.id, min: walkMin(gd), d: gd } : null;
   };
   return fn;
 }
