@@ -188,17 +188,18 @@ The three levels of help, and what each needs from this pipeline:
 
 ### overrides.json format
 
-Hand-checked fixes on top of OSM and Overture, applied by `build`. An object with any of the sections below; keys starting with `_` are notes and are ignored. Ids are the build's (`w123` an OSM way, `r456` a relation, `o1a2b3c4d5` an Overture footprint; list them with `build <id> --list --all`). `validate` reports unknown sections, wrong types, values outside the allowed ones, and ids that are not in `raw/`.
+Hand-checked fixes on top of OSM and Overture, applied by `build`. An object with any of the sections below; keys starting with `_` are notes and are ignored. Ids are the build's (`w123` an OSM way, `r456` a relation, `o1a2b3c4d5` an Overture footprint, `x_name` a building added by hand; list them with `build <id> --list --all`). `validate` reports unknown sections, wrong types, values outside the allowed ones, and ids that are not in `raw/`.
 
 | Section | Shape | Effect |
 | --- | --- | --- |
 | `buildings` | `{ "<building id>": { …fields below… } }` | patches one building (shallow merge; `tags` merged key by key); sets `overridden: true` |
+| `add` | `[{ "id": "x…", "footprint": [[x, y], …], …building fields… }]` | adds a building that neither OSM nor Overture has (`source: "manual"`). `id` is your own and starts with `x`; `footprint` is the outline's corners in order; the other fields are those of a `buildings` patch. Height is estimated unless `levels` or `height` is given. `build` warns when it overlaps another building |
 | `merge` | `[{ "into": id, "ids": [id, …], "why"?: string }]` | joins the footprints of `ids` into `into` (pieces of one roof); the pieces are dropped |
 | `annex` | `[{ "parent": id, "ids": [id, …], "kind"?: kind, "why"?: string }]` | marks `ids` as parts of `parent` (`partOf`): no label of their own, height copied from the parent when unknown |
 | `remove` | `[id, …]` | drops footprints that are not buildings |
 | `gates` | `[{ "id": string, "name"?: string \| null, "at"?: [x, y], "priority"?: 1 \| 2 \| 3, "aliases"?: [string], "closed"?: bool, "minor"?: bool, "access"?: string, "note"?: string }]` | the campus entrances, most important first. `id` is an OSM node (`n123`) or, with `at`, any id. Named ones become `pois` of kind `gate` and labels; unnamed `minor` ones go to `minorGates` |
 | `pois` | `[{ "id": string, "kind": string, "at": [x, y], "name"?: string, "aliases"?: [string], "approx"?: bool, "note"?: string, "source"?: string }]` | places with no footprint in OSM |
-| `poiPatches` | `{ "<poi id>": { "name"?, "kind"?, "aliases"?, "note"? } }` | changes fields of an OSM point |
+| `poiPatches` | `{ "<poi id>": { "name"?, "kind"?, "aliases"?, "note"?, "remove"?: true, "source"? } }` | changes fields of an OSM point; `"remove": true` drops a point that is in the wrong place or no longer there (say why in `note`) |
 | `labels` | `[{ "text": string, "at": [x, y], "kind"?: "building" \| "area" \| "road", "priority"?: 1 \| 2 \| 3, "id"?: string, "short"?: string, "angle"?: radians, "areaKind"?: string, "outside"?: bool }]` | adds a map label, or replaces the computed one with the same `text` |
 
 `[x, y]` is metres east and north of `meta.origin`. Fields of a `buildings` patch (all optional):

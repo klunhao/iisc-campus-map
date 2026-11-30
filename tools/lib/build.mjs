@@ -206,9 +206,23 @@ export async function build(id, opts = {}) {
   } else warn(`${pack.rel('raw/overture_bld.geojson')} missing: no Overture fill`);
 
   // ---------- overrides, stage 1: joined roofs, annexes, removals (before heights) ----------
-  const st1 = { merged: 0, annexed: 0, removed: 0 }; const overridesMissing = [];
+  const st1 = { merged: 0, annexed: 0, removed: 0, added: 0 }; const overridesMissing = [];
   if (OVR) {
     // patched kinds first, so the height estimates below use the right storey height
+    // hand-drawn footprints (`add`): buildings neither OSM nor Overture has. Their other fields are applied with the patches below.
+    for (const a of Array.isArray(OVR.add) ? OVR.add : []) {
+      if (!a || typeof a.id !== 'string' || !Array.isArray(a.footprint)) continue;
+      if (out.buildings.some(b => b.id === a.id)) { warn(`add ${a.id}: id already used, skipped`); continue; }
+      const poly = fixPoly({ ring: a.footprint, holes: [] }, `added ${a.id}`, { minArea: 10 });
+      if (!poly) { warn(`add ${a.id}: footprint is not a simple outline, skipped`); continue; }
+      const b = { id: a.id, name: a.name || null, kind: a.kind || 'other', height: 0, levels: 0, heightSource: 'default', roof: null, footprint: poly.ring.map(p => [round(p[0]), round(p[1])]), holes: [], centroid: centroid(poly.ring), tags: {}, source: 'manual', _t: {} };
+      b.area = Math.round(polyArea(b.footprint, b.holes)); b.bb = bboxOf(b.footprint);
+      if (!a.kind) b.kind = buildingKind({ building: 'yes' }, b.name, words.kind);
+      const hit = out.buildings.find(o => bboxHit(b.bb, o.bb) && coveredShare({ ring: b.footprint, holes: [] }, [{ ring: o.footprint, holes: o.holes, bb: o.bb }]) > 0.2);
+      if (hit) warn(`add ${a.id} overlaps ${hit.id}${hit.name ? ` "${hit.name}"` : ''}`);
+      if (b.name) b.label = labelText(b.name);
+      out.buildings.push(b); st1.added++;
+    }
     const bp = OVR.buildings && typeof OVR.buildings === 'object' && !Array.isArray(OVR.buildings) ? OVR.buildings : {};
     for (const b of out.buildings) if (bp[b.id]?.kind) b.kind = bp[b.id].kind;
     for (const m of Array.isArray(OVR.merge) ? OVR.merge : []) {
@@ -257,16 +271,17 @@ export async function build(id, opts = {}) {
   // (tags merged key by key); a patched height/levels sets heightSource:'override' unless given.
   // depts / places / aliases in a patch replace the computed lists; addDepts / addPlaces /
   // addAliases add to them. Stage 1 (merge, annex, remove) ran before the heights.
-  let overridesApplied = st1.merged + st1.annexed + st1.removed;
+  let overridesApplied = st1.merged + st1.annexed + st1.removed;   // an `add` entry counts once, with its fields below
   {
     const ovr = OVR;
     if (ovr) {
       const map = Array.isArray(ovr) ? Object.fromEntries(ovr.filter(o => o && o.id).map(o => [o.id, o])) : Array.isArray(ovr.buildings) ? Object.fromEntries(ovr.buildings.filter(o => o && o.id).map(o => [o.id, o])) : (ovr.buildings || Object.fromEntries(Object.entries(ovr).filter(([k, v]) => /^[wro]\w+$/.test(k) && v && typeof v === 'object' && !Array.isArray(v))));
       const byId = new Map(out.buildings.map(b => [b.id, b]));
-      for (const [id, patchRaw] of Object.entries(map)) {
+      const added = Array.isArray(ovr.add) ? ovr.add.filter(a => a && typeof a.id === 'string' && byId.get(a.id)?.source === 'manual').map(a => [a.id, a]) : [];
+      for (const [id, patchRaw] of [...added, ...Object.entries(map)]) {
         const b = byId.get(id); if (!b) { overridesMissing.push(id); continue; }
         const { id: _i, footprint, holes, centroid: _c, tags, source: overrideSource, addDepts, addPlaces, addAliases, ...patch } = patchRaw;
-        if (overrideSource) patch.overrideSource = overrideSource;   // b.source stays 'osm' | 'overture'
+        if (overrideSource) patch.overrideSource = overrideSource;   // b.source stays 'osm' | 'overture' | 'manual'
         if (tags && typeof tags === 'object') Object.assign(b.tags, tags);
         if ((patch.height != null || patch.levels != null) && !patch.heightSource) patch.heightSource = 'override';
         if (patch.levels != null && patch.height == null) patch.height = heightFromLevels(patch.levels, patch.kind || b.kind);
@@ -277,7 +292,7 @@ export async function build(id, opts = {}) {
         overridesApplied++;
       }
       if (Array.isArray(ovr.pois)) for (const p of ovr.pois) if (p && p.id && p.kind && Array.isArray(p.at)) { out.pois.push({ ...p, at: [round(p.at[0]), round(p.at[1])], source: p.source || 'map' }); overridesApplied++; }
-      if (ovr.poiPatches && typeof ovr.poiPatches === 'object') for (const [id, patch] of Object.entries(ovr.poiPatches)) { const p = out.pois.find(q => q.id === id); if (!p) { overridesMissing.push(id); continue; } const { id: _i, at: _a, ...rest } = patch; Object.assign(p, rest); overridesApplied++; }
+      if (ovr.poiPatches && typeof ovr.poiPatches === 'object') for (const [id, patch] of Object.entries(ovr.poiPatches)) { const p = out.pois.find(q => q.id === id); if (!p) { overridesMissing.push(id); continue; } overridesApplied++; if (patch.remove === true) { out.pois = out.pois.filter(q => q !== p); continue; } const { id: _i, at: _a, remove: _r, ...rest } = patch; Object.assign(p, rest); }
       out._overrideLabels = Array.isArray(ovr.labels) ? ovr.labels.filter(l => l && l.text && Array.isArray(l.at)) : [];
     }
   }

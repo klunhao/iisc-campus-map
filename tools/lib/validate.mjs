@@ -27,7 +27,7 @@ const T = {
   stringMap: (v) => (v && typeof v === 'object' && !Array.isArray(v) && Object.values(v).every(s => typeof s === 'string') ? null : 'an object of strings'),
   orNull: (t) => (v) => (v === null ? null : t(v)),
 };
-const ID = T.match(/^[wro]\w+$/, 'a building id like "w123", "r456" or "o1a2b3c4d5"');
+const ID = T.match(/^[wrox]\w+$/, 'a building id like "w123", "r456", "o1a2b3c4d5" or "x_name" (added by hand)');
 const IDS = (v) => (Array.isArray(v) && v.length && v.every(x => !ID(x)) ? null : 'a list of building ids like ["w123"]');
 
 // fields: { name: [type, required?] }. Keys starting with "_" are comments and never checked.
@@ -77,13 +77,15 @@ const BUILDING = {
   depts: [T.strings], places: [T.strings], aliases: [T.strings], addDepts: [T.strings], addPlaces: [T.strings], addAliases: [T.strings],
   tags: [T.stringMap], partOf: [ID], construction: [T.bool], note: [T.string], source: [T.string],
 };
+const RING = (v) => (Array.isArray(v) && v.length >= 3 && v.every(p => !T.point(p)) ? null : 'a list of at least 3 [x, y] corners in metres, in order around the outline');
+const ADD = { ...BUILDING, id: [T.match(/^x\w+$/, 'an id of your own starting with "x", like "x_ublock"'), true], footprint: [RING, true] };
 const MERGE = { into: [ID, true], ids: [IDS, true], why: [T.string] };
 const ANNEX = { parent: [ID, true], ids: [IDS, true], kind: [T.oneOf(KINDS)], why: [T.string] };
 const GATE = { id: [T.string, true], name: [T.orNull(T.string)], at: [T.point], priority: [T.oneOf([1, 2, 3])], aliases: [T.strings], closed: [T.bool], minor: [T.bool], access: [T.string], note: [T.string] };
 const POI = { id: [T.string, true], kind: [T.string, true], at: [T.point, true], name: [T.orNull(T.string)], aliases: [T.strings], approx: [T.bool], building: [ID], note: [T.string], source: [T.string] };
-const POI_PATCH = { name: [T.string], kind: [T.string], aliases: [T.strings], note: [T.string] };
+const POI_PATCH = { name: [T.string], kind: [T.string], aliases: [T.strings], note: [T.string], remove: [T.bool], source: [T.string] };
 const LABEL = { text: [T.string, true], at: [T.point, true], kind: [T.oneOf(['building', 'area', 'road'])], priority: [T.oneOf([1, 2, 3])], id: [T.string], short: [T.string], angle: [T.number(-1.6, 1.6)], areaKind: [T.string], outside: [T.bool] };
-const SECTIONS = ['buildings', 'merge', 'annex', 'remove', 'gates', 'pois', 'poiPatches', 'labels'];
+const SECTIONS = ['buildings', 'add', 'merge', 'annex', 'remove', 'gates', 'pois', 'poiPatches', 'labels'];
 
 // extra: field names this campus adds to its entries (data.mjs `overrideFields`, e.g. a map number)
 export function validateOverrides(id, ovr, errors = [], extra = []) {
@@ -93,6 +95,7 @@ export function validateOverrides(id, ovr, errors = [], extra = []) {
   const obj = (k, each) => { if (ovr[k] === undefined) return; if (!ovr[k] || typeof ovr[k] !== 'object' || Array.isArray(ovr[k])) { errors.push({ level: 'error', code: 'TYPE', file, path: `overrides.${k}`, expected: 'an object keyed by id', got: got(ovr[k]) }); return; } for (const [key, v] of Object.entries(ovr[k])) each(key, v, `overrides.${k}.${key}`); };
   const list = (k, each) => { if (ovr[k] !== undefined) checkList(errors, file, `overrides.${k}`, ovr[k], each); };
   obj('buildings', (key, v, path) => { const e = ID(key); if (e) errors.push({ level: 'error', code: 'VALUE', file, path, expected: e, got: JSON.stringify(key) }); checkObject(errors, file, path, v, BUILDING, extra); });
+  list('add', (v, path) => checkObject(errors, file, path, v, ADD, extra));
   list('merge', (v, path) => checkObject(errors, file, path, v, MERGE, extra));
   list('annex', (v, path) => checkObject(errors, file, path, v, ANNEX, extra));
   list('remove', (v, path) => { const e = ID(v); if (e) errors.push({ level: 'error', code: 'VALUE', file, path, expected: e, got: got(v) }); });
@@ -115,7 +118,8 @@ function knownIds(dir) {
 function checkIds(id, dir, ovr, errors) {
   const known = knownIds(dir); if (!known || !ovr || typeof ovr !== 'object') return;
   const file = `campuses/${id}/overrides.json`;
-  const has = (x) => typeof x === 'string' && known.ids.has(x.replace(/_\d+$/, ''));
+  if (Array.isArray(ovr.add)) for (const a of ovr.add) if (a && typeof a.id === 'string') known.ids.add(a.id);
+  const has = (x) => typeof x === 'string' && (known.ids.has(x) || known.ids.has(x.replace(/_\d+$/, '')));
   const miss = (x, path) => { if (typeof x === 'string' && !ID(x) && !has(x)) errors.push({ level: 'error', code: 'UNKNOWN_ID', file, path, expected: 'the id of a building in raw/ (see: build <id> --list --all)', got: JSON.stringify(x) }); };
   const arr = (v) => (Array.isArray(v) ? v : []);
   if (ovr.buildings && typeof ovr.buildings === 'object') for (const k of Object.keys(ovr.buildings)) miss(k, `overrides.buildings.${k}`);

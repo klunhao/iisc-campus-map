@@ -45,7 +45,7 @@ Helpers on `ctx`: `ctx.to3(x, y, h = 0) → THREE.Vector3`, `ctx.shape(ring, hol
   buildings: [{ id: 'w123' | 'r456', name|null, kind: 'academic'|'residential'|'hall'|'amenity'|'admin'|'utility'|'other',
                 height, levels, heightSource: 'osm-height'|'osm-levels'|'overture'|'estimate'|'default',
                 roof: osm roof:shape|null, footprint: ring (CCW), holes: [ring (CW)], centroid: [x,y], tags: {...},
-                source?: 'osm'|'overture' }],
+                source?: 'osm'|'overture'|'manual' }],
   roads:  [{ id, kind: osm highway value, name|null, width (m), line: [[x,y], ...] }],
   areas:  [{ id, kind: 'grass'|'wood'|'garden'|'park'|'pitch'|'playground'|'water'|'fountain'|'parking'|'construction'|'residential'|'commercial'|'scrub',
              name|null, ring, holes }],
@@ -122,7 +122,7 @@ Reference material: `ref/landmarks.md` (architectural notes of key buildings, fr
 - The map key (`src/ui/key.js`, opened by the list button above the compass): colours by use or era, a row per use (tap: highlighted in both views, listed), places (food, ATMs, toilets, post, parking, bus stops, health) as markers, and an Index tab grouped like the official map's index. `ui.setKey(data, index)` makes it; the shell keeps its state in `state.key`.
 - Quality: three tiers, `low` / `medium` / `high` (see "Detail tiers as built" at the end); `?q=low|medium|high` forces one.
 - Data: every building has `use` (`academic | office | hall | hostel | housing | food | amenity | bank | guest | club | sports | other`, the map key's categories: an `overrides.json` `use` first, then the pack's own sources (`data.mjs` `use`; IISc reads the official 2019 map's index groups via `map2019` numbers), else name/tags/kind) and academic ones may have `division` (the index's academic divisions). Labels and colours: `src/uses.js`, `palette.use`.
-- Data: buildings may carry `short`, `label`, `depts`, `places`, `area`, `note`, `overrideSource`, `overridden`; `source` is always `osm` or `overture`. `heightSource` may be `override` (from the pack's `overrides.json`, counted from photos). `data.labels` is `[{text, at, kind, priority 1-3, id, angle?}]`.
+- Data: buildings may carry `short`, `label`, `depts`, `places`, `area`, `note`, `overrideSource`, `overridden`; `source` is `osm`, `overture` or `manual` (a footprint drawn by hand in the pack's `overrides.json` `add`). `heightSource` may be `override` (from the pack's `overrides.json`, counted from photos). `data.labels` is `[{text, at, kind, priority 1-3, id, angle?}]`.
 - `building=construction` footprints are drawn as low bare slabs (sites, not finished blocks).
 - The Main Building's forecourt (area `w1319188507` and the strip up to the J.N. Tata statue) is kept free of procedural trees in both views.
 - URL extras: `&p=<poi/area/road id>`, `&cam=x,y,span`, `&ui=0`, `&nowebgl=1`, `&q=low|medium|high`, `&probe=1` (run the tier probe and pixel-ratio scaling in the headless tool), `&post=0`, `&anim=1`, `&lmdebug=1`, `&bink=0`, `&bgen=1` (paint walls by generation), `&farcity=1` (the far city to the horizon on high; off by default).
