@@ -1,11 +1,12 @@
-// Photos for the info card (the pack's photos.json): openly licensed pictures of a place, keyed by its
-// id. Fetched once, the first time a card asks; nothing loads before that. Image paths in the file
-// are relative to it. A department in a shared building shows its building's photos.
+// Photos for the info card (the pack's photos file, config.json `photos`): openly licensed pictures of
+// a place, keyed by its id. Fetched once, the first time a card asks; nothing loads before that. Image
+// paths in the file are relative to it. A department in a shared building shows its building's photos.
+// url null: this campus has no photos yet.
 export function createPhotos(url) {
   let listP = null;
-  const load = () => (listP ||= fetch(url)
+  const load = () => (listP ||= !url ? Promise.resolve({}) : fetch(url)
     .then((r) => (r.ok ? r.json() : {}))
-    .catch((err) => { console.error('photos.json did not load:', err); return {}; }));
+    .catch((err) => { console.error('the photos file did not load:', err); return {}; }));
   return {
     async of(e) {
       if (!e) return [];

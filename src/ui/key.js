@@ -1,5 +1,5 @@
-// The map key and index (owner: ui): a panel in the spirit of the official IISc campus map's
-// legend and "search by groups" index, made for the web.
+// The map key and index (owner: ui): a panel in the spirit of a printed campus map's legend
+// and "search by groups" index, made for the web.
 //
 //   createKey({ data, index, palette, handlers }) -> key
 //     handlers  group(use | null)       a building use was chosen in the key: highlight them all
@@ -10,10 +10,11 @@
 //
 // Key tab: what the colours mean (by use, or by era), each use a row with its count: a tap
 // highlights those buildings in both views and lists them; places (food, ATMs, toilets, post,
-// parking, bus stops, health) put a marker on each. Index tab: every named place grouped as the
-// official index groups them (academic divisions, offices, hostels, food, …, gates).
+// parking, bus stops, health) put a marker on each. Index tab: every named place by group
+// (departments, by division where the data has them; offices, housing, food, …, gates).
 import { h, ICON, glyphSvg } from './dom.js';
-import { USES } from '../uses.js';
+import { uses } from '../uses.js';
+import { pack } from '../pack.js';
 
 const ink = '#3d3a35';
 const S = (inner) => `<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">${inner}</svg>`;
@@ -37,9 +38,13 @@ const PLACES = [
   { key: 'bus', label: 'Bus stops', kinds: /^bus_stop$/ },
   { key: 'health', label: 'Health', kinds: /^(pharmacy|clinic|doctors|hospital)$/ },
 ];
-// the official index's academic divisions, in its order (tools/build-data.mjs writes b.division)
-const DIVISIONS = ['Biological Sciences', 'Chemical Sciences', 'Electrical Sciences', 'Interdisciplinary Research', 'Mechanical Sciences',
-  'Physical and Mathematical Sciences', 'Centres, labs and facilities'];
+// Department groups for the index (b.division in the data): the pack's order (config.json
+// divisions) first, then any others the data has, by name. No divisions at all: one plain list.
+function divisionsOf(buildings) {
+  const listed = pack.config.divisions || [];
+  const found = [...new Set(buildings.map((b) => b.division).filter(Boolean))];
+  return [...listed, ...found.filter((d) => !listed.includes(d)).sort((a, b) => a.localeCompare(b))];
+}
 
 const swatch = (c) => h('span', { class: 'key-sw', style: `background:${c}` });
 
@@ -50,6 +55,7 @@ export function createKey({ data, index, palette: P = {}, handlers = {} }) {
   const label = (e) => e.name || e.short || e.kindText;
   const named = (b) => byB.get(b.id)?.name;
   const sortByName = (a, b) => label(a).localeCompare(label(b));
+  const USES = uses();
 
   let open = false, tab = 'key', group = null, place = null, colour = 'use';
   const entryBtn = (e, sub = false) => h('li', {}, h('button', { type: 'button', class: sub ? 'key-entry sub' : 'key-entry', onclick: () => handlers.pick?.(e) }, label(e)));
@@ -104,12 +110,15 @@ export function createKey({ data, index, palette: P = {}, handlers = {} }) {
     return [entryBtn(e), ...(tenants.get(b.id) || []).sort(sortByName).map((t) => entryBtn(t, true))];
   };
   const academic = data.buildings.filter((b) => b.use === 'academic' && named(b));
-  const divs = [...DIVISIONS, null].map((d) => {
+  const divisions = divisionsOf(academic);
+  const divs = [...divisions, null].map((d) => {
     const bs = academic.filter((b) => (b.division || null) === d).sort((a, c) => named(a).localeCompare(named(c)));
-    return bs.length ? h('div', { class: 'idx-div' }, h('h4', { class: 'idx-dh' }, d || 'Other departments and centres'), h('ul', { class: 'key-list' }, bs.flatMap(withTenants))) : null;
+    if (!bs.length) return null;
+    const list = h('ul', { class: 'key-list' }, bs.flatMap(withTenants));
+    return divisions.length ? h('div', { class: 'idx-div' }, h('h4', { class: 'idx-dh' }, d || `Other ${USES[0].label.toLowerCase()}`), list) : list;
   });
   const indexTab = h('div', { class: 'key-tab', hidden: true },
-    section('Departments and centres', null, divs),
+    section(USES[0].label, null, divs),
     USES.filter((u) => u.key !== 'academic' && u.key !== 'other').map((u) => {
       const bs = data.buildings.filter((b) => b.use === u.key && named(b)).sort((a, c) => named(a).localeCompare(named(c)));
       return bs.length ? section(u.label, bs.flatMap(withTenants)) : null;

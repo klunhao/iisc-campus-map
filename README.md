@@ -13,11 +13,15 @@ An illustrated 3D world and 2D map of the [Indian Institute of Science](https://
 
 Walking directions, walk mode and floor plans are in a separate repo, [iisc-campus-app](https://github.com/klunhao/iisc-campus-app), which builds on this one.
 
+## One engine, a pack per campus
+
+The code knows no campus. Everything about one campus is a **pack**, a folder under `campuses/<id>/`: its name and links (`config.json`), its look (`style.json`), its data (`campus.json`), its photos. IISc (`campuses/iisc/`) is the first pack and the one this site opens on; `?pack=<id>` opens another. [PACKS.md](PACKS.md) has the layout, every config field and how to check a pack.
+
 ## Run it
 
 ```sh
 npm install
-npm run serve          # http://127.0.0.1:8777/
+npm run serve          # http://127.0.0.1:8777/   another pack: http://127.0.0.1:8777/?pack=<id>
 ```
 
 There is no build step: plain ES modules, with three.js loaded from `node_modules` through the importmap in `index.html`.
@@ -28,17 +32,19 @@ There is no build step: plain ES modules, with three.js loaded from `node_module
 | --- | --- |
 | `src/world3d/` | the 3D world: scene, ground, buildings, landmarks, nature, props, campus life, labels, detail tiers |
 | `src/map2d/` | the illustrated 2D map |
-| `src/ui/` | search, info card, buttons, help |
-| `src/shell.js` | ties it together: both views, camera, selection, URL; `startCampusMap({ plugins })` |
-| `src/palette.js` | every colour |
-| `campuses/<id>/` | a campus pack (layout in `PACKS.md`): `campus.json` is built by `node tools/campus.mjs build <id>` from `raw/` (OSM and Overture) and `overrides.json` (hand-checked fixes) |
+| `src/ui/` | search, info card, map key, buttons, help, "Help make this map" |
+| `src/shell.js` | ties it together: both views, camera, selection, URL; `startCampusMap({ pack, plugins })` |
+| `src/pack.js` | loads the campus pack; every module reads `pack.config` and `pack.style` from it |
+| `src/palette.js` | every colour (a pack's `style.json` can change them) |
+| `campuses/<id>/` | a campus pack (layout in `PACKS.md`): `config.json`, `style.json`, `campus.json` (built by `node tools/campus.mjs build <id>` from `raw/`, OSM and Overture, and `overrides.json`, hand-checked fixes), optional `photos.json` and `photos/` |
 | `tools/campus.mjs` | the data pipeline, no model needed: `new` (a pack from an OSM relation or way), `fetch`, `build`, `validate`, `check` |
 | `dev/` | stand-alone test pages for props and campus life |
+| `PACKS.md` | campus packs: layout, config fields, checking |
 | `CONTRACT.md` | the architecture: module interfaces, data schema, coordinates, detail tiers, performance budget |
 
 ## Using the map in another project
 
-Add it as a dependency (`npm install github:klunhao/iisc-campus-map`), map it in your importmap, and start it with plugins:
+Add it as a dependency (`npm install github:klunhao/iisc-campus-map`), map it in your importmap, and start it with a pack and plugins:
 
 ```html
 <script type="importmap">{"imports":{
@@ -49,10 +55,10 @@ Add it as a dependency (`npm install github:klunhao/iisc-campus-map`), map it in
 
 ```js
 import { startCampusMap } from 'iisc-campus-map/shell.js';
-startCampusMap({ dataUrl: 'node_modules/iisc-campus-map/data/campus.json', plugins: [myPlugin] });
+startCampusMap({ pack: 'node_modules/iisc-campus-map/campuses/iisc/', plugins: [myPlugin] });
 ```
 
-The plugin hooks (`setup`, `select`, `afterView`, `url`, `escape`, …) are listed at the top of `src/shell.js`; iisc-campus-app's `src/plugins/` are worked examples.
+`pack` is the folder of any pack, your own included. The plugin hooks (`setup`, `select`, `afterView`, `url`, `escape`, …) are listed at the top of `src/shell.js`; iisc-campus-app's `src/plugins/` are worked examples.
 
 ## Contributing
 
@@ -60,8 +66,9 @@ Issues and pull requests are welcome. To report a wrong place or add a photo, se
 
 - Check your change with the headless screenshot tool and look at the result: `node tools/shot.mjs "index.html?view=3d" .shots/check.png` (exit code 1 means a console error). It needs Chrome for Testing (`npx playwright install chromium`, or set `CHROME=/path/to/chrome`).
 - Keep it simple, clean and fast: no asset files in the map (photos only in the card, see CONTRIBUTING.md), no new dependencies without a strong reason, and stay inside the draw-call budgets in `CONTRACT.md`.
-- Never invent or move buildings: fix the data in OpenStreetMap or in `data/overrides.json`, with a source.
+- Nothing about one campus in `src/` or `tools/`: names, links, words and colours of a campus go in its pack (PACKS.md).
+- Never invent or move buildings: fix the data in OpenStreetMap or in the pack's `overrides.json` (`campuses/iisc/overrides.json`), with a source.
 
 ## Licence
 
-Code: [MIT](LICENSE). Map data: © OpenStreetMap contributors, [ODbL](data/LICENSE.md). Keep the OpenStreetMap credit visible.
+Code: [MIT](LICENSE). Map data: © OpenStreetMap contributors, [ODbL](campuses/iisc/LICENSE.md). Keep the OpenStreetMap credit visible.

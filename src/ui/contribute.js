@@ -1,9 +1,22 @@
 // "Help make this map" (owner: ui): the kinds of help the map asks for, each a link to the
 // feedback form (or a GitHub issue form), about the selected place when opened from its card.
-// Also says the map is open source and links the repos.
+// Also says the map is open source and links its repos, when the campus pack names them
+// (config.json links.repo, links.app).
 import { h, ICON } from './dom.js';
 
-export function createContribute({ topics, link, repos }) {
+const link = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text);
+const repoName = (url) => url.replace(/\/$/, '').split('/').pop();
+// "The map is open source: a and b on GitHub. How to contribute."
+function foot(repos) {
+  const urls = [repos.repo, repos.app].filter(Boolean);
+  if (!urls.length) return null;
+  const names = urls.flatMap((u, i) => (i ? [' and ', link(u, repoName(u))] : [link(u, repoName(u))]));
+  const onGitHub = urls.every((u) => /^https:\/\/github\.com\//.test(u));
+  return h('p', { class: 'contrib-foot' }, 'The map is open source: ', names, onGitHub ? ' on GitHub. ' : '. ',
+    repos.repo && onGitHub ? [link(`${repos.repo.replace(/\/$/, '')}/blob/main/CONTRIBUTING.md`, 'How to contribute'), '.'] : null);
+}
+
+export function createContribute({ topics, link: linkTo, repos }) {
   const el = h('section', { class: 'contribute paper', role: 'dialog', 'aria-label': 'Help make this map', hidden: true });
   let place = null;
 
@@ -15,12 +28,9 @@ export function createContribute({ topics, link, repos }) {
         ? ['About ', h('b', {}, place.name || place.kindText || 'this place'), '. ', h('button', { class: 'linkish', type: 'button', onclick: () => { place = null; render(); } }, 'Not this place?')]
         : 'What would you like to add?'),
       h('ul', { class: 'contrib-list' }, topics.map((t) => h('li', {},
-        h('a', { class: 'contrib-row', href: link(place, t.key), target: '_blank', rel: 'noopener' },
+        h('a', { class: 'contrib-row', href: linkTo(place, t.key), target: '_blank', rel: 'noopener' },
           h('span', { class: 'contrib-label' }, t.label), h('span', { class: 'contrib-hint' }, t.hint), h('span', { class: 'near-go', html: ICON.out }))))),
-      h('p', { class: 'contrib-foot' }, 'The map is open source: ',
-        h('a', { href: repos.map, target: '_blank', rel: 'noopener' }, 'iisc-campus-map'), ' and ',
-        h('a', { href: repos.app, target: '_blank', rel: 'noopener' }, 'iisc-campus-app'), ' on GitHub. ',
-        h('a', { href: `${repos.map}/blob/main/CONTRIBUTING.md`, target: '_blank', rel: 'noopener' }, 'How to contribute'), '.'));
+      foot(repos));
   }
   function open(e = null) { place = e; render(); el.hidden = false; document.body.classList.add('contributing'); }
   function close() { el.hidden = true; document.body.classList.remove('contributing'); }

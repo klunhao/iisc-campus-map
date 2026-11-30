@@ -60,7 +60,7 @@ Fields may be **added**; existing meanings must not change.
 ## Runtime wiring (`src/shell.js`)
 
 ```js
-const data = await (await fetch('data/campus.json')).json();
+const data = await (await fetch('campuses/iisc/campus.json')).json();
 const device = detectDevice();                    // tier.js: start tier, weak device → open on 2D
 // the 3D view is built only when it is wanted (at once when the page opens on it):
 const world = await createWorld(el3d, data, { tier, auto, why });   // scene.js; world.ctx = { THREE, palette, to3, shape, skipIds, quality, … }

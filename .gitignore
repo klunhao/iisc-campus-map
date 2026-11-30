@@ -6,3 +6,5 @@ _site/
 ref/*
 !ref/landmarks.md
 !ref/maps.md
+# the minimal test pack borrows another campus's built data (PACKS.md, Checking)
+campuses/demo-min/campus.json

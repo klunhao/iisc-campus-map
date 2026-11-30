@@ -80,7 +80,7 @@ const gallery = q.has('gallery');
 const mods = new Set((q.get('mods') || 'ground,nature,buildings,landmarks,props').split(','));
 if (q.get('ui') === '0') document.body.classList.add('clean');
 const hud = document.getElementById('hud'), labelsEl = document.getElementById('labels');
-const data = await (await fetch('../data/campus.json')).json();
+const data = await (await fetch('../campuses/iisc/campus.json')).json();
 const time = {};
 let world, props, natureGroup = null, treesOn = false;     // treesOn: the trees button
 

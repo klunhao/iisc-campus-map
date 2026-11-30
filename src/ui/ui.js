@@ -28,6 +28,7 @@ import { h, ICON, compassSvg, homeSvg, glyphSvg, glyphFor, markMatch } from './d
 import { createCard } from './card.js';
 import { createContribute } from './contribute.js';
 import { createKey } from './key.js';
+import { pack } from '../pack.js';
 
 export function applyPalette(palette) {
   const s = document.documentElement.style;
@@ -43,13 +44,36 @@ export function applyPalette(palette) {
   s.setProperty('--lantern', p.lantern || '#ffd166');
 }
 
-const QUICK = [['Main Building', 'Main Building', true], ['Library', 'JRD Tata Memorial Library', true], ['Main Gate', 'IISc Main Gate', true],
-  ['Food', 'food'], ['Toilets', 'toilets'], ['ATM', 'atm']];
+// What most visitors look for, as chips under the empty search field: the pack's own picks
+// (config.json quick: { label, find } goes to that place, { label, ask } searches a word), else
+// the campus's main building and the everyday words. A chip that finds nothing here is left out.
+const QUICK = [{ label: 'Library', ask: 'library' }, { label: 'Food', ask: 'food' }, { label: 'Toilets', ask: 'toilets' },
+  { label: 'ATM', ask: 'atm' }, { label: 'Parking', ask: 'parking' }];
+function quickFor(index) {
+  const c = pack.config;
+  const hero = index.byId.get(c.hero);
+  const picks = Array.isArray(c.quick) ? c.quick : [...(hero?.name ? [{ label: shortName(hero), find: hero.id }] : []), ...QUICK];
+  const place = (name) => index.byId.get(name) || search(index, name, 1)[0];
+  return picks.filter((p) => p && p.label && (p.find ? place(p.find) : p.ask && search(index, p.ask, 1).length))
+    .map((p) => ({ label: p.label, ask: p.ask, place: p.find ? place(p.find) : null }));
+}
+
+// The page's own name and description: index.html is the same for every campus.
+function namePage(c) {
+  const who = c.short || c.name;
+  if (!who) return;
+  document.title = `${who} Campus`;
+  const full = (c.name || who).replace(/^the /i, '');
+  document.querySelector('meta[name="description"]')?.setAttribute('content',
+    `An illustrated 3D and 2D map of the ${full} campus${c.city ? `, ${c.city}` : ''}, drawn in code from OpenStreetMap data.`);
+}
 
 export function createUI(root, { palette, handlers }) {
   applyPalette(palette);
   const P = palette || {};
-  let index = { items: [], byId: new Map() };
+  const C = pack.config;
+  namePage(C);
+  let index = { items: [], byId: new Map() }, quick = [];
   let view = '3d', can3d = true, results = [], active = -1, shown = '', current = null;
   const touch = !!window.matchMedia?.('(hover: none)').matches;
   const phone = window.matchMedia?.('(max-width: 640px)');
@@ -77,9 +101,8 @@ export function createUI(root, { palette, handlers }) {
     b.addEventListener('click', fn);
     return b;
   };
-  const quickChips = () => QUICK.map(([label, q, place]) => chip(label, () => (place ? go(q) : ask(q))));
+  const quickChips = () => quick.map((p) => chip(p.label, () => (p.place ? choose(p.place) : ask(p.ask))));
   const ask = (text) => { input.value = text; renderResults(); input.focus(); };
-  const go = (name) => { const e = search(index, name, 1)[0]; if (e) choose(e); };
   const limit = () => (phone?.matches ? 6 : 7);
 
   function subOf(e, via) {
@@ -98,6 +121,7 @@ export function createUI(root, { palette, handlers }) {
     if (!q || raw === shown) {
       // empty (or still showing the selected place): what most visitors look for
       if (document.activeElement !== input) return closeResults();
+      if (!quick.length) return closeResults();
       list.append(h('li', { class: 'quick', role: 'presentation' }, quickChips()));
       return openResults();
     }
@@ -108,7 +132,7 @@ export function createUI(root, { palette, handlers }) {
     if (!results.length) {
       list.append(h('li', { class: 'none', role: 'presentation' },
         h('p', {}, 'Nothing called “', h('b', {}, q), '” on the map.'),
-        h('div', { class: 'quick' }, h('span', { class: 'try' }, 'Try'), quickChips().slice(0, 4))));
+        quick.length ? h('div', { class: 'quick' }, h('span', { class: 'try' }, 'Try'), quickChips().slice(0, 4)) : null));
       return openResults();
     }
     active = 0;
@@ -253,12 +277,12 @@ export function createUI(root, { palette, handlers }) {
     howTo,
     h('p', {}, `${touch ? 'Tap' : 'Click'} a building or a name to see what it is.`),
     walkHelp,
-    h('p', {}, h('span', { class: 'help-ico', html: keyBtn.innerHTML }), ' The map key: what the colours mean, and every department, hostel and canteen by group.'),
+    h('p', {}, h('span', { class: 'help-ico', html: keyBtn.innerHTML }), ` ${C.text?.keyHelp || 'The map key: what the colours mean, and every department, residence and place to eat by group.'}`),
     detailRow,
     touch ? null : h('p', { class: 'keys' }, [['/', 'search'], ['Esc', 'back'], ['N', 'north up'], ['H', 'whole campus']].map(([k, t]) => h('span', {}, h('kbd', {}, k), ` ${t}`))),
     handlers.feedback ? h('p', { class: 'feedback' }, 'Know something the map doesn\'t? ',
       h('button', { class: 'linkish', type: 'button', 'data-contribute': '', onclick: () => openContribute(null) }, 'Help make this map')) : null,
-    h('p', { class: 'credit' }, 'Drawn in code from open map data. ', credit, '. Photos from Wikimedia Commons, credited on each.'));
+    h('p', { class: 'credit' }, 'Drawn in code from open map data. ', credit, C.photos ? '. Photos from Wikimedia Commons, credited on each.' : '.'));
   let key = null;
   keyBtn.addEventListener('click', () => { if (!key) return; key.toggle(); keyBtn.setAttribute('aria-expanded', String(key.isOpen)); root.classList.toggle('has-key', key.isOpen); if (key.isOpen) setHelp(false); });
   const setHelp = (open) => { help.hidden = !open; helpBtn.setAttribute('aria-expanded', String(open)); root.classList.toggle('has-help', open); };
@@ -266,15 +290,16 @@ export function createUI(root, { palette, handlers }) {
   document.addEventListener('pointerdown', (ev) => { if (!help.hidden && !help.contains(ev.target) && !helpBtn.contains(ev.target)) setHelp(false); });
 
   // ---------------------------------------------------------------- caption, frame, loader, toast
+  // the caption: the campus's name and city (the pack's config.json), the data credit
   const attribution = h('p', { class: 'attribution cartouche' },
-    h('span', { class: 'cart-title' }, 'Indian Institute of Science'),
-    h('span', { class: 'cart-sub' }, h('span', { class: 'cart-city' }, 'Bengaluru'), h('span', { class: 'cart-dot' }, ' · '),
+    C.name ? h('span', { class: 'cart-title' }, C.name) : null,
+    h('span', { class: 'cart-sub' }, C.city ? [h('span', { class: 'cart-city' }, C.city), h('span', { class: 'cart-dot' }, ' · ')] : null,
       h('a', { href: 'https://www.openstreetmap.org/copyright', target: '_blank', rel: 'noopener' }, '© OpenStreetMap contributors'),
       handlers.feedback ? [h('span', { class: 'cart-dot' }, ' · '), h('button', { class: 'linkish cart-help', type: 'button', 'data-contribute': '', onclick: () => openContribute(null) }, 'Contribute')] : null));
   const frameEl = h('div', { class: 'frame', 'aria-hidden': 'true' });
   const loaderText = h('p', { class: 'loader-text' }, 'Drawing the campus');
   const loader = h('div', { class: 'loader', role: 'status' },
-    h('div', { class: 'loader-inner' }, h('p', { class: 'loader-title' }, 'IISc Bengaluru'), loaderText,
+    h('div', { class: 'loader-inner' }, h('p', { class: 'loader-title' }, C.short ? [C.short, C.city].filter(Boolean).join(' ') : C.name || ''), loaderText,
       h('div', { class: 'lanterns', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'))));
   const toastEl = h('div', { class: 'toast paper', role: 'status', hidden: true });
   let toastTimer;
@@ -337,7 +362,7 @@ export function createUI(root, { palette, handlers }) {
       return { l, t, r: rr, b };
     },
     setAttribution(text) { if (text) credit.textContent = text; },
-    setIndex(ix) { index = ix || index; },
+    setIndex(ix) { index = ix || index; quick = quickFor(index); },
     setKey(data, ix) {
       key?.el.remove();
       key = createKey({ data, index: ix, palette: P, handlers: { ...handlers, closed: () => { keyBtn.setAttribute('aria-expanded', 'false'); root.classList.remove('has-key'); } } });

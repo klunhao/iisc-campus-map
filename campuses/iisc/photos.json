@@ -1,5 +1,5 @@
 {
- "_about": "Photos shown in the info card, by place id (data/campus.json). Files are in photos/, WebP, at most 640 px on the long side. Each one is openly licensed: keep the author, licence and source page with it. See CONTRIBUTING.md.",
+ "_about": "Photos shown in the info card, by place id (campuses/iisc/campus.json). Files are in photos/, WebP, at most 640 px on the long side. Each one is openly licensed: keep the author, licence and source page with it. See CONTRIBUTING.md.",
  "w93585381": [
   {
    "src": "photos/main-building-front.webp",

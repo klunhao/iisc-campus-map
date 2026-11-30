@@ -1,4 +1,12 @@
-import { startCampusMap } from './shell.js';
-// ?pack=<id> opens campuses/<id>/ (ids only: no other paths or sites)
+// Which campus: ?pack=<id> opens campuses/<id>/ (ids only: no other paths or sites), else the
+// campus this copy of the map is published for.
+const DEFAULT_PACK = 'iisc';
 const id = new URLSearchParams(location.search).get('pack');
-startCampusMap(/^[a-z0-9-]+$/.test(id || '') ? { pack: `campuses/${id}/` } : {});
+const pack = `campuses/${/^[a-z0-9-]+$/.test(id || '') ? id : DEFAULT_PACK}/`;
+// the campus data is the big download: ask for it now, while the map's code is still coming in
+// (the shell's fetch picks this up)
+const pre = document.createElement('link');
+pre.rel = 'preload'; pre.as = 'fetch'; pre.crossOrigin = 'anonymous'; pre.href = `${pack}campus.json`;
+document.head.append(pre);
+const { startCampusMap } = await import('./shell.js');
+startCampusMap({ pack });

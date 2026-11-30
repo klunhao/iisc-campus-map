@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping. Two kinds of help, two ways in.
+Thanks for helping. Two kinds of help, two ways in. This is about the IISc map, the campus this repo publishes; its files are the IISc pack, `campuses/iisc/` (another campus has the same files in `campuses/<id>/`, see [PACKS.md](PACKS.md)).
 
 ## What you know about the campus (no code)
 
@@ -19,8 +19,8 @@ Tips:
 
 ## Data changes (pull requests)
 
-- Never invent or move buildings. Fix the place in [OpenStreetMap](https://www.openstreetmap.org) if it is wrong there, or add a line to `data/overrides.json` with a source, then run `npm run data`.
-- **Adding a photo:** make it WebP, at most 640 px on the long side (macOS: `sips -Z 640 -s format png in.jpg --out t.png && cwebp -q 68 -metadata none t.png -o data/photos/<name>.webp`), and add it under the place's id in `data/photos.json`:
+- Never invent or move buildings. Fix the place in [OpenStreetMap](https://www.openstreetmap.org) if it is wrong there, or add a line to `campuses/iisc/overrides.json` with a source, then run `npm run data`.
+- **Adding a photo:** make it WebP, at most 640 px on the long side (macOS: `sips -Z 640 -s format png in.jpg --out t.png && cwebp -q 68 -metadata none t.png -o campuses/iisc/photos/<name>.webp`), and add it under the place's id in `campuses/iisc/photos.json`:
 
   ```json
   "w37931109": [
@@ -29,8 +29,8 @@ Tips:
   ]
   ```
 
-  The id is in the page address when the place is selected (`&b=` or `&p=`). `license` is one of `CC0`, `CC BY 4.0`, `CC BY-SA 4.0` (or 3.0); `source` is the photo's page, where its licence can be checked.
+  `src` is relative to `photos.json`. The id is in the page address when the place is selected (`&b=` or `&p=`). `license` is one of `CC0`, `CC BY 4.0`, `CC BY-SA 4.0` (or 3.0); `source` is the photo's page, where its licence can be checked.
 
 ## Code
 
-See the README's Contributing section and `CONTRACT.md`. Check a change with `node tools/shot.mjs "index.html?view=3d" .shots/check.png` and look at the result.
+See the README's Contributing section, `CONTRACT.md` and `PACKS.md`. Check a change with `node tools/shot.mjs "index.html?view=3d" .shots/check.png` and look at the result (add `&pack=<id>` for another campus).

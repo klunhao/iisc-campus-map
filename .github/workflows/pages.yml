@@ -1,4 +1,4 @@
-# Publishes the map (index.html, src/, data/campus.json and the few three.js files it loads) to GitHub Pages.
+# Publishes the map (index.html, src/, campuses/iisc/campus.json and the few three.js files it loads) to GitHub Pages.
 name: Pages
 on:
   push:
