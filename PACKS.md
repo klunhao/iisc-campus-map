@@ -157,6 +157,7 @@ node tools/campus.mjs check ucla                       # pass/fail (exit 1 on a 
 | `fetch <id>` | Overpass, Overture | `raw/` | `--only campus\|context\|overture`, `--no-overture`. One request at a time, 3 s apart, User-Agent `campus-map-engine`, waits and retries on HTTP 429/502/503/504. Responses are saved as sent |
 | `build <id>` | `raw/`, `config.json`, `overrides.json`, `data.mjs` | `campus.json` | `--list [--all]` prints the building table. Exit 1 when the result fails the sanity checks |
 | `validate <id>` | `config.json`, `style.json`, `overrides.json`, `raw/` | nothing | `--json`. Exit 1 on an error |
+| `upstream <id>` | `overrides.json`, `campus.json`, `raw/` | `upstream.md` | the pack's fixes that OpenStreetMap lacks, as a list to send back: each with lat/lon, evidence, a link to the OSM editor and to a new OSM note. `ready` = from someone's own knowledge (a `source` saying "reported by", "survey", "on the ground"); `verify first` = from a source OSM cannot copy (official maps, Google). `--json` |
 | `check <id>` | everything above | nothing | `--all`, `--json`. Exit 1 on a failed check; warnings do not fail |
 
 Overture footprints fill buildings OSM does not have. They are downloaded with the Overture Maps tool (`overturemaps download --bbox=<west,south,east,north> -f geojson --type=building`, from `pip install overturemaps`). `fetch` uses it only when it is already installed and skips with a message when it is not; the build works without the file.

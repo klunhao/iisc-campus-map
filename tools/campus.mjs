@@ -20,6 +20,10 @@ const USAGE = `usage: node tools/campus.mjs <command> <id> [options]
                             each error with its field path, what was expected and what was found
         --json              the same as JSON
 
+  upstream <id>             the pack's fixes that OpenStreetMap lacks, as a list to send back
+                            (campuses/<id>/upstream.md: links to the OSM editor and to new notes)
+        --json              the same as JSON
+
   check <id>                pass/fail checks (exit 1 on a failure), coverage numbers and a to-do
                             list: each item with a code, the place id and the exact fix
         --all               every to-do item, not the first five of each kind
@@ -52,7 +56,7 @@ async function main() {
     await create(id, opt.relation != null ? { type: 'relation', id: osmId(opt.relation, 'relation') } : { type: 'way', id: osmId(opt.way, 'way') }, { force: !!opt.force });
     return 0;
   }
-  if (!['fetch', 'build', 'check', 'validate'].includes(cmd)) throw new Error(`unknown command "${cmd}"\n\n${USAGE}`);
+  if (!['fetch', 'build', 'check', 'validate', 'upstream'].includes(cmd)) throw new Error(`unknown command "${cmd}"\n\n${USAGE}`);
   if (!id) throw new Error(`${cmd} needs a campus id:  node tools/campus.mjs ${cmd} <id>`);
   if (cmd === 'fetch') {
     if (opt.only && !['campus', 'context', 'overture'].includes(opt.only)) throw new Error('--only takes campus, context or overture');
@@ -64,6 +68,13 @@ async function main() {
     const { build } = await import('./lib/build.mjs');
     const res = await build(id, { list: !!opt.list, all: !!opt.all });
     return res.ok ? 0 : 1;
+  }
+  if (cmd === 'upstream') {
+    const { upstream } = await import('./lib/upstream.mjs');
+    const res = upstream(id);
+    if (opt.json) console.log(JSON.stringify(res, null, 2));
+    else { const n = (s) => res.items.filter(i => i.status === s).length; console.log(`upstream ${id}: ${res.items.length} corrections for OpenStreetMap (${n('ready')} ready, ${n('verify first')} to verify first) -> ${res.file}`); }
+    return 0;
   }
   if (cmd === 'validate') {
     const { validate, printValidate } = await import('./lib/validate.mjs');

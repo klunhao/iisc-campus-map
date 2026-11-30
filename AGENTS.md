@@ -68,6 +68,16 @@ Write each fix into `overrides.json` under `buildings.<id>` with a `source` sayi
 
 **Done when** the pack is green, and every to-do still open is one you found no evidence for.
 
+### 4b. What OSM is missing or has wrong
+
+OpenStreetMap is the starting point, not the ground truth: buildings go unmapped, shops get pinned in the wrong place, places close. When the university publishes a campus map, compare it with the level-0 shot and fix the pack with these `overrides.json` sections (formats in `PACKS.md`):
+
+- **`add`**: a building the official map draws that has no footprint here. Trace a simple outline (`footprint`, corners in metres) and give its name and number from the map's index. Only for a building that clearly stands alone: a missing wing of a mapped building is left for OSM.
+- **`pois`**: a place from the map's index with no building of its own, at its marker spot, `approx: true`.
+- **`poiPatches`** with `"remove": true`: an OSM point that is in the wrong place or a duplicate, with a `note` saying why.
+
+Every entry needs a `source` naming the map (with its year: official maps date fast). Then run `node tools/campus.mjs upstream <id>`: it lists these fixes as corrections for OpenStreetMap (`upstream.md`), for a person to send with their own account. Never upload to OSM yourself.
+
 ## 5. Tune the look (level 1, optional)
 
 Set only keys from the `style.json` table in `PACKS.md`, with values from its menus. The engine already picks trees and building colours from the climate and OSM tags, so change a key only for what you know about this campus:
