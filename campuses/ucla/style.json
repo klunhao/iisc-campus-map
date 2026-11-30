@@ -1,5 +1,24 @@
 {
   "detail": {
     "preset": "balanced"
+  },
+  "labels": {
+    "landmarks": [
+      "w422876632",
+      "w422876626",
+      "w422876622"
+    ],
+    "outerRoads": [
+      "Hilgard Avenue",
+      "Le Conte Avenue",
+      "Gayley Avenue",
+      "Veteran Avenue",
+      "West Sunset Boulevard"
+    ]
+  },
+  "camera": {
+    "fronts": {
+      "w422876632": 0
+    }
   }
 }
