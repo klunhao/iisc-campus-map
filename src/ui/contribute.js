@@ -12,8 +12,8 @@ export function createContribute({ topics, link, repos }) {
       h('button', { class: 'icon-btn help-close', type: 'button', 'aria-label': 'Close', html: ICON.close, onclick: () => close() }),
       h('h2', { class: 'contrib-title' }, 'Help make this map'),
       h('p', { class: 'contrib-sub' }, place
-        ? ['About ', h('b', {}, place.name || place.kindText || 'this place'), '. ', h('button', { class: 'linkish', type: 'button', onclick: () => { place = null; render(); } }, 'Something else?')]
-        : 'Know the campus? Tell us what is missing or wrong, or add what you know.'),
+        ? ['About ', h('b', {}, place.name || place.kindText || 'this place'), '. ', h('button', { class: 'linkish', type: 'button', onclick: () => { place = null; render(); } }, 'Not this place?')]
+        : 'What would you like to add?'),
       h('ul', { class: 'contrib-list' }, topics.map((t) => h('li', {},
         h('a', { class: 'contrib-row', href: link(place, t.key), target: '_blank', rel: 'noopener' },
           h('span', { class: 'contrib-label' }, t.label), h('span', { class: 'contrib-hint' }, t.hint), h('span', { class: 'near-go', html: ICON.out }))))),

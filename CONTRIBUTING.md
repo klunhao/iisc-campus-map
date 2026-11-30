@@ -6,10 +6,10 @@ Thanks for helping. Two kinds of help, two ways in.
 
 On the map, tap **Contribute** (bottom left), or **Add details, a photo or a fix** on a place's card. Or open an issue here:
 
-- [A place is missing or wrong](https://github.com/klunhao/iisc-campus-map/issues/new?template=place.yml): its name, where it is, what it is
-- [More details or history](https://github.com/klunhao/iisc-campus-map/issues/new?template=story.yml): what happens there, timings, its story
+- [Something's missing or wrong](https://github.com/klunhao/iisc-campus-map/issues/new?template=place.yml): its name, where it is, what it is
+- [Details or history](https://github.com/klunhao/iisc-campus-map/issues/new?template=story.yml): what happens there, timings, its story
 - [A photo](https://github.com/klunhao/iisc-campus-map/issues/new?template=photo.yml)
-- [Floor plans](https://github.com/klunhao/iisc-campus-app/issues/new?template=floors.yml): what is on each floor of a building, for the indoor maps (in iisc-campus-app)
+- [What's on each floor](https://github.com/klunhao/iisc-campus-app/issues/new?template=floors.yml): rooms, labs and offices of a building, for the indoor maps (in iisc-campus-app)
 - [An idea or a bug](https://github.com/klunhao/iisc-campus-map/issues/new?template=idea.yml)
 
 Tips:

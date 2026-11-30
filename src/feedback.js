@@ -1,5 +1,5 @@
 // Contributing: the kinds of help the map asks for, and where each goes. The map's form takes
-// the topic and the place in the link (hidden fields about, id, place, source); without a form,
+// the topic (its label) and the place in the link (hidden fields about, id, place, source); without a form,
 // each topic falls back to a GitHub issue form, which needs a GitHub account.
 export const FEEDBACK_FORM = 'https://tally.so/r/2jP9Og';  // Tally form "Help make the IISc campus map"
 export const REPOS = {
@@ -7,10 +7,10 @@ export const REPOS = {
   app: 'https://github.com/klunhao/iisc-campus-app',
 };
 export const TOPICS = [
-  { key: 'place', label: 'A place is missing or wrong', hint: 'Its name, where it is, what it is', repo: 'map', template: 'place.yml' },
-  { key: 'story', label: 'More details or history', hint: 'What happens there, timings, its story', repo: 'map', template: 'story.yml' },
+  { key: 'place', label: "Something's missing or wrong", hint: 'Its name, where it is, what it is', repo: 'map', template: 'place.yml' },
+  { key: 'story', label: 'Details or history', hint: 'What happens there, timings, its story', repo: 'map', template: 'story.yml' },
   { key: 'photo', label: 'A photo', hint: 'Your own, or one already on Wikimedia Commons', repo: 'map', template: 'photo.yml' },
-  { key: 'floors', label: 'Floor plans', hint: "What is on each floor of a building, for the indoor maps", repo: 'app', template: 'floors.yml' },
+  { key: 'floors', label: "What's on each floor", hint: 'Rooms, labs and offices of a building, for the indoor maps', repo: 'app', template: 'floors.yml' },
   { key: 'idea', label: 'An idea or a bug', hint: 'Something to add, or something that broke', repo: 'map', template: 'idea.yml' },
 ];
 
@@ -20,7 +20,7 @@ export function feedbackLink(form, e, topic = 'idea', source = 'map') {
   const name = e ? e.name || e.kindText || '' : '';
   if (form) {
     const u = new URL(form);
-    u.searchParams.set('about', t.key);
+    u.searchParams.set('about', t.label);                 // shown at the top of the form as it is
     if (e) { u.searchParams.set('id', e.id); u.searchParams.set('place', name); }
     u.searchParams.set('source', source);
     return u.href;

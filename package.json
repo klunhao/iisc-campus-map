@@ -1,6 +1,6 @@
 {
   "name": "iisc-campus-map",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "An illustrated 3D world and 2D map of the IISc Bengaluru campus, drawn in code from OpenStreetMap data",
   "type": "module",
   "license": "MIT",
