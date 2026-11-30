@@ -68,7 +68,7 @@ Which campus a copy of the map opens on is `DEFAULT_PACK` in `src/main.js`; `ind
 
 ### style.json
 
-The look, on top of the engine's rules. `{}` is a complete style: the engine then decides everything from the data (see "What the engine decides by rule"). Every key is optional. The format is closed on purpose: enums, ids from `campus.json`, numbers with ranges and colours as `#rrggbb`, no code, so a script can check a file and a small model can fill it. Unknown keys are ignored. `detail`, the tree mixes and `trees.species` are checked against their sets when read (a value outside them is dropped and the rule's own answer stands); the other keys are not yet checked by the engine, so `tools/campus.mjs check` should validate a file against this table.
+The look, on top of the engine's rules. `{}` is a complete style: the engine then decides everything from the data (see "What the engine decides by rule"). Every key is optional. The format is closed on purpose: enums, ids from `campus.json`, numbers with ranges and colours as `#rrggbb`, no code, so a script can check a file and a small model can fill it. Unknown keys are ignored. `node tools/campus.mjs validate <id>` checks a file against this table: the closed menus strictly (taken from the engine's own lists, so the two never disagree), ids against `campus.json`, the free-form keys (`palette`, `labels.icons`, `labels.anchors`, `shuttles`, `props`, `trees.species`, `camera.hero` / `overview`) only for their shape. The engine also drops a `detail`, tree mix or species value outside its set when it reads one, and the rule's own answer stands.
 
 Three levels use it. L0, no model: `{}`. L1, a small model: fills the keys below from the menus. L2, a frontier model: writes a new rule, species or landmark type, which is folded back into the engine as a new default or a new menu value; only `landmarks.module` points at code, and that code lives in the pack.
 
@@ -110,7 +110,7 @@ Shared menus:
 | `shuttles.lines` | `[{ id: "red" "green" "blue" "orange" "purple", stops: [stop key, ...] }]` | none (no shuttles) | The campus shuttle's lines. |
 | `shuttles.stops` | `{ key: { b? p? a? gate? nearB? tunnelNear?: pattern, end?: boolean } }` | none | How each stop is found: building, POI or area name, or the campus road end on a public road of that name. |
 | `props.gates` | `[[name, x, y], ...]` | `[]` | Gate names from the campus's own maps, used where OSM has no named gate within 45 m. |
-| `detail.preset` | `performance` `balanced` `quality` | `balanced` | What the three tiers draw: `balanced` is the table in CONTRACT.md; `performance` makes each tier a step lighter; `quality` gives the middle tier following shadows and more life. |
+| `detail.preset` | `performance` `balanced` `quality` | `balanced` | `campus.mjs new` writes it from the outline's size, and `check` works it out again from the built numbers: `performance` above 600 buildings, 400 ha or 3000 campus roads; `quality` below 120 buildings, 60 ha and 600 roads; else `balanced`. What the three tiers draw: `balanced` is the table in CONTRACT.md; `performance` makes each tier a step lighter; `quality` gives the middle tier following shadows and more life. |
 | `detail.start` | tier | `high` | The automatic start tier never goes above this. |
 | `detail.max` | tier | `high` | No tier above this, also when the viewer picks one (an address with `?q=` is a test and is not capped). |
 | `detail.tiers.<tier>` | `{ shadows: none static follow, clouds: still drift, outline: bool, cloudShade: bool, msaa: 0 2 4, shadowMap: 1024 2048 4096, dpr: 0.75-2, dprMin: 0.5-1, life: 0-1, trees: 0.2-1 }` | the preset's | One tier's settings. `trees`: the share of its unranked trees drawn (mapped trees and avenues stay). |
@@ -185,7 +185,6 @@ The three levels of help, and what each needs from this pipeline:
 | `center` | `{ "lat": number, "lon": number }` | no | centre of the outline's extent, written by `new` |
 | `hero` | building id | no | must be a building in `raw/`; `check` suggests the biggest named building when it is missing |
 | `dropFromNames` | list of strings | no | dropped from the end of names in labels ("Gymkhana, IISc" → "Gymkhana"); `new` writes `[short]` |
-| `detail` | `"performance"` \| `"balanced"` \| `"quality"` | no | how much the engine draws by default (read by the look code). `new` writes it from the outline's size; `check` works it out again from the built numbers and prints them: `performance` above 600 buildings, 400 ha or 3000 campus roads; `quality` below 120 buildings, 60 ha and 600 roads; else `balanced`. `check` warns when it is missing or heavier than the size suggests |
 
 ### overrides.json format
 
@@ -234,7 +233,7 @@ Each `todo` item is `{ code, id, what, fix }`, biggest building first within a c
 | `BROKEN` | a sanity failure (bad ring, NaN, missing height) | `remove` the building, or repair it in OSM and fetch again |
 | `STALE`, `NOT_BUILT` | `campus.json` is older than its sources, or missing | `build` |
 | `HERO_MISSING`, `HERO_UNKNOWN` | `config.hero` not set, or not a building | `config.json` `hero`: the suggested id |
-| `DETAIL_MISSING`, `DETAIL_HEAVY` | `config.detail` not set, or heavier than the size suggests | `config.json` `detail`: the suggested value |
+| `DETAIL_MISSING`, `DETAIL_HEAVY` | `style.json` `detail.preset` not set, or heavier than the size suggests | `style.json` `detail.preset`: the suggested value |
 | `KIND_UNKNOWN` | a named building no rule could classify (`kind: "other"`) | `overrides.json` `buildings.<id>`: `kind` and `use` |
 | `USE_UNKNOWN` | a named building with `use: "other"` | `buildings.<id>`: `use` |
 | `NAME_MISSING` | an unnamed building of 400 m² or more | `buildings.<id>`: `name`, `source` |

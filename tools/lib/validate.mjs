@@ -3,6 +3,9 @@
 // what was found, so it can be fixed without reading code.
 import fs from 'node:fs';
 import { packDir, ID_RE, readJSON } from './pack.mjs';
+// the look's menus come from the engine itself, so the validator and the renderer never disagree
+import { SPECIES } from '../../src/world3d/nature/species.js';
+import { DETAIL_PRESETS, TIER_NAMES } from '../../src/world3d/tier.js';
 
 export const KINDS = ['academic', 'residential', 'hall', 'amenity', 'admin', 'utility', 'other'];
 export const USES = ['academic', 'office', 'hall', 'hostel', 'housing', 'food', 'amenity', 'bank', 'guest', 'club', 'sports', 'other'];
@@ -50,7 +53,6 @@ const CONFIG = {
   osm: [(v) => (v && typeof v === 'object' && !Array.isArray(v) ? null : 'an object with "relation" or "way"'), true],
   center: [(v) => (v && !T.number(-90, 90)(v.lat) && !T.number(-180, 180)(v.lon) ? null : '{ "lat": number, "lon": number }')],
   climate: [T.string], hero: [ID], dropFromNames: [T.strings], links: [T.stringMap],
-  detail: [T.oneOf(DETAILS)],
 };
 const OSM = { relation: [T.int], way: [T.int], keepTags: [T.strings], styleTags: [T.bool] };
 
@@ -123,6 +125,57 @@ function checkIds(id, dir, ovr, errors) {
   arr(ovr.gates).forEach((g, i) => { if (g && typeof g.id === 'string' && !g.at && !known.nodes.has(g.id)) errors.push({ level: 'error', code: 'UNKNOWN_ID', file, path: `overrides.gates[${i}]`, expected: 'the id of an OSM node in raw/ ("n123"), or an "at": [x, y]', got: JSON.stringify(g.id) }); });
 }
 
+
+// ---------- style.json (PACKS.md, style.json table) ----------
+// Closed menus are checked strictly; free-form keys (palette, icons, landmark code, shuttles...) only
+// for their shape. Ids must be places in campus.json, when it is built.
+const GENS = ['heritage', 'midcentury', 'modern'], FACADES = ['house', 'heritage', 'band', 'punched', 'hostel', 'glass', 'flats'];
+const MATERIALS = ['plaster', 'stone', 'brick', 'rough'], FASCIAS = ['sage', 'teal', 'brick', 'white'];
+const COLOUR = T.match(/^#[0-9a-fA-F]{6}$/, 'a colour like "#c8a27a"');
+const OBJ = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? null : 'an object');
+const speciesOf = (style) => [...Object.keys(SPECIES), ...Object.keys(style?.trees?.species || {})];
+const isSpecies = (names) => (v) => (typeof v === 'string' && (names.includes(v) || names.includes(v.replace(/Avenue$/, ''))) ? null : `a species name (PACKS.md "species"), e.g. "oak", "jacaranda", "fanPalm"`);
+const MIX = (names) => (v) => (Array.isArray(v) && v.length && v.every(p => Array.isArray(p) && p.length === 2 && !isSpecies(names)(p[0]) && typeof p[1] === 'number' && p[1] > 0) ? null : '[[species, weight above 0], ...] with species from the menu');
+const MIXES = ['mapped', 'avenue', 'open', 'wood', 'garden', 'ctxWood', 'ctxPark'];
+const TIER_KEYS = { shadows: [T.oneOf(['none', 'static', 'follow'])], clouds: [T.oneOf(['still', 'drift'])], outline: [T.bool], cloudShade: [T.bool], msaa: [T.oneOf([0, 2, 4])], shadowMap: [T.oneOf([1024, 2048, 4096])], dpr: [T.number(0.75, 2)], dprMin: [T.number(0.5, 1)], life: [T.number(0, 1)], trees: [T.number(0.2, 1)] };
+const BYID = { gen: [T.oneOf(GENS), true], facade: [T.oneOf(FACADES)], material: [T.oneOf(MATERIALS)], wall: [(v) => (typeof v === 'number' ? T.oneOf([0, 1, 2, 3, 4])(v) : COLOUR(v))], accent: [COLOUR], fascia: [T.oneOf(FASCIAS)], panels: [T.bool], split: [T.bool], roofColour: [COLOUR], why: [T.string] };
+
+export function validateStyle(id, style, places, errors = []) {
+  const file = `campuses/${id}/style.json`, names = speciesOf(style);
+  const known = (path, x) => { if (places && typeof x === 'string' && !places.has(x)) errors.push({ level: 'error', code: 'UNKNOWN_ID', file, path, expected: 'an id in campus.json (node tools/campus.mjs build <id> --list shows the buildings)', got: JSON.stringify(x) }); };
+  const ids = (path, v) => { if (v === undefined) return; const e = IDS(v); if (e) errors.push({ level: 'error', code: 'VALUE', file, path, expected: e, got: got(v) }); else v.forEach((x, i) => known(`${path}[${i}]`, x)); };
+  checkObject(errors, file, 'style', style, { palette: [OBJ], trees: [OBJ], buildings: [OBJ], landmarks: [OBJ], labels: [OBJ], camera: [OBJ], shuttles: [OBJ], props: [OBJ], detail: [OBJ] });
+  const s = style || {};
+  if (s.detail && typeof s.detail === 'object') {
+    checkObject(errors, file, 'style.detail', s.detail, { preset: [T.oneOf(Object.keys(DETAIL_PRESETS))], start: [T.oneOf(TIER_NAMES)], max: [T.oneOf(TIER_NAMES)], tiers: [OBJ] });
+    if (s.detail.tiers && typeof s.detail.tiers === 'object') checkObject(errors, file, 'style.detail.tiers', s.detail.tiers, Object.fromEntries(TIER_NAMES.map(t => [t, [OBJ]])));
+    for (const t of TIER_NAMES) if (s.detail.tiers?.[t] && typeof s.detail.tiers[t] === 'object') checkObject(errors, file, `style.detail.tiers.${t}`, s.detail.tiers[t], TIER_KEYS);
+  }
+  const tr = s.trees;
+  if (tr && typeof tr === 'object') {
+    const dens = (v) => (OBJ(v) || Object.entries(v).some(([k, n]) => !['open', 'wood', 'garden'].includes(k) || T.number(0, 1)(n)) ? '{ open, wood, garden }, each a number from 0 to 1' : null);
+    checkObject(errors, file, 'style.trees', tr, { mix: [OBJ], rowTall: [(v) => (Array.isArray(v) && v.length === 2 && v.every(x => !isSpecies(names)(x)) ? null : '[species, species]')], rowSlim: [isSpecies(names)], avenues: [(v) => (Array.isArray(v) && v.every(p => Array.isArray(p) && p.length === 2 && typeof p[0] === 'string' && !isSpecies(names)(p[1])) ? null : '[[road name pattern, species], ...]')], avenueWords: [T.bool], density: [dens], keepClear: [(v) => (Array.isArray(v) ? null : 'a list')], beds: [T.strings], species: [OBJ] });
+    if (tr.mix && typeof tr.mix === 'object') checkObject(errors, file, 'style.trees.mix', tr.mix, Object.fromEntries(MIXES.map(k => [k, [MIX(names)]])));
+  }
+  const bl = s.buildings;
+  if (bl && typeof bl === 'object') {
+    checkObject(errors, file, 'style.buildings', bl, { byId: [OBJ], palette: [OBJ] });
+    for (const [k, v] of Object.entries(bl.byId || {})) { known(`style.buildings.byId.${k}`, k); checkObject(errors, file, `style.buildings.byId.${k}`, v, BYID); }
+  }
+  if (s.landmarks && typeof s.landmarks === 'object') { checkObject(errors, file, 'style.landmarks', s.landmarks, { module: [T.string], aprons: [IDS] }); ids('style.landmarks.aprons', s.landmarks.aprons); }
+  const lb = s.labels;
+  if (lb && typeof lb === 'object') {
+    checkObject(errors, file, 'style.labels', lb, { landmarks: [IDS], landmarks3d: [IDS], always3d: [IDS], anchors: [OBJ], icons: [OBJ], outerRoads: [T.strings] });
+    for (const k of ['landmarks', 'landmarks3d', 'always3d']) ids(`style.labels.${k}`, lb[k]);
+  }
+  const cam = s.camera;
+  if (cam && typeof cam === 'object') {
+    checkObject(errors, file, 'style.camera', cam, { fronts: [OBJ], hero: [OBJ], overview: [OBJ], overviewPortrait: [OBJ] });
+    for (const [k, v] of Object.entries(cam.fronts || {})) { known(`style.camera.fronts.${k}`, k); const e = T.number(-7, 7)(v); if (e) errors.push({ level: 'error', code: 'VALUE', file, path: `style.camera.fronts.${k}`, expected: 'an angle in radians: 0 = seen from the south, 1.57 = from the east, 3.14 = from the north, -1.57 = from the west', got: got(v) }); }
+  }
+  return errors;
+}
+
 // -> { ok, errors: [{ level: 'error' | 'warn', code, file, path, expected, got }] }
 export async function validate(id) {
   const dir = packDir(id), errors = [];
@@ -132,7 +185,12 @@ export async function validate(id) {
     try { return readJSON(f); } catch (e) { errors.push({ level: 'error', code: 'JSON', file, path: '', expected: 'valid JSON', got: e.message }); return undefined; }
   };
   const config = read('config.json', true); if (config !== undefined) validateConfig(id, config, errors);
-  const style = read('style.json', true); if (style !== undefined && (!style || typeof style !== 'object' || Array.isArray(style))) errors.push({ level: 'error', code: 'TYPE', file: `campuses/${id}/style.json`, path: 'style', expected: 'an object (may be {})', got: got(style) });
+  const style = read('style.json', true);
+  if (style !== undefined) {
+    let places = null;
+    try { const d = readJSON(`${dir}/campus.json`); places = new Set([...d.buildings, ...d.areas, ...d.pois].map(x => x.id)); } catch {}
+    validateStyle(id, style, places, errors);
+  }
   const ovr = read('overrides.json', false);
   if (ovr !== undefined) {
     let extra = [];

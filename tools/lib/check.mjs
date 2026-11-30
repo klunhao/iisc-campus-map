@@ -87,8 +87,8 @@ const BIG_UNNAMED = 400, BIG_ESTIMATED = 1000;   // m2 of footprint from which a
 //   { file, at, value }   set the field at path `at` in `file` to exactly `value`
 //   { file, at, fields }  add these fields to the object at `at`; each says what goes in it
 //   { run }               a command
-function todoList(id, out, config, cov, problems, invalid) {
-  const T = [], ovr = `campuses/${id}/overrides.json`, cfg = `campuses/${id}/config.json`;
+function todoList(id, out, config, preset, cov, problems, invalid) {
+  const T = [], ovr = `campuses/${id}/overrides.json`, cfg = `campuses/${id}/config.json`, sty = `campuses/${id}/style.json`;
   const bySize = (a, b) => footprint(b) - footprint(a), named = (b) => (b.name ? ` "${b.name}"` : '');
   for (const e of invalid) T.push({ code: `INVALID_${e.code}`, id: null, what: `${e.path || e.file}: expected ${e.expected}, got ${e.got}`, fix: { file: e.file, at: e.path, fields: { [e.path.split('.').pop() || 'file']: e.expected } } });
   for (const p of problems) {
@@ -98,8 +98,8 @@ function todoList(id, out, config, cov, problems, invalid) {
   if (!config.hero && cov.heroSuggestion) T.push({ code: 'HERO_MISSING', id: cov.heroSuggestion.id, what: `config.hero is not set (the building the home view frames); the biggest named building is ${cov.heroSuggestion.id} "${cov.heroSuggestion.name}"`, fix: { file: cfg, at: 'hero', value: cov.heroSuggestion.id } });
   if (config.hero && !out.buildings.some(b => b.id === config.hero)) T.push({ code: 'HERO_UNKNOWN', id: config.hero, what: `config.hero ${config.hero} is not a building in campus.json`, fix: { file: cfg, at: 'hero', value: cov.heroSuggestion?.id || null } });
   const size = `${cov.buildings.total} buildings, ${cov.campus.areaHa} ha, ${cov.roads.count} roads`;
-  if (!config.detail) T.push({ code: 'DETAIL_MISSING', id: null, what: `config.detail is not set; this campus (${size}) fits "${cov.detail}"`, fix: { file: cfg, at: 'detail', value: cov.detail } });
-  else if (DETAILS.indexOf(config.detail) > DETAILS.indexOf(cov.detail)) T.push({ code: 'DETAIL_HEAVY', id: null, what: `config.detail is "${config.detail}" but this campus (${size}) fits "${cov.detail}"`, fix: { file: cfg, at: 'detail', value: cov.detail } });
+  if (!preset) T.push({ code: 'DETAIL_MISSING', id: null, what: `style.json detail.preset is not set; this campus (${size}) fits "${cov.detail}"`, fix: { file: sty, at: 'detail.preset', value: cov.detail } });
+  else if (DETAILS.indexOf(preset) > DETAILS.indexOf(cov.detail)) T.push({ code: 'DETAIL_HEAVY', id: null, what: `style.json detail.preset is "${preset}" but this campus (${size}) fits "${cov.detail}"`, fix: { file: sty, at: 'detail.preset', value: cov.detail } });
   for (const b of out.buildings.filter(b => b.name && b.kind === 'other').sort(bySize)) T.push({ code: 'KIND_UNKNOWN', id: b.id, what: `${b.id}${named(b)} (${footprint(b)} m2, building=${b.tags?.building || '?'}): no rule knows what it is`, fix: { file: ovr, at: `buildings.${b.id}`, fields: { kind: `one of ${KINDS.join(', ')}`, use: `one of ${USES.join(', ')}` } } });
   for (const b of out.buildings.filter(b => b.name && b.use === 'other' && !/^(other|utility)$/.test(b.kind)).sort(bySize)) T.push({ code: 'USE_UNKNOWN', id: b.id, what: `${b.id}${named(b)} (${footprint(b)} m2, kind ${b.kind}): use is "other"`, fix: { file: ovr, at: `buildings.${b.id}`, fields: { use: `one of ${USES.join(', ')}` } } });
   for (const b of out.buildings.filter(b => !b.name && !b.partOf && footprint(b) >= BIG_UNNAMED).sort(bySize)) T.push({ code: 'NAME_MISSING', id: b.id, what: `${b.id} (${footprint(b)} m2, kind ${b.kind}, ${b.centroid.map(Math.round).join(', ')} m east, north of the centre): no name`, fix: { file: ovr, at: `buildings.${b.id}`, fields: { name: 'its name on the official campus map', source: 'where the name is from' } } });
@@ -111,14 +111,15 @@ function todoList(id, out, config, cov, problems, invalid) {
 // level 'fail' sets the exit code; 'warn' is something to look at. Reads only; changes nothing.
 export async function check(id) {
   const pack = loadPack(id), { config } = pack, ref = campusRef(config);
+  let preset; try { preset = readJSON(pack.file('style.json'))?.detail?.preset; } catch {}
   const checks = []; const add = (ok, text, level = 'fail') => checks.push({ ok: !!ok, level, text });
   const none = (extra = []) => ({ ok: false, checks, coverage: null, todo: extra });
   const file = pack.file('campus.json');
   const bad = (await validate(id)).errors.filter(e => e.level === 'error');
-  add(!bad.length, bad.length ? `config.json and overrides.json: ${bad.length} format error(s) (node tools/campus.mjs validate ${id})` : 'config.json and overrides.json follow their formats');
+  add(!bad.length, bad.length ? `config.json, style.json and overrides.json: ${bad.length} format error(s) (node tools/campus.mjs validate ${id})` : 'config.json, style.json and overrides.json follow their formats');
   if (!fs.existsSync(file)) { add(false, `${pack.rel('campus.json')} exists`); return none([{ code: 'NOT_BUILT', id: null, what: 'campus.json is missing', fix: { run: `node tools/campus.mjs build ${id}` } }]); }
   let out; try { out = readJSON(file); } catch (e) { add(false, `${pack.rel('campus.json')} is valid JSON (${e.message})`); return none([{ code: 'NOT_BUILT', id: null, what: 'campus.json is not valid JSON', fix: { run: `node tools/campus.mjs build ${id}` } }]); }
-  const cov = coverage(out), problems = sanity(out), todo = todoList(id, out, config, cov, problems, bad);
+  const cov = coverage(out), problems = sanity(out), todo = todoList(id, out, config, preset, cov, problems, bad);
   const count = (code) => todo.filter(t => t.code === code).length;
 
   add(out.meta?.[ref.type === 'relation' ? 'osmRelation' : 'osmWay'] === ref.id, `built from the ${ref.type} in config.json (${ref.id})`);
@@ -128,7 +129,7 @@ export async function check(id) {
   add(cov.roads.count > 0, `roads on campus: ${cov.roads.count} (${cov.roads.km} km)`);
   if (config.hero) add(!count('HERO_UNKNOWN'), `config.hero ${config.hero} is a building`);
   else add(false, 'config.hero is set', 'warn');
-  add(config.detail && !count('DETAIL_HEAVY'), config.detail ? `config.detail "${config.detail}" (size suggests "${cov.detail}")` : `config.detail is set (size suggests "${cov.detail}")`, 'warn');
+  add(preset && !count('DETAIL_HEAVY'), preset ? `style.json detail.preset "${preset}" (size suggests "${cov.detail}")` : `style.json detail.preset is set (size suggests "${cov.detail}")`, 'warn');
   const kb = Math.round(fs.statSync(file).size / 1024);
   add(kb <= SIZE_BUDGET_KB, `campus.json is ${kb} KB (budget ${SIZE_BUDGET_KB} KB)`, 'warn');
   const built = fs.statSync(file).mtimeMs;

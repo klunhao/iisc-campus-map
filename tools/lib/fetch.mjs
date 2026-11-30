@@ -70,12 +70,12 @@ export async function create(id, ref, { force = false } = {}) {
   // how much the engine draws, from the size of the outline (a campus fills about 0.6 of its
   // bounding box); `check` says so when the built numbers ask for less
   const m = metres(e.bounds);
-  config.detail = detailFor({ areaHa: m.w * m.h * 0.6 / 10000 });
+  const detail = detailFor({ areaHa: m.w * m.h * 0.6 / 10000 });
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(file, JSON.stringify(config, null, 2) + '\n');
-  if (!fs.existsSync(path.join(dir, 'style.json'))) fs.writeFileSync(path.join(dir, 'style.json'), '{}\n');
+  if (!fs.existsSync(path.join(dir, 'style.json'))) fs.writeFileSync(path.join(dir, 'style.json'), JSON.stringify({ detail: { preset: detail } }, null, 2) + '\n');
   if (!fs.existsSync(path.join(dir, 'LICENSE.md'))) fs.writeFileSync(path.join(dir, 'LICENSE.md'), LICENSE(name));
-  log(`campuses/${id}/config.json: ${name}${short ? ` [${short}]` : ''}, ${[city, country].filter(Boolean).join(', ') || 'town and country unknown'}, ${m.w} x ${m.h} m, detail "${config.detail}"`);
+  log(`campuses/${id}/config.json: ${name}${short ? ` [${short}]` : ''}, ${[city, country].filter(Boolean).join(', ') || 'town and country unknown'}, ${m.w} x ${m.h} m, detail "${detail}"`);
   if (!/^(university|college|research_institute|school)$/.test(t.amenity || '') && !t.landuse) log(`  note: ${ref.type} ${ref.id} is tagged ${t.amenity ? `amenity=${t.amenity}` : 'neither amenity nor landuse'}: is it the campus outline?`);
   log(`next:  node tools/campus.mjs fetch ${id}`);
   return config;
