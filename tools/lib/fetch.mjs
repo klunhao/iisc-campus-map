@@ -13,19 +13,44 @@ const center = (b) => ({ lat: +((b.minlat + b.maxlat) / 2).toFixed(6), lon: +((b
 
 // ---------- new --find ----------
 // Lists candidates; picking one is the user's call (two campuses of one university look alike here).
+// Nominatim (OSM's own search) first: one quick request, and it matches full names, short names and
+// word order loosely. Overpass only when Nominatim fails, as it is often busy. A campus mapped as a
+// single point has no outline, so it is listed as one that cannot become a pack yet.
+const KINDS = /^(university|college|research_institute)$/;
+async function nominatim(name) {
+  const url = `https://nominatim.openstreetmap.org/search?${new URLSearchParams({ q: name, format: 'jsonv2', limit: '25', extratags: '1' })}`;
+  const res = await fetch(url, { signal: AbortSignal.timeout(30000), headers: { 'User-Agent': 'campus-map-engine', 'Accept-Language': 'en' } });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return (await res.json()).filter(r => r.category === 'amenity' && KINDS.test(r.type)).map(r => {
+    const [minlat, maxlat, minlon, maxlon] = r.boundingbox.map(Number);
+    return { type: r.osm_type, id: r.osm_id, tags: { ...(r.extratags || {}), name: r.name || r.display_name.split(',')[0], amenity: r.type }, bounds: { minlat, maxlat, minlon, maxlon }, where: r.display_name.split(',').slice(1).map(s => s.trim()).filter(Boolean).slice(-3).join(', ') };
+  });
+}
+async function overpassFind(name) {
+  return JSON.parse(await overpass(findQuery(name), { log })).elements.map(e => ({ ...e, bounds: e.bounds || (e.lat != null ? { minlat: e.lat, maxlat: e.lat, minlon: e.lon, maxlon: e.lon } : e.center && { minlat: e.center.lat, maxlat: e.center.lat, minlon: e.center.lon, maxlon: e.center.lon }) })).filter(e => e.bounds);
+}
+
 export async function find(name) {
   if (name.trim().length < 3) throw new Error('--find needs at least 3 letters');
   log(`searching OpenStreetMap for universities and colleges named like "${name}" …`);
-  const els = JSON.parse(await overpass(findQuery(name), { log })).elements.filter(e => e.bounds);
+  let els, failed = [];
+  try { els = await nominatim(name); } catch (e) { failed.push(`Nominatim: ${e.message}`); }
+  if (!els) { log('  Nominatim did not answer; trying Overpass (can take minutes when it is busy) …'); try { els = await overpassFind(name); } catch (e) { failed.push(`Overpass: ${e.message}`); } }
+  if (!els) { log(`could not search: ${failed.join('; ')}.\nThis is not "nothing found": the search servers did not answer. Try again in a few minutes, or look the campus up on openstreetmap.org and pass its id.`); return null; }
   const rows = els.map(e => ({ e, t: e.tags || {}, m: metres(e.bounds) })).sort((a, b) => b.m.w * b.m.h - a.m.w * a.m.h);
-  if (!rows.length) { log('nothing found. Try a shorter part of the name, or look the campus up on openstreetmap.org and pass its id.'); return []; }
-  log('biggest first. Pass the one that is your campus outline to:  node tools/campus.mjs new <id> --relation <n>  (or --way <n>)\n');
-  for (const { e, t, m } of rows.slice(0, 30)) {
-    const c = center(e.bounds), where = [t['addr:city'], t['addr:state'], t['addr:country']].filter(Boolean).join(', ');
+  const outlines = rows.filter(r => r.e.type !== 'node'), points = rows.filter(r => r.e.type === 'node');
+  if (!rows.length) { log('nothing found. Try the full official name, or a shorter part of it, or look the campus up on openstreetmap.org and pass its id.'); return []; }
+  if (outlines.length) log('campus outlines, biggest first. Pass the one that is your campus to:  node tools/campus.mjs new <id> --relation <n>  (or --way <n>)\n');
+  for (const { e, t, m } of outlines.slice(0, 30)) {
+    const c = center(e.bounds), where = e.where || [t['addr:city'], t['addr:state'], t['addr:country']].filter(Boolean).join(', ');
     log(`  --${e.type} ${e.id}`.padEnd(24) + `${t.name || '(no name)'}${t.short_name ? ` [${t.short_name}]` : ''}`);
     log(`${' '.repeat(24)}${t.amenity}, ${m.w} x ${m.h} m, centre ${c.lat}, ${c.lon}${where ? `, ${where}` : ''}  https://www.openstreetmap.org/${e.type}/${e.id}`);
   }
-  if (rows.length > 30) log(`  … ${rows.length - 30} smaller ones not shown`);
+  if (outlines.length > 30) log(`  … ${outlines.length - 30} smaller ones not shown`);
+  if (points.length) {
+    log(`\nmapped as a single point only (no outline, so no pack can be built from it until someone draws the campus outline in OpenStreetMap):`);
+    for (const { e, t } of points.slice(0, 10)) { const c = center(e.bounds); log(`  node ${e.id}`.padEnd(24) + `${t.name || '(no name)'}, centre ${c.lat}, ${c.lon}${e.where ? `, ${e.where}` : ''}  https://www.openstreetmap.org/node/${e.id}`); }
+  }
   return rows.map(r => r.e);
 }
 

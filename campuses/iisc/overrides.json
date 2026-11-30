@@ -102,9 +102,10 @@
       "depts": ["Robert Bosch Centre for Cyber-Physical Systems (RBCCPS)", "Centre for infrastructure, Sustainable Transportation and Urban Planning (CiSTUP)"]
     },
     "w37974511": {
-      "note": "2019 official map nos. 28 (RBCCPS, since moved to the IDR Building per the Open Day 2026 map) and 75 (Science Media Center) are on this footprint.",
+      "note": "2019 official map nos. 28 (RBCCPS, since moved to the IDR Building per the Open Day 2026 map) and 75 (Science Media Center) are on this footprint, with 58 (Entrepreneurship Centre, SID) and 78 (Spectroscopy Analytical Test Facility; listed in the 2016 index, not re-checked since).",
       "source": "2019 official map (position match) + Open Day 2026 map",
-      "map2019": [28, 75]
+      "map2019": [28, 58, 75, 78],
+      "addPlaces": ["Spectroscopy Analytical Test Facility"]
     },
     "w696136985": {
       "note": "One L-shaped building holding both the Centre for High Energy Physics (2019 map no. 45, north arm) and the Astronomy and Astrophysics Programme (no. 41, south arm). The unnamed block w696136984 to its west is newer than the 2019 map.",
@@ -276,7 +277,7 @@
     },
     "w37948000": { "aliases": ["Centre for Neuro Sciences"], "source": "2019 official map index (no. 5) + Open Day 2026 map (CNS)", "map2019": [5] },
     "w37947764": { "aliases": ["Molecular Biophysics Unit"], "source": "2019 official map index (no. 7) + Open Day 2026 map (MBU)", "map2019": [7] },
-    "w37974755": { "aliases": ["Materials Research Centre"], "source": "2019 official map index (no. 12) + Open Day 2026 map (MRC)", "map2019": [12] },
+    "w37974755": { "aliases": ["Materials Research Centre"], "addPlaces": ["MRC Auditorium"], "source": "2019 official map index (nos. 12, 88) + Open Day 2026 map (MRC)", "map2019": [12, 88] },
     "w315316492": { "short": "NRC", "aliases": ["NMR Research Centre"], "source": "2019 official map index (no. 13) + Open Day 2026 index 'NMR Research Centre (NRC)'", "map2019": [13] },
     "r8727294": { "source": "2019 official map index (no. 15) + Open Day 2026 map (CSA)", "map2019": [15] },
     "r9722962": { "aliases": ["ESE", "Electronic Systems Engineering", "CEDT"], "note": "Formerly the Centre for Electronics Design and Technology (CEDT); 2019 map no. 16.", "source": "2019 official map index ('Snack Centre, DESE/CEDT') + Open Day 2026 map (ESE) + ref/landmarks.md", "map2019": [16] },
@@ -414,12 +415,24 @@
     { "id": "map159", "kind": "guest_house", "name": "Hoysala Guest House", "at": [-18, -390], "approx": true, "map2019": 159, "note": "2019 official map marker spot; no footprint matched (between Central Purchase and Stores and the cryogenics block)." },
     { "id": "map119", "kind": "apartments", "name": "Studio Apartments", "at": [-465, -204], "approx": true, "map2019": 119, "note": "2019 official map marker spot; no footprint there in OSM or Overture." },
     { "id": "map136", "kind": "telecom", "name": "BSNL Telephone Exchange", "at": [743, -440], "approx": true, "map2019": 136, "note": "2019 official map marker spot, by the Substation Gate." },
-    { "id": "map167", "kind": "wood", "name": "CES Mini-forest", "at": [548, -325], "approx": true, "map2019": 167, "note": "2019 official map marker spot." }
+    { "id": "map167", "kind": "wood", "name": "CES Mini-forest", "at": [548, -325], "approx": true, "map2019": 167, "note": "2019 official map marker spot." },
+    { "id": "map95", "kind": "garden", "name": "Garden and Nursery", "at": [284, -99], "approx": true, "map2019": 95, "note": "Office block drawn on the 2016 and 2019 official maps (about 1150 m2) at the west end of the nursery; no footprint in OSM or Overture.", "source": "2016 official map (iisc.ac.in/wp-content/uploads/2016/02/New-IISc-Map.pdf), position fitted to campus.json" },
+    { "id": "map144", "kind": "restaurant", "name": "Hotel Nisarga", "aliases": ["Nisarga"], "at": [-137, 271], "approx": true, "map2019": 144, "note": "Restaurant marker on the 2016 official map (grid D2); not re-checked since.", "source": "2016 official map (iisc.ac.in/wp-content/uploads/2016/02/New-IISc-Map.pdf)" },
+    { "id": "map128", "kind": "childcare", "name": "Creche", "at": [-59, -273], "approx": true, "map2019": 128, "note": "Marker spot on the 2016 official map (grid F3); not re-checked since.", "source": "2016 official map (iisc.ac.in/wp-content/uploads/2016/02/New-IISc-Map.pdf)" },
+    { "id": "map131", "kind": "pharmacy", "name": "Medical Store", "at": [-23, -520], "approx": true, "map2019": 131, "note": "Marker spot on the 2016 official map (grid F3); not re-checked since. OSM has a different pharmacy (Frank Ross Pharma, n6577115604) 300 m west.", "source": "2016 official map (iisc.ac.in/wp-content/uploads/2016/02/New-IISc-Map.pdf)" },
+    { "id": "map149", "kind": "fast_food", "name": "Snack Centre, DESE", "aliases": ["Snack Centre, DESE/CEDT", "CEDT Snack Centre"], "at": [585, -195], "approx": true, "map2019": 149, "note": "Marker spot on the 2016 official map (grid E5); not re-checked since.", "source": "2016 official map (iisc.ac.in/wp-content/uploads/2016/02/New-IISc-Map.pdf)" },
+    { "id": "map99", "kind": "government", "name": "Security Office", "at": [241, -673], "approx": true, "map2019": 99, "note": "Marker spot on the 2016 official map (grid G4), by the Security Gate.", "source": "2016 official map (iisc.ac.in/wp-content/uploads/2016/02/New-IISc-Map.pdf)" },
+    { "id": "map86", "kind": "theatre", "name": "JRD Tata Auditorium, NIAS", "at": [-126, 1001], "approx": true, "map2019": 86, "note": "On the NIAS campus, outside the OSM campus boundary; no footprint in our data.", "source": "2016 official map (iisc.ac.in/wp-content/uploads/2016/02/New-IISc-Map.pdf)" },
+    { "id": "map163", "kind": "guest_house", "name": "NIAS Guest House", "at": [-160, 959], "approx": true, "map2019": 163, "note": "On the NIAS campus, outside the OSM campus boundary; no footprint in our data.", "source": "2016 official map (iisc.ac.in/wp-content/uploads/2016/02/New-IISc-Map.pdf)" }
   ],
   "poiPatches": {
     "n299524904": { "aliases": ["Tata Book House", "Campus Book House"], "note": "2019 official map no. 134 'Tata Book House'; Open Day 2026 map 'Campus Book House' (CBH dot on this spot)." },
     "n625145275": { "note": "2019 official map no. 146." },
-    "n3696421497": { "aliases": ["Shubhodaya Child Care Centre"], "note": "2019 official map no. 133." }
+    "n3696421497": { "aliases": ["Shubhodaya Child Care Centre"], "note": "2019 official map no. 133." },
+    "n374216545": { "name": "ATM", "aliases": ["Canara Bank ATM", "SBI ATM"], "note": "Official map no. 137 'ATM - Canara Bank & SBI' is at this spot (2016 map, grid G4)." },
+    "n374216551": { "name": "ATM", "aliases": ["Canara Bank ATM", "SBI ATM"], "note": "Official map no. 137 'ATM - Canara Bank & SBI' is at this spot (2016 map, grid G4)." },
+    "n735032259": { "name": "Bicycle Repair Shop", "note": "Official map no. 127 (2016 map, grid F2), 30 m from this OSM shop=bicycle point." },
+    "n734864135": { "note": "Official map no. 120 'U Block'. The 2016 map draws a block of about 700 m2 here; OSM (2026) has the BPCL Hostel (w1037791889) on that ground, so U Block has no footprint of its own." }
   },
   "labels": [
     { "text": "National Institute of Advanced Studies (NIAS)", "at": [-190, 935], "kind": "area", "priority": 3, "id": "nias", "outside": true }

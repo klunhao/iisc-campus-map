@@ -17,7 +17,13 @@ After every change, the loop is: `validate` → `build` → `check`. The pack is
 node tools/campus.mjs new --find "<university name>"
 ```
 
-Pick the OSM relation or way that is the campus outline: tagged `amenity=university` (or college) and named for the university as a whole, not a faculty or a hospital. When the list holds several main campuses or none, ask the user which one.
+Search with the full official name ("Indian Institute of Technology Delhi", not "IIT Delhi"); the search matches names, not abbreviations. Pick the OSM relation or way that is the campus outline: named for the university as a whole, not a faculty or a hospital. When the list holds several main campuses, ask the user which one.
+
+Three outcomes end the task here, each reported as found:
+
+- **only a point**: the campus is listed under "mapped as a single point only". It has no outline, so no pack can be made until someone draws the outline in OpenStreetMap.
+- **nothing found** with both the full name and a shorter part of it.
+- **could not search**: the servers did not answer. Wait a few minutes and run it once more.
 
 **Done when** you have one id that is the whole campus.
 

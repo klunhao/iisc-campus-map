@@ -15,7 +15,7 @@ export async function overpass(query, { log = () => {} } = {}) {
     if (wait) { log(`  ${why}: waiting ${Math.round(wait / 1000)} s`); await sleep(wait); }
     const url = ENDPOINTS[i < 3 ? 0 : 1];   // the second server only after the first failed three times
     try {
-      const res = await fetch(url, { method: 'POST', headers: { 'User-Agent': USER_AGENT, 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent(query) });
+      const res = await fetch(url, { signal: AbortSignal.timeout(240000), method: 'POST', headers: { 'User-Agent': USER_AGENT, 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent(query) });
       lastDone = Date.now();
       if ([429, 502, 503, 504].includes(res.status)) {
         const after = parseInt(res.headers.get('retry-after'), 10);
@@ -89,11 +89,11 @@ export function findQuery(name) {
   const kinds = '"amenity"~"^(university|college|research_institute)$"';
   return `[out:json][timeout:90];
 (
-  wr[${kinds}]["name"~"${re}",i];
-  wr[${kinds}]["short_name"~"^${re}$",i];
-  wr[${kinds}]["alt_name"~"${re}",i];
-  wr[${kinds}]["name:en"~"${re}",i];
+  nwr[${kinds}]["name"~"${re}",i];
+  nwr[${kinds}]["short_name"~"^${re}$",i];
+  nwr[${kinds}]["alt_name"~"${re}",i];
+  nwr[${kinds}]["name:en"~"${re}",i];
 );
-out tags bb;
+out tags bb center;
 `;
 }
