@@ -55,7 +55,7 @@ import { MapControls } from 'three/addons/controls/MapControls.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { palette } from '../palette.js';
 import { pack } from '../pack.js';
-import { TIERS, isTier, saveSettledTier } from './tier.js';
+import { TIERS, TIER_NAMES, isTier, tierRank, applyDetail, saveSettledTier } from './tier.js';
 
 const SKY_R = 9000, CAM_FAR = 14000;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -169,7 +169,13 @@ export async function createWorld(container, data, opts = {}) {
 
   // the tier: what the app chose (tier.js), else ?q=, else phones low and the rest high
   const phone = !!(window.matchMedia?.('(pointer: coarse)').matches && Math.min(screen.width || 9999, screen.height || 9999) < 820);
-  const tier0 = isTier(opts.tier) ? opts.tier : isTier(q.get('q')) ? q.get('q') : phone ? 'low' : 'high';
+  // the pack's detail block: what the tiers mean on this campus, and how high it lets them go
+  // (an address that forces a tier, ?q=, is a test and is not capped)
+  const detailCaps = applyDetail(pack.style?.detail);
+  const forced = isTier(q.get('q'));
+  const capTier = (t, cap) => (forced ? t : TIER_NAMES[Math.min(tierRank(t), tierRank(cap))]);
+  const asked = isTier(opts.tier) ? opts.tier : isTier(q.get('q')) ? q.get('q') : phone ? 'low' : 'high';
+  const tier0 = capTier(asked, opts.auto ? detailCaps.start : detailCaps.max);
   const listeners = { select: [], tier: [] }; const frameFns = [];
   const ctx = {
     THREE, palette, skipIds: new Set(), quality: tier0, data,
@@ -515,7 +521,7 @@ export async function createWorld(container, data, opts = {}) {
   // the tier: shadows (none / drawn once / following the view), ink pass, MSAA, sky and clouds,
   // pixel ratio. Modules read ctx.quality live or listen with world.on('tier').
   function setQuality(qual, why = 'chosen') {
-    const t = isTier(qual) ? qual : 'high', T = TIERS[t], changed = t !== ctx.quality;
+    const t = capTier(isTier(qual) ? qual : 'high', detailCaps.max), T = TIERS[t], changed = t !== ctx.quality;
     ctx.quality = t; tierWhy = why;
     const mapSize = Math.min(T.shadowMap, renderer.capabilities.maxTextureSize || 4096);
     if (sun.shadow.mapSize.x !== mapSize) { sun.shadow.mapSize.set(mapSize, mapSize); sun.shadow.map?.dispose(); sun.shadow.map = null; }

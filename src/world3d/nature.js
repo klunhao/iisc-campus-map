@@ -25,6 +25,7 @@ import { makeGeometries, foliageMaterial, mulberry32 } from './nature/geom.js';
 import { placeNature, SPECIES } from './nature/place.js';
 import { treeRules } from './nature/species.js';
 import { pack } from '../pack.js';
+import { TIERS as DETAIL } from './tier.js';
 import { buildWater, buildFountains, buildBirds, buildPetals } from './nature/extras.js';
 import { buildCanopy } from './nature/canopy.js';
 
@@ -41,6 +42,11 @@ const TIERS = {
   high: { keep: Infinity, k1: 0.015, k2: 0.0075, mid: false, shrubKeep: Infinity, shrubs: 420, birds: true, petals: true, shadowKeep: 1.7, caster: 1, grow: 1 },
 };
 const tierOf = (q) => (TIERS[q] ? q : 'high');
+// The tiers' triangle budgets (CONTRACT.md) were measured with about 15,000 trees. A bigger or
+// leafier campus keeps to them by drawing a share of its unranked trees, evenly thinned, not
+// by spending more: TREE_BUDGET / the number placed (set per build, 1 for a campus under it).
+const TREE_BUDGET = 16000;
+let budgetShare = 1;
 // per model: wind (tip travel in model units, grows with height²), bark colour, double-sided fronds
 const MODEL = {
   rain: { sway: 0.022, bark: 'dark' }, gulmohar: { sway: 0.028, bark: 'bark' }, dome: { sway: 0.03, bark: 'bark' },
@@ -120,6 +126,7 @@ export function buildNature(data, ctx) {
   // 15% of the rest (low stops two thirds in, at 10%), then every other tree of the unnamed avenues, then the
   // rest, shuffled (medium stops about half way), so each cut is an even thinning
   const trees = placed.trees;
+  budgetShare = Math.min(1, TREE_BUDGET / Math.max(1, trees.length));
   const rand = mulberry32(606);
   for (const t of trees) {
     const r = rand();
@@ -358,7 +365,12 @@ function lodSet(group, name, list, cutKey, [nearGeo, farGeo, midGeo, tinyGeo], m
     if (!farOnly[i]) allFar = false;
   }
   const lim = {};                                    // how many of the ordered items each tier draws
-  for (const [tier, T] of Object.entries(TIERS)) { let k = 0; while (k < n && list[k].u < T[cutKey]) k++; lim[tier] = k; }
+  // (the pack's detail block may thin the unranked trees of a tier further: tier.js `trees`)
+  for (const [tier, T] of Object.entries(TIERS)) {
+    const share = cutKey === 'keep' ? (DETAIL[tier]?.trees ?? 1) * budgetShare : 1;
+    const cut = share >= 1 ? T[cutKey] : T[cutKey] > 0 ? Math.min(T[cutKey], 1) * share : T[cutKey] - (1 - share);
+    let k = 0; while (k < n && list[k].u < cut) k++; lim[tier] = k;
+  }
   const mk = (geo, suffix, mat = material) => {
     const m = new THREE.InstancedMesh(geo.clone(), mat, n);
     m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);

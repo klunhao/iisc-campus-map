@@ -1,0 +1,8 @@
+{
+  "id": "iisc-plain",
+  "name": "Indian Institute of Science (rules only)",
+  "short": "IISc",
+  "city": "Bengaluru",
+  "country": "IN",
+  "center": { "lat": 13.0209, "lon": 77.5657 }
+}
