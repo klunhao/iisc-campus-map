@@ -15,7 +15,7 @@ Walking directions, walk mode and floor plans are in a separate repo, [iisc-camp
 
 ## One engine, a pack per campus
 
-The code knows no campus. Everything about one campus is a **pack**, a folder under `campuses/<id>/`: its name and links (`config.json`), its look (`style.json`), its data (`campus.json`), its photos. IISc (`campuses/iisc/`) is the first pack and the one this site opens on; `?pack=<id>` opens another. [PACKS.md](PACKS.md) has the layout, every config field and how to check a pack.
+The code knows no campus. Everything about one campus is a **pack**, a folder under `campuses/<id>/`: its name and links (`config.json`), its look (`style.json`), its data (`campus.json`), its photos. IISc (`campuses/iisc/`) is the first pack and the one this site opens on; `?pack=<id>` opens another. [PACKS.md](PACKS.md) has the layout, every config field and how to check a pack. To make a map of your own campus, follow [AGENTS.md](AGENTS.md): written so an AI agent (or a person) can do it step by step.
 
 ## Run it
 
@@ -39,6 +39,7 @@ There is no build step: plain ES modules, with three.js loaded from `node_module
 | `campuses/<id>/` | a campus pack (layout in `PACKS.md`): `config.json`, `style.json`, `campus.json` (built by `node tools/campus.mjs build <id>` from `raw/`, OSM and Overture, and `overrides.json`, hand-checked fixes), optional `photos.json` and `photos/` |
 | `tools/campus.mjs` | the data pipeline, no model needed: `new` (a pack from an OSM relation or way), `fetch`, `build`, `validate`, `check` |
 | `dev/` | stand-alone test pages for props and campus life |
+| `AGENTS.md` | making a new campus's map, step by step (for agents and people) |
 | `PACKS.md` | campus packs: layout, config fields, checking |
 | `CONTRACT.md` | the architecture: module interfaces, data schema, coordinates, detail tiers, performance budget |
 

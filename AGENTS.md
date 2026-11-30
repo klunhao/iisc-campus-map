@@ -1,0 +1,86 @@
+# Making a campus map
+
+You are making a **pack**: one folder, `campuses/<id>/`, that turns this engine into the map of one campus. The engine (`src/`, `tools/`) is fixed. Everything you write lives in your pack's folder, as JSON in the formats of `PACKS.md`. `campuses/iisc/` is the finished example: read it to see what a full pack looks like, and leave it as it is.
+
+Work in two levels:
+
+- **Level 0** (steps 1 to 3): commands only. This already gives a complete, good-looking map.
+- **Level 1** (steps 4 and 5): you improve the pack's data and look by filling closed formats. Every value you write needs **evidence**: an OSM tag in `raw/`, the building's name, or a page you read (the university's own site, Wikipedia). A value without evidence is a guess, and a guess is a bug: leave that item for later.
+
+After every change, the loop is: `validate` → `build` → `check`. The pack is **green** when `validate` says ok and `check` exits 0.
+
+`node tools/campus.mjs` prints every command and option.
+
+## 1. Find the campus
+
+```
+node tools/campus.mjs new --find "<university name>"
+```
+
+Pick the OSM relation or way that is the campus outline: tagged `amenity=university` (or college) and named for the university as a whole, not a faculty or a hospital. When the list holds several main campuses or none, ask the user which one.
+
+**Done when** you have one id that is the whole campus.
+
+## 2. Build it
+
+```
+node tools/campus.mjs new <id> --relation <n>      # or --way <n>
+node tools/campus.mjs fetch <id>
+node tools/campus.mjs build <id>
+node tools/campus.mjs check <id>
+```
+
+`<id>`: short, lowercase, dashes (`ucla`, `iit-delhi-abu-dhabi`). `fetch` uses the public Overpass servers: when one answers 429 or 5xx, wait a minute and run it again, one request at a time. A missing Overture file is fine (`NO_OVERTURE`).
+
+**Done when** `build` ends with its `sanity:` line and `check` exits 0.
+
+## 3. Look at it
+
+```
+node tools/shot.mjs "?view=2d&pack=<id>" .shots/<id>-2d.png --wait=7000
+node tools/shot.mjs "?view=3d&q=high&pack=<id>" .shots/<id>-3d.png --wait=10000
+```
+
+`shot.mjs` exits 1 on a console error. Open both images and describe what you see: the campus shape, the names, the buildings and trees. This is the **level-0 map**: keep these two images to compare with at the end.
+
+**Done when** both shots exit 0 and you have looked at both.
+
+## 4. Fix the data (level 1)
+
+```
+node tools/campus.mjs check <id> --json --all
+```
+
+Each item in `todo` has a `code`, the place `id`, `what` is wrong and the `fix`: the file, the field and the allowed values. Work through them in this order:
+
+1. **`HERO_MISSING`**: set `config.json` `hero` to the campus's best-known building, the one on its postcards and in its logo. The suggestion in `fix` is only the biggest named building and is often wrong. Find the id with `node tools/campus.mjs build <id> --list`.
+2. **`KIND_UNKNOWN`, `USE_UNKNOWN`**: what the building is (a dorm is `residential` + `hostel`, a dining hall `amenity` + `food`). Evidence: its name, its OSM tags in `raw/osm_campus.json`, the university's buildings page.
+3. **`NAME_MISSING`**: only from a campus map or page that names that exact building.
+4. **`HEIGHT_ESTIMATED`**: storeys counted from a photo or stated on a page.
+
+Write each fix into `overrides.json` under `buildings.<id>` with a `source` saying where the fact is from (format: `PACKS.md`, "overrides.json format"). Run the loop after each batch of about ten.
+
+**Done when** the pack is green, and every to-do still open is one you found no evidence for.
+
+## 5. Tune the look (level 1, optional)
+
+Set only keys from the `style.json` table in `PACKS.md`, with values from its menus. The engine already picks trees and building colours from the climate and OSM tags, so change a key only for what you know about this campus:
+
+- `labels.landmarks`: the 2 to 5 most famous buildings, hero first.
+- `labels.outerRoads`: the main streets around the campus.
+- `camera.fronts`: for the hero, the side its main entrance faces (radians: 0 south, 1.57 east, 3.14 north, -1.57 west).
+- `trees.avenues`: streets known for their trees (`[["<road name>", "<species>"]]`).
+- `buildings.byId`: a building's generation and material, from a photo (a red-brick 1920s hall is `{ "gen": "heritage", "material": "brick" }`).
+- `detail.preset`: keep what `new` wrote unless `check` suggests another.
+
+**Done when** the pack is green, and new shots (step 3's commands) exit 0 and look at least as good as the level-0 ones.
+
+## 6. Report
+
+End with:
+
+- the commands you ran;
+- each fix with its source;
+- the to-dos left open, and why;
+- the level-0 and final screenshot paths;
+- every place the engine's rules got this campus wrong (a tree, a colour, a building type, a label). Those become new engine rules, so they matter as much as your fixes.
