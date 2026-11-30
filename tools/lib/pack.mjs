@@ -33,7 +33,7 @@ export function campusRef(config, id = config.id) {
 // data.mjs (optional): what only this campus knows about its own data. Every export is optional:
 //   words      { kind: { <kind>: RegExp }, use: { <use>: RegExp } }  local names per building kind / use
 //   shorts     [[RegExp, 'short label'], ...]                        everyday abbreviations
-//   gateFields ['field', ...]                                        extra fields kept from overrides.gates
+//   overrideFields ['field', ...]                                    extra fields this campus keeps in overrides.json entries
 //   use(b)     -> { use, division? } | null                          a building's use from the campus's own sources
 //   labels     { always, areaAlways, areaSkip, areaClose, memorial } RegExps on names: label priorities
 //   enrich(out, ctx)                                                 last changes before roads and labels

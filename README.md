@@ -31,7 +31,8 @@ There is no build step: plain ES modules, with three.js loaded from `node_module
 | `src/ui/` | search, info card, buttons, help |
 | `src/shell.js` | ties it together: both views, camera, selection, URL; `startCampusMap({ plugins })` |
 | `src/palette.js` | every colour |
-| `data/campus.json` | the campus, built by `tools/build-data.mjs` from `data/raw/` (OSM and Overture) and `data/overrides.json` (hand-checked fixes) |
+| `campuses/<id>/` | a campus pack (layout in `PACKS.md`): `campus.json` is built by `node tools/campus.mjs build <id>` from `raw/` (OSM and Overture) and `overrides.json` (hand-checked fixes) |
+| `tools/campus.mjs` | the data pipeline, no model needed: `new` (a pack from an OSM relation or way), `fetch`, `build`, `validate`, `check` |
 | `dev/` | stand-alone test pages for props and campus life |
 | `CONTRACT.md` | the architecture: module interfaces, data schema, coordinates, detail tiers, performance budget |
 

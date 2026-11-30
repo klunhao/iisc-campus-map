@@ -21,8 +21,8 @@ export const shorts = [
   [/^centre for infectious disease/i, 'CIDR'], [/^post doctoral \(pd\) block$/i, 'PD Block'],
 ];
 
-// overrides.gates entries carry their number on the 2019 official map.
-export const gateFields = ['map2019'];
+// overrides.json entries carry their numbers on the 2019 official map (kept on gates and buildings).
+export const overrideFields = ['map2019'];
 
 // ---------- use: the categories of the official map's index ----------
 // The 2019 map (iisc.ac.in, ref/maps.md) numbers its places in groups; a building carrying

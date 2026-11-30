@@ -17,7 +17,7 @@ export async function overpass(query, { log = () => {} } = {}) {
     try {
       const res = await fetch(url, { method: 'POST', headers: { 'User-Agent': USER_AGENT, 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent(query) });
       lastDone = Date.now();
-      if (res.status === 429 || res.status === 503 || res.status === 504) {
+      if ([429, 502, 503, 504].includes(res.status)) {
         const after = parseInt(res.headers.get('retry-after'), 10);
         wait = (after > 0 ? Math.min(after, 300) : 30 * (i + 1)) * 1000; why = `${new URL(url).host} is busy (HTTP ${res.status})`; continue;
       }

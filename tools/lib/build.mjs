@@ -12,6 +12,8 @@ import { roadOf, mergeRoads, dpKeep, sharedNodes, components, cutLine } from './
 import { buildingKind, shortOf, makeLabelText, heightFromLevels, tagHeight, baseLevels, AREA_KIND, pick, TAG_KEEP, useOf } from './classify.mjs';
 import { sanity, SIZE_BUDGET_KB } from './check.mjs';
 
+// node kinds that are street hardware, not places anyone looks for
+const NOT_A_PLACE = /^(surveillance|manhole|street_lamp|stop|give_way|traffic_signals|turning_circle|turning_loop|mini_roundabout|speed_camera|passing_place)$/;
 const CONTEXT_MARGIN = 1200; // metres around the campus bbox kept in data.context
 // licence note per Overture source dataset, for meta.attribution
 const OVERTURE_CREDIT = { 'Google Open Buildings': 'Google Open Buildings CC BY 4.0', 'Microsoft ML Buildings': 'Microsoft ODbL' };
@@ -84,7 +86,7 @@ export async function build(id, opts = {}) {
       if (t.natural === 'tree') { out.trees.push(P(e)); continue; }
       if (t.barrier === 'gate') { gateNodes.set(id, { at: P(e), t }); continue; }
       const kind = t.amenity || t.leisure || t.man_made || t.tourism || t.historic || t.highway || t.shop || t.office || null;
-      if (kind && kind !== 'surveillance' && kind !== 'manhole' && kind !== 'street_lamp') out.pois.push({ id, kind, name: t.name || null, at: P(e) });
+      if (kind && !NOT_A_PLACE.test(kind)) out.pois.push({ id, kind, name: t.name || null, at: P(e) });
       continue;
     }
     const ak = AREA_KIND(t);
@@ -102,7 +104,7 @@ export async function build(id, opts = {}) {
       const node = gateNodes.get(g.id); const at = Array.isArray(g.at) ? g.at : node ? node.at : null;
       if (!at) { warn(`gate ${g.id} (${g.name || 'unnamed'}): no OSM node and no 'at', skipped`); continue; }
       const p = { id: g.id, kind: 'gate', name: g.name || null, at: [round(at[0]), round(at[1])], priority: g.priority || (g.minor ? 3 : 2) };
-      for (const k of ['aliases', 'closed', 'minor', 'access', ...(hooks.gateFields || []), 'note']) if (g[k] != null && g[k] !== false && !(Array.isArray(g[k]) && !g[k].length)) p[k] = g[k];
+      for (const k of ['aliases', 'closed', 'minor', 'access', ...(hooks.overrideFields || []), 'note']) if (g[k] != null && g[k] !== false && !(Array.isArray(g[k]) && !g[k].length)) p[k] = g[k];
       if (!node) { p.source = 'map'; gateStats.fromMap++; }
       if (node?.t.name && node.t.name !== p.name && !(p.aliases || []).includes(node.t.name)) (p.aliases ||= []).push(node.t.name);
       if (!inCampus(p.at) && !p.closed && !boundaryEdges.some(([a, b]) => segDist(p.at, a, b) < 25)) warn(`gate ${p.id} (${p.name}) is ${Math.round(Math.min(...boundaryEdges.map(([a, b]) => segDist(p.at, a, b))))} m outside the campus edge`);
@@ -289,7 +291,7 @@ export async function build(id, opts = {}) {
   // An override's `use` wins, then the pack's own sources (data.mjs `use`), then name, tags and kind.
   for (const b of out.buildings) {
     if (b.use) continue;                                   // set by an override
-    const u = hooks.use?.(b) || useOf(b, words.use);
+    const u = hooks.use?.(b) || useOf(b, words.use, b._t);
     b.use = u.use;
     if (u.division) b.division = u.division;
   }
@@ -347,15 +349,17 @@ export async function build(id, opts = {}) {
   // frame, kept within +-90 deg so text reads left to right) is given for roads.
   {
     const L = [];
-    // always shown: the pack's list (data.mjs labels.always), else the eight biggest named places
-    // that are not sheds or plant, and the hero building
-    const ALWAYS = 8; let ranked = 0;
     const byName = new Map();
     for (const b of out.buildings) { if (!b.name || b.partOf) continue; const k = b.name.replace(/\s*-\s*Block \d+$/i, ''); const g = byName.get(k) || []; g.push(b); byName.set(k, g); }
     const named = [...byName.entries()].map(([name, g]) => { const big = g.slice().sort((a, b) => b.area - a.area)[0]; return { name, big, area: g.reduce((s, b) => s + b.area, 0), g }; }).sort((a, b) => b.area - a.area);
+    // always shown: the pack's list (data.mjs labels.always), else the hero building and the eight
+    // named places that count most: those with a Wikipedia or Wikidata entry in OSM first, then by
+    // size; never sheds or plant
+    const known = (n) => (n.g.some(b => b._t.wikidata || b._t.wikipedia) ? 1 : 0);
+    const top = new Set(named.filter(n => !/^(utility|other)$/.test(n.big.kind)).sort((a, b) => known(b) - known(a) || b.area - a.area).slice(0, 8));
     named.forEach((n, i) => {
-      const b = n.big; const top = !/^(utility|other)$/.test(b.kind) && ranked++ < ALWAYS;
-      const hero = LB.always ? LB.always.test(n.name) : top || n.g.some(x => x.id === config.hero);
+      const b = n.big;
+      const hero = LB.always ? LB.always.test(n.name) : top.has(n) || n.g.some(x => x.id === config.hero);
       const priority = hero ? 1 : (b.kind === 'academic' || b.kind === 'hall' || b.kind === 'admin') && n.area > 1500 ? 2 : n.area > 2500 ? 2 : 3;
       const at = n.g.length > 1 && n.g.length < 4 && dist(n.g[0].centroid, n.g[1].centroid) < 120 ? [round(n.g.reduce((s, x) => s + x.centroid[0], 0) / n.g.length), round(n.g.reduce((s, x) => s + x.centroid[1], 0) / n.g.length)] : labelPoint(b.footprint, b.holes);
       if (priority === 3 && (n.area < 700 || b.nameSource === 'poi') && !/hall|amenity/.test(b.kind)) return; // small ones stay searchable via buildings[].name
@@ -431,13 +435,15 @@ export async function build(id, opts = {}) {
   const json = JSON.stringify(out);
 
   // write to a temp file then rename: pages load campus.json while this runs
-  const tmp = pack.file(`.campus.json.${process.pid}.tmp`);
-  fs.writeFileSync(tmp, json); fs.renameSync(tmp, pack.file('campus.json'));
+  // nothing changed but the build date: the file stays as it is, so a second run is a no-op
+  const unchanged = (() => { try { const old = readJSON(pack.file('campus.json')); old.meta.built = out.meta.built; return JSON.stringify(old) === json; } catch { return false; } })();
+  if (unchanged) { const now = new Date(); fs.utimesSync(pack.file('campus.json'), now, now); }   // still counts as built now
+  if (!unchanged) { const tmp = pack.file(`.campus.json.${process.pid}.tmp`); fs.writeFileSync(tmp, json); fs.renameSync(tmp, pack.file('campus.json')); }
 
   // ---------- summary ----------
   const count = (arr, f) => { const c = {}; for (const x of arr) { const k = f(x); c[k] = (c[k] || 0) + 1; } return Object.entries(c).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', '); };
   const kb = (fs.statSync(pack.file('campus.json')).size / 1024).toFixed(0);
-  console.log(`${pack.rel('campus.json')} v${out.meta.version}: ${kb} KB${kb > SIZE_BUDGET_KB ? `  (!! over the ${SIZE_BUDGET_KB} KB budget)` : ''}`);
+  console.log(`${pack.rel('campus.json')} v${out.meta.version}${unchanged ? ' (unchanged)' : ''}: ${kb} KB${kb > SIZE_BUDGET_KB ? `  (!! over the ${SIZE_BUDGET_KB} KB budget)` : ''}`);
   console.log(`  buildings ${out.buildings.length}  (source: ${count(out.buildings, b => b.source)})`);
   console.log(`    kinds:   ${count(out.buildings, b => b.kind)}`);
   console.log(`    heights: ${count(out.buildings, b => b.heightSource)}`);

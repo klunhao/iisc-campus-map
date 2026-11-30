@@ -10,7 +10,7 @@ Static site, no build step, ES modules, three.js **0.187.0** from `node_modules`
 
 | Path | Owner | Exports / does |
 | --- | --- | --- |
-| `tools/build-data.mjs` → `data/campus.json` | data | raw OSM (+Overture fill) → schema below |
+| `tools/campus.mjs`, `tools/lib/*` → `campuses/<id>/campus.json` | data | the data pipeline of a pack: `new`, `fetch`, `build`, `validate`, `check` (PACKS.md). `build`: `raw/` OSM (+Overture fill) + `overrides.json` + the pack's `data.mjs` → schema below |
 | `src/palette.js` | look | shared colours (every module imports colours from here, never hard-codes) |
 | `src/world3d/scene.js` | look | `createWorld(container, data) → world` (renderer, camera, controls, light, sky, fog, post, ground, picking, animation loop) |
 | `src/world3d/ground.js` | look | `buildGround(data, ctx) → Group`: ground plane, campus boundary, landuse fills, roads, footpaths, steps, context roads outside campus |
@@ -32,15 +32,15 @@ Agents only edit the files they own. If you need something from another module, 
 
 ## Coordinates
 
-`data/campus.json` is in **local metres**: `x` = east, `y` = north, origin at the campus centre (`meta.origin` lat/lon). In three.js: **`X = x`, `Y = up`, `Z = -y`**. 1 unit = 1 m. Ground is flat at Y = 0 (the campus is nearly flat). Campus bbox ≈ x −760…760, y −950…950.
+`campuses/<id>/campus.json` is in **local metres**: `x` = east, `y` = north, origin at the centre of the campus outline's extent (`meta.origin` lat/lon). In three.js: **`X = x`, `Y = up`, `Z = -y`**. 1 unit = 1 m. Ground is flat at Y = 0 (the campus is nearly flat). The campus bbox is `meta.bbox` (IISc ≈ x −760…760, y −950…950).
 
 Helpers on `ctx`: `ctx.to3(x, y, h = 0) → THREE.Vector3`, `ctx.shape(ring, holes) → THREE.Shape` (already maps y → shape y such that `rotateX(-PI/2)` puts it on the ground in the right orientation).
 
-## `data/campus.json` schema
+## `campuses/<id>/campus.json` schema
 
 ```js
 {
-  meta: { name, osmRelation, origin: {lat, lon}, metresPerDegree: {x, y}, bbox: [minx, miny, maxx, maxy], sources, attribution, version },
+  meta: { name, osmRelation | osmWay, origin: {lat, lon}, metresPerDegree: {x, y}, bbox: [minx, miny, maxx, maxy], sources, attribution, version },
   boundary: [ ring, ... ],              // campus outer rings, ring = [[x,y], ...] CCW, not closed
   buildings: [{ id: 'w123' | 'r456', name|null, kind: 'academic'|'residential'|'hall'|'amenity'|'admin'|'utility'|'other',
                 height, levels, heightSource: 'osm-height'|'osm-levels'|'overture'|'estimate'|'default',
@@ -121,8 +121,8 @@ Reference material: `ref/landmarks.md` (architectural notes of key buildings, fr
 - `world.highlight()` also takes a list of building ids (a use from the map key glows them all); `labels3d.markers(list)` draws the key's place markers in 3D.
 - The map key (`src/ui/key.js`, opened by the list button above the compass): colours by use or era, a row per use (tap: highlighted in both views, listed), places (food, ATMs, toilets, post, parking, bus stops, health) as markers, and an Index tab grouped like the official map's index. `ui.setKey(data, index)` makes it; the shell keeps its state in `state.key`.
 - Quality: three tiers, `low` / `medium` / `high` (see "Detail tiers as built" at the end); `?q=low|medium|high` forces one.
-- Data: every building has `use` (`academic | office | hall | hostel | housing | food | amenity | bank | guest | club | sports | other`, the map key's categories, from the official 2019 map's index groups via `map2019` numbers, else name/tags/kind; `overrides.json` can set it) and academic ones may have `division` (the index's academic divisions). Labels and colours: `src/uses.js`, `palette.use`.
-- Data: buildings may carry `short`, `label`, `depts`, `places`, `area`, `note`, `overrideSource`, `overridden`; `source` is always `osm` or `overture`. `heightSource` may be `override` (from `data/overrides.json`, counted from photos). `data.labels` is `[{text, at, kind, priority 1-3, id, angle?}]`.
+- Data: every building has `use` (`academic | office | hall | hostel | housing | food | amenity | bank | guest | club | sports | other`, the map key's categories: an `overrides.json` `use` first, then the pack's own sources (`data.mjs` `use`; IISc reads the official 2019 map's index groups via `map2019` numbers), else name/tags/kind) and academic ones may have `division` (the index's academic divisions). Labels and colours: `src/uses.js`, `palette.use`.
+- Data: buildings may carry `short`, `label`, `depts`, `places`, `area`, `note`, `overrideSource`, `overridden`; `source` is always `osm` or `overture`. `heightSource` may be `override` (from the pack's `overrides.json`, counted from photos). `data.labels` is `[{text, at, kind, priority 1-3, id, angle?}]`.
 - `building=construction` footprints are drawn as low bare slabs (sites, not finished blocks).
 - The Main Building's forecourt (area `w1319188507` and the strip up to the J.N. Tata statue) is kept free of procedural trees in both views.
 - URL extras: `&p=<poi/area/road id>`, `&cam=x,y,span`, `&ui=0`, `&nowebgl=1`, `&q=low|medium|high`, `&probe=1` (run the tier probe and pixel-ratio scaling in the headless tool), `&post=0`, `&anim=1`, `&lmdebug=1`, `&bink=0`, `&bgen=1` (paint walls by generation), `&farcity=1` (the far city to the horizon on high; off by default).

@@ -7,20 +7,25 @@ import { round } from './geom.mjs';
 // `words` (a pack's data.mjs, words.kind) holds extra name patterns per kind for names only that
 // campus uses; each is tried next to the general pattern of its kind, so the order below holds.
 export function buildingKind(t, name, words = {}) {
-  const b = t.building || '', n = (name || '').toLowerCase(), am = t.amenity || '';
+  const b = t.building || '', n = (name || '').toLowerCase(), am = t.amenity || '', le = t.leisure || '';
   const also = (kind) => !!words[kind] && words[kind].test(n);
-  if (/auditorium|seminar hall|library|convention|seminar complex/.test(n) || /^(library|theatre|auditorium|conference_centre)$/.test(am)) return 'hall';
+  // a parking structure is plant, whatever else its name says
+  if (b === 'parking' || am === 'parking' || /^parking\b|parking (structure|garage|deck)/.test(n)) return 'utility';
+  if (/auditorium|seminar hall|library|convention|seminar complex|museum|\btheat(er|re)\b|playhouse|concert hall/.test(n) || /^(library|theatre|auditorium|conference_centre|arts_centre|cinema)$/.test(am) || t.tourism === 'museum' || /^(auditorium|museum|theatre)$/.test(b)) return 'hall';
+  if (/residence hall|residential (suites|hall|building|college)|dormitor|\bdorm\b|student housing/.test(n)) return 'residential';
+  if (/stadium|\barena\b|gymnasium|\bgym\b|recreation cent|aquatic|fitness|field ?house|natatorium/.test(n) || /^(stadium|sports_centre|sports_hall|fitness_centre|swimming_pool)$/.test(le) || /^(stadium|grandstand|sports_hall|sports_centre)$/.test(b)) return 'amenity';
   if (/canteen|\bmess\b|cafe|coffee|restaurant|\bclub\b|gymkhana|bazaar|\bbank\b|post office|health centre|hospital|temple|xerox|pharma|amenit|children care|high school/.test(n) || also('amenity')) return 'amenity';
-  if (/^(restaurant|fast_food|food_court|cafe|hospital|clinic|kindergarten|school|place_of_worship|bank|post_office|pharmacy|toilets|shelter|community_centre)$/.test(am)) return 'amenity';
+  if (/^(restaurant|fast_food|food_court|cafe|hospital|clinic|kindergarten|school|place_of_worship|bank|post_office|pharmacy|toilets|shelter|community_centre|police|fire_station|doctors|dentist|childcare|marketplace)$/.test(am)) return 'amenity';
   if (/main building|administ|\boffice\b|archives|estate|campus management|consultancy|purchase|security/.test(n) || also('admin')) return 'admin';
   if (/guest house|visitors house|hostel|quarters|apartments|bungl|president's house/.test(n) || also('residential') || /guest_house|hostel/.test(t.tourism || '') || t.guest_house) return 'residential';
   if (/power station|gas and steam|pump|substation|hangar|workshop|sewage|water tank|garage|transformer/.test(n) || also('utility') || t.power || t.man_made) return 'utility';
   if (/department|centre|center|\blab|laborator|\bunit\b|school|institute|engineering|science|physics|chemistry|biolog|research|facility|studies|mathematics|complex|cell\b|programme/.test(n) || also('academic')) return 'academic';
-  if (/^(residential|dormitory|apartments|house|detached|hostel|bungalow|terrace)$/.test(b)) return 'residential';
-  if (/^(industrial|warehouse|service|garage|garages|shed|hangar|roof|carport|transformer_tower|hut|toilets)$/.test(b)) return 'utility';
+  if (/^(residential|dormitory|apartments|house|detached|hostel|bungalow|terrace|hotel|semidetached_house)$/.test(b)) return 'residential';
+  if (/^(industrial|warehouse|service|garage|garages|shed|hangar|roof|carport|transformer_tower|hut|toilets|greenhouse|storage_tank|tent|container)$/.test(b)) return 'utility';
   if (/^(university|college|school)$/.test(b)) return 'academic';
-  if (/^(retail|commercial|kiosk|supermarket)$/.test(b)) return 'amenity';
-  if (/^(office|government|public)$/.test(b)) return 'admin';
+  if (/^(retail|commercial|kiosk|supermarket|hospital|church|chapel|cathedral|mosque|temple|synagogue|religious|kindergarten)$/.test(b)) return 'amenity';
+  if (/^(office|government|public|civic)$/.test(b)) return 'admin';
+  if (/\bhall$/.test(n)) return 'academic';   // "<Name> Hall" with no other clue: a teaching block more often than not
   return 'other';
 }
 // short labels: OSM short_name first, then the pack's own list (data.mjs `shorts`: [[pattern,
@@ -91,15 +96,19 @@ export const TAG_KEEP = ['building', 'amenity', 'tourism', 'operator', 'addr:hou
 // ---------- use ----------
 // What a building is for (the map key's categories), from its name, the places inside it, tags and
 // kind. `words` (data.mjs, words.use) adds a campus's own names per use, as in buildingKind.
-export function useOf(b, words = {}) {
+// `all` is the element's full OSM tag set when there is one (b.tags keeps only a few).
+export function useOf(b, words = {}, all = {}) {
   const also = (use) => !!words[use] && words[use].test(n);
-  const n = `${b.name || ''} ${(b.places || []).join(' ')}`.toLowerCase(), t = b.tags || {}, am = t.amenity || '';
-  if (/canteen|\bmess\b|cafe|coffee|restaurant|food|snack|juice|bakery/.test(n) || also('food') || /^(restaurant|fast_food|food_court|cafe)$/.test(am)) return { use: 'food' };
+  // the places inside speak for a building only when it has no name of its own: a cafe in a
+  // teaching block does not make the block a canteen
+  const n = (b.name || (b.places || []).join(' ')).toLowerCase(), t = b.tags || {}, am = t.amenity || '', le = all.leisure || '';
+  if (b.kind === 'utility' && (t.building === 'parking' || am === 'parking' || /parking/.test(n))) return { use: 'other' };
+  if (/canteen|\bmess\b|cafe|coffee|restaurant|food|snack|juice|bakery|dining|\bgrill\b|\beatery\b/.test(n) || also('food') || /^(restaurant|fast_food|food_court|cafe)$/.test(am)) return { use: 'food' };
   if (/\bbank\b|\batm\b/.test(n) || also('bank') || /^(bank|atm)$/.test(am)) return { use: 'bank' };
-  if (/guest house|visitors house|visitors' house/.test(n) || also('guest') || /guest_house|hotel/.test(t.tourism || '')) return { use: 'guest' };
+  if (/guest house|visitors house|visitors' house|\bhotel\b|\binn\b/.test(n) || also('guest') || /guest_house|hotel/.test(t.tourism || '')) return { use: 'guest' };
   if (/\bclub\b|gymkhana|students' council|student council|alumni|amenities cent/.test(n) || also('club')) return { use: 'club' };
-  if (/hostel/.test(n) || also('hostel') || t.building === 'dormitory') return { use: 'hostel' };
-  if (/stadium|swimming|pavilion|sports|court\b/.test(n) || also('sports') || t.leisure === 'sports_centre') return { use: 'sports' };
+  if (/hostel|residence hall|residential (suites|hall|building|college)|dormitor|\bdorm\b|student housing/.test(n) || also('hostel') || t.building === 'dormitory') return { use: 'hostel' };
+  if (/stadium|swimming|pavilion|sports|(tennis|basketball|badminton|volleyball|squash) court|\barena\b|gymnasium|\bgym\b|recreation cent|aquatic|fitness|field ?house|natatorium|athletic/.test(n) || also('sports') || /^(stadium|sports_centre|sports_hall|fitness_centre|swimming_pool)$/.test(le) || /^(stadium|grandstand|sports_hall|sports_centre)$/.test(t.building || '')) return { use: 'sports' };
   switch (b.kind) {
     case 'academic': return { use: 'academic' };
     case 'hall': return { use: 'hall' };

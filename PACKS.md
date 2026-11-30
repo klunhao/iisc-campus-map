@@ -47,6 +47,123 @@ Other fields are added as the work needs them (document each here). Expected add
 
 Deep-merged over the engine's defaults. Keys (to be filled by the look work): `palette` (merged into src/palette.js's object before any view is built), `trees` (species mix, avenue rules), `buildings` (per-id style rules, generation rules), `labels` (per-id 2D icons), `landmarks` (ids claimed by the pack's landmark models), `aprons`… Each key documented here when added.
 
+## Data pipeline (`tools/campus.mjs`)
+
+Node only, no npm dependencies, no model. Every command can be run again: the same input gives the same output (`build` leaves `campus.json` untouched when only the build date would change; `validate` and `check` only read).
+
+```
+node tools/campus.mjs new --find "University of California, Los Angeles"   # lists OSM candidates, picks nothing
+node tools/campus.mjs new ucla --relation 7493269      # or --way <n> for a campus drawn as one closed way
+node tools/campus.mjs fetch ucla                       # raw/osm_campus.json, raw/osm_context.json, raw/overture_bld.geojson
+node tools/campus.mjs build ucla                       # raw/ + overrides.json + data.mjs -> campus.json, with a report
+node tools/campus.mjs validate ucla                    # config.json and overrides.json against the formats below
+node tools/campus.mjs check ucla                       # pass/fail (exit 1 on a failure), coverage numbers, to-do list
+```
+
+| Command | Reads | Writes | Notes |
+| --- | --- | --- | --- |
+| `new --find "<name>"` | Overpass | nothing | universities, colleges and research institutes whose name, short name or alternative name matches; biggest first, with size, centre and OSM link |
+| `new <id> --relation <n>` / `--way <n>` | Overpass (the element's tags and extent; the town and country its centre is in) | `config.json`, `style.json` (`{}`), `LICENSE.md` | refuses to overwrite a `config.json` without `--force` |
+| `fetch <id>` | Overpass, Overture | `raw/` | `--only campus\|context\|overture`, `--no-overture`. One request at a time, 3 s apart, User-Agent `campus-map-engine`, waits and retries on HTTP 429/502/503/504. Responses are saved as sent |
+| `build <id>` | `raw/`, `config.json`, `overrides.json`, `data.mjs` | `campus.json` | `--list [--all]` prints the building table. Exit 1 when the result fails the sanity checks |
+| `validate <id>` | `config.json`, `style.json`, `overrides.json`, `raw/` | nothing | `--json`. Exit 1 on an error |
+| `check <id>` | everything above | nothing | `--all`, `--json`. Exit 1 on a failed check; warnings do not fail |
+
+Overture footprints fill buildings OSM does not have. They are downloaded with the Overture Maps tool (`overturemaps download --bbox=<west,south,east,north> -f geojson --type=building`, from `pip install overturemaps`). `fetch` uses it only when it is already installed and skips with a message when it is not; the build works without the file.
+
+The three levels of help, and what each needs from this pipeline:
+
+- **L0, no model**: the commands above. Rules only.
+- **L1, small model**: fills the closed formats below as JSON, one `check --json` to-do at a time, then runs `validate` (which says exactly what is wrong) and `build`. Never writes code.
+- **L2, frontier model**: writes new rules (general ones into `tools/lib/classify.mjs` so they become L0 defaults; campus-only ones into the pack's `data.mjs`).
+
+### config.json fields the pipeline owns
+
+`validate` checks these; fields of other parts of the engine (UI text, look) are left alone.
+
+| Field | Type | Required | Effect |
+| --- | --- | --- | --- |
+| `id` | string, lowercase letters, digits, dashes | yes | must equal the folder name |
+| `name` | string | yes | `meta.name` (with `city` added when the name does not already hold it) |
+| `short` | string | no | the campus's short name (OSM `short_name`) |
+| `city` | string | no | from `addr:city`, else the administrative area (level 8) around the centre |
+| `country` | two capital letters | no | ISO 3166-1 code, from `addr:country`, else the country around the centre |
+| `osm.relation` | whole number | one of the two | the OSM multipolygon relation that is the campus outline |
+| `osm.way` | whole number | one of the two | the same for a campus drawn as one closed way (`meta.osmWay` instead of `meta.osmRelation`) |
+| `osm.keepTags` | list of strings | no | extra OSM tags copied onto each building's `tags` (IISc: `["name:kn"]`, the name in the local script) |
+| `center` | `{ "lat": number, "lon": number }` | no | centre of the outline's extent, written by `new` |
+| `hero` | building id | no | must be a building in `raw/`; `check` suggests the biggest named building when it is missing |
+| `dropFromNames` | list of strings | no | dropped from the end of names in labels ("Gymkhana, IISc" → "Gymkhana"); `new` writes `[short]` |
+| `detail` | `"performance"` \| `"balanced"` \| `"quality"` | no | how much the engine draws by default (read by the look code). `new` writes it from the outline's size; `check` works it out again from the built numbers and prints them: `performance` above 600 buildings, 400 ha or 3000 campus roads; `quality` below 120 buildings, 60 ha and 600 roads; else `balanced`. `check` warns when it is missing or heavier than the size suggests |
+
+### overrides.json format
+
+Hand-checked fixes on top of OSM and Overture, applied by `build`. An object with any of the sections below; keys starting with `_` are notes and are ignored. Ids are the build's (`w123` an OSM way, `r456` a relation, `o1a2b3c4d5` an Overture footprint; list them with `build <id> --list --all`). `validate` reports unknown sections, wrong types, values outside the allowed ones, and ids that are not in `raw/`.
+
+| Section | Shape | Effect |
+| --- | --- | --- |
+| `buildings` | `{ "<building id>": { …fields below… } }` | patches one building (shallow merge; `tags` merged key by key); sets `overridden: true` |
+| `merge` | `[{ "into": id, "ids": [id, …], "why"?: string }]` | joins the footprints of `ids` into `into` (pieces of one roof); the pieces are dropped |
+| `annex` | `[{ "parent": id, "ids": [id, …], "kind"?: kind, "why"?: string }]` | marks `ids` as parts of `parent` (`partOf`): no label of their own, height copied from the parent when unknown |
+| `remove` | `[id, …]` | drops footprints that are not buildings |
+| `gates` | `[{ "id": string, "name"?: string \| null, "at"?: [x, y], "priority"?: 1 \| 2 \| 3, "aliases"?: [string], "closed"?: bool, "minor"?: bool, "access"?: string, "note"?: string }]` | the campus entrances, most important first. `id` is an OSM node (`n123`) or, with `at`, any id. Named ones become `pois` of kind `gate` and labels; unnamed `minor` ones go to `minorGates` |
+| `pois` | `[{ "id": string, "kind": string, "at": [x, y], "name"?: string, "aliases"?: [string], "approx"?: bool, "note"?: string, "source"?: string }]` | places with no footprint in OSM |
+| `poiPatches` | `{ "<poi id>": { "name"?, "kind"?, "aliases"?, "note"? } }` | changes fields of an OSM point |
+| `labels` | `[{ "text": string, "at": [x, y], "kind"?: "building" \| "area" \| "road", "priority"?: 1 \| 2 \| 3, "id"?: string, "short"?: string, "angle"?: radians, "areaKind"?: string, "outside"?: bool }]` | adds a map label, or replaces the computed one with the same `text` |
+
+`[x, y]` is metres east and north of `meta.origin`. Fields of a `buildings` patch (all optional):
+
+| Field | Type | Effect |
+| --- | --- | --- |
+| `name`, `short`, `label` | string | the name, its abbreviation, the text on the map (worked out from `name` when not given) |
+| `kind` | `academic` \| `residential` \| `hall` \| `amenity` \| `admin` \| `utility` \| `other` | what the building is; also sets the storey height used for estimates |
+| `use` | `academic` \| `office` \| `hall` \| `hostel` \| `housing` \| `food` \| `amenity` \| `bank` \| `guest` \| `club` \| `sports` \| `other` | its category on the map key |
+| `division` | string | the group an academic building is listed under |
+| `levels` | number, 0.5 to 80 | storeys; `height` is worked out when not given; sets `heightSource: "override"` |
+| `height` | number of metres, 1 to 330 | wall height; `levels` is worked out when not given |
+| `roof` | string | an OSM `roof:shape` value |
+| `depts`, `places`, `aliases` | list of strings | replace the computed list |
+| `addDepts`, `addPlaces`, `addAliases` | list of strings | add to the computed list |
+| `tags` | object of strings | merged into the building's `tags` |
+| `partOf` | building id | same as an `annex` entry |
+| `construction` | true \| false | a site, not a finished block |
+| `note`, `source` | string | why, and where the fact is from (kept in `campus.json`; `source` as `overrideSource`) |
+
+A pack may keep fields of its own in these entries by naming them in `data.mjs` (`overrideFields`; IISc: `map2019`, the numbers of its official map). Any other unknown field is a `validate` warning.
+
+### `check --json`
+
+`{ ok, checks: [{ ok, level: "fail" | "warn", text }], coverage: { size, campus, buildings, names, heights, use, roads, areas, trees, pois, labels, heroSuggestion, detail }, todo: [...] }`. `coverage.size` holds the numbers behind `detail`: `{ buildings, areaHa, roads, trees, campusJsonKB, detail }`.
+
+Each `todo` item is `{ code, id, what, fix }`, biggest building first within a code. `fix` is one of `{ file, at, value }` (set the field at path `at` to exactly `value`), `{ file, at, fields }` (add these fields to the object at `at`; each field says what goes in it and its allowed values) or `{ run }` (a command).
+
+| Code | Meaning | Fix |
+| --- | --- | --- |
+| `INVALID_*` | a format error from `validate` | the field path and what is expected |
+| `BROKEN` | a sanity failure (bad ring, NaN, missing height) | `remove` the building, or repair it in OSM and fetch again |
+| `STALE`, `NOT_BUILT` | `campus.json` is older than its sources, or missing | `build` |
+| `HERO_MISSING`, `HERO_UNKNOWN` | `config.hero` not set, or not a building | `config.json` `hero`: the suggested id |
+| `DETAIL_MISSING`, `DETAIL_HEAVY` | `config.detail` not set, or heavier than the size suggests | `config.json` `detail`: the suggested value |
+| `KIND_UNKNOWN` | a named building no rule could classify (`kind: "other"`) | `overrides.json` `buildings.<id>`: `kind` and `use` |
+| `USE_UNKNOWN` | a named building with `use: "other"` | `buildings.<id>`: `use` |
+| `NAME_MISSING` | an unnamed building of 400 m² or more | `buildings.<id>`: `name`, `source` |
+| `HEIGHT_ESTIMATED` | a building of 1000 m² or more whose height is a guess | `buildings.<id>`: `levels`, `source` |
+| `NO_OVERTURE` | no Overture footprints fetched | install the tool, `fetch --only overture`, `build` |
+
+### data.mjs (optional build hooks)
+
+What only this campus knows about its own data, as code (L2 work). Every export is optional; a pack without the file gets the general rules.
+
+| Export | Shape | Effect |
+| --- | --- | --- |
+| `words` | `{ kind: { <kind>: RegExp }, use: { <use>: RegExp } }` | local names (lowercase) tried next to the general English words of that kind or use |
+| `shorts` | `[[RegExp, "short"], …]` | everyday abbreviations of building names |
+| `overrideFields` | `["field", …]` | extra fields kept from `overrides.json` entries |
+| `use(b)` | `→ { use, division? } \| null` | a building's use from the campus's own sources, before the general rules |
+| `labels` | `{ always, areaAlways, areaSkip, areaClose, memorial }`, each a RegExp on names | label priorities: buildings and areas always shown, areas never labelled, areas labelled only close up, memorials that get a label. Without `always`, the hero building and the eight named places that count most (a Wikipedia or Wikidata tag in OSM first, then size) are always shown |
+| `enrich(out, ctx)` | function | last changes to the data before roads and labels are built |
+| `summary(out)` | `→ ["line", …]` | extra lines in the build report |
+
 ## Runtime
 
 `startCampusMap({ pack: 'campuses/iisc/' })`. The shell (src/shell.js) loads `config.json` and `style.json` through `src/pack.js` before the UI and any view; `campus.json` is fetched in parallel. Engine modules import `{ pack }` from `src/pack.js` and read `pack.config` / `pack.style` **at build time** (inside the functions that build things), never at import time. `pack.url('x')` resolves a path inside the pack. `app.pack` is the same object.

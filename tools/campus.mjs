@@ -16,7 +16,13 @@ const USAGE = `usage: node tools/campus.mjs <command> <id> [options]
   build <id>                raw/ + overrides.json + data.mjs  ->  campus.json, with a report
         --list [--all]      also print the table of named (or all) buildings
 
-  check <id>                pass/fail checks (exit 1 on a failure) and coverage numbers
+  validate <id>             config.json and overrides.json against their formats (PACKS.md):
+                            each error with its field path, what was expected and what was found
+        --json              the same as JSON
+
+  check <id>                pass/fail checks (exit 1 on a failure), coverage numbers and a to-do
+                            list: each item with a code, the place id and the exact fix
+        --all               every to-do item, not the first five of each kind
         --json              the same as JSON
 
 <id> is the folder name: lowercase letters, digits, dashes.`;
@@ -46,7 +52,7 @@ async function main() {
     await create(id, opt.relation != null ? { type: 'relation', id: osmId(opt.relation, 'relation') } : { type: 'way', id: osmId(opt.way, 'way') }, { force: !!opt.force });
     return 0;
   }
-  if (!['fetch', 'build', 'check'].includes(cmd)) throw new Error(`unknown command "${cmd}"\n\n${USAGE}`);
+  if (!['fetch', 'build', 'check', 'validate'].includes(cmd)) throw new Error(`unknown command "${cmd}"\n\n${USAGE}`);
   if (!id) throw new Error(`${cmd} needs a campus id:  node tools/campus.mjs ${cmd} <id>`);
   if (cmd === 'fetch') {
     if (opt.only && !['campus', 'context', 'overture'].includes(opt.only)) throw new Error('--only takes campus, context or overture');
@@ -59,9 +65,15 @@ async function main() {
     const res = await build(id, { list: !!opt.list, all: !!opt.all });
     return res.ok ? 0 : 1;
   }
+  if (cmd === 'validate') {
+    const { validate, printValidate } = await import('./lib/validate.mjs');
+    const res = await validate(id);
+    if (opt.json) console.log(JSON.stringify(res, null, 2)); else printValidate(id, res);
+    return res.ok ? 0 : 1;
+  }
   const { check, printCheck } = await import('./lib/check.mjs');
-  const res = check(id);
-  if (opt.json) console.log(JSON.stringify(res, null, 2)); else printCheck(id, res);
+  const res = await check(id);
+  if (opt.json) console.log(JSON.stringify(res, null, 2)); else printCheck(id, res, { all: !!opt.all });
   return res.ok ? 0 : 1;
 }
 

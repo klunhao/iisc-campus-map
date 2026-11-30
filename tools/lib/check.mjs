@@ -3,8 +3,8 @@
 import fs from 'node:fs';
 import { area, same, selfIntersects, polyArea } from './geom.mjs';
 import { loadPack, campusRef, readJSON } from './pack.mjs';
+import { validate, KINDS, USES, DETAILS } from './validate.mjs';
 
-export const KINDS = ['academic', 'residential', 'hall', 'amenity', 'admin', 'utility', 'other'];
 export const SIZE_BUDGET_KB = 700;   // campus.json is fetched by phones
 const MAX_HEIGHT = 330;              // metres: taller than any campus building, so a unit mistake
 
@@ -67,57 +67,110 @@ export function coverage(out) {
     pois: { total: out.pois.length, gates: out.pois.filter(p => p.kind === 'gate').length, minorGates: (out.minorGates || []).length },
     labels: { total: out.labels.length, byPriority: tally(out.labels, l => `p${l.priority}`) },
     heroSuggestion: top(named, 1)[0] || null,
+    detail: detailFor({ buildings: B.length, areaHa: campusM2 / 10000, roads: out.roads.length }),
   };
 }
 
-// The checks behind `campus.mjs check <id>`: -> { ok, checks: [{ ok, level, text }], coverage }
-// level 'fail' sets the exit code; 'warn' is something to look at.
-export function check(id) {
+
+// config.detail (how much the engine draws: PACKS.md) from the size of the campus. The reference
+// is a 176 ha campus with about 350 buildings, which is "balanced".
+export function detailFor({ buildings = 0, areaHa = 0, roads = 0 }) {
+  if (buildings > 600 || areaHa > 400 || roads > 3000) return 'performance';
+  if (buildings < 120 && areaHa < 60 && roads < 600) return 'quality';
+  return 'balanced';
+}
+
+const BIG_UNNAMED = 400, BIG_ESTIMATED = 1000;   // m2 of footprint from which a gap is worth a to-do
+
+// One to-do per thing a person or a small model can fix, biggest first within a code. Each has
+// { code, id, what, fix }, and fix is one of
+//   { file, at, value }   set the field at path `at` in `file` to exactly `value`
+//   { file, at, fields }  add these fields to the object at `at`; each says what goes in it
+//   { run }               a command
+function todoList(id, out, config, cov, problems, invalid) {
+  const T = [], ovr = `campuses/${id}/overrides.json`, cfg = `campuses/${id}/config.json`;
+  const bySize = (a, b) => footprint(b) - footprint(a), named = (b) => (b.name ? ` "${b.name}"` : '');
+  for (const e of invalid) T.push({ code: `INVALID_${e.code}`, id: null, what: `${e.path || e.file}: expected ${e.expected}, got ${e.got}`, fix: { file: e.file, at: e.path, fields: { [e.path.split('.').pop() || 'file']: e.expected } } });
+  for (const p of problems) {
+    const m = /^(building|area|road|poi) (\S+?)( hole)?:/.exec(p);
+    T.push({ code: 'BROKEN', id: m ? m[2] : null, what: p, fix: m && m[1] === 'building' ? { file: ovr, at: 'remove', fields: { '(append)': `"${m[2]}", or repair its outline in OpenStreetMap and fetch again` } } : { run: `repair it in OpenStreetMap, then: node tools/campus.mjs fetch ${id} && node tools/campus.mjs build ${id}` } });
+  }
+  if (!config.hero && cov.heroSuggestion) T.push({ code: 'HERO_MISSING', id: cov.heroSuggestion.id, what: `config.hero is not set (the building the home view frames); the biggest named building is ${cov.heroSuggestion.id} "${cov.heroSuggestion.name}"`, fix: { file: cfg, at: 'hero', value: cov.heroSuggestion.id } });
+  if (config.hero && !out.buildings.some(b => b.id === config.hero)) T.push({ code: 'HERO_UNKNOWN', id: config.hero, what: `config.hero ${config.hero} is not a building in campus.json`, fix: { file: cfg, at: 'hero', value: cov.heroSuggestion?.id || null } });
+  const size = `${cov.buildings.total} buildings, ${cov.campus.areaHa} ha, ${cov.roads.count} roads`;
+  if (!config.detail) T.push({ code: 'DETAIL_MISSING', id: null, what: `config.detail is not set; this campus (${size}) fits "${cov.detail}"`, fix: { file: cfg, at: 'detail', value: cov.detail } });
+  else if (DETAILS.indexOf(config.detail) > DETAILS.indexOf(cov.detail)) T.push({ code: 'DETAIL_HEAVY', id: null, what: `config.detail is "${config.detail}" but this campus (${size}) fits "${cov.detail}"`, fix: { file: cfg, at: 'detail', value: cov.detail } });
+  for (const b of out.buildings.filter(b => b.name && b.kind === 'other').sort(bySize)) T.push({ code: 'KIND_UNKNOWN', id: b.id, what: `${b.id}${named(b)} (${footprint(b)} m2, building=${b.tags?.building || '?'}): no rule knows what it is`, fix: { file: ovr, at: `buildings.${b.id}`, fields: { kind: `one of ${KINDS.join(', ')}`, use: `one of ${USES.join(', ')}` } } });
+  for (const b of out.buildings.filter(b => b.name && b.use === 'other' && !/^(other|utility)$/.test(b.kind)).sort(bySize)) T.push({ code: 'USE_UNKNOWN', id: b.id, what: `${b.id}${named(b)} (${footprint(b)} m2, kind ${b.kind}): use is "other"`, fix: { file: ovr, at: `buildings.${b.id}`, fields: { use: `one of ${USES.join(', ')}` } } });
+  for (const b of out.buildings.filter(b => !b.name && !b.partOf && footprint(b) >= BIG_UNNAMED).sort(bySize)) T.push({ code: 'NAME_MISSING', id: b.id, what: `${b.id} (${footprint(b)} m2, kind ${b.kind}, ${b.centroid.map(Math.round).join(', ')} m east, north of the centre): no name`, fix: { file: ovr, at: `buildings.${b.id}`, fields: { name: 'its name on the official campus map', source: 'where the name is from' } } });
+  for (const b of out.buildings.filter(b => b.heightSource === 'estimate' && footprint(b) >= BIG_ESTIMATED).sort(bySize)) T.push({ code: 'HEIGHT_ESTIMATED', id: b.id, what: `${b.id}${named(b)} (${footprint(b)} m2): height ${b.height} m (${b.levels} storeys) is a guess from its size and kind`, fix: { file: ovr, at: `buildings.${b.id}`, fields: { levels: 'storeys above ground, counted from a photo (a number from 0.5 to 80)', source: 'the photo or page it was counted from' } } });
+  return T;
+}
+
+// The checks behind `campus.mjs check <id>`: -> { ok, checks: [{ ok, level, text }], coverage, todo }
+// level 'fail' sets the exit code; 'warn' is something to look at. Reads only; changes nothing.
+export async function check(id) {
   const pack = loadPack(id), { config } = pack, ref = campusRef(config);
   const checks = []; const add = (ok, text, level = 'fail') => checks.push({ ok: !!ok, level, text });
+  const none = (extra = []) => ({ ok: false, checks, coverage: null, todo: extra });
   const file = pack.file('campus.json');
-  if (!fs.existsSync(file)) { add(false, `${pack.rel('campus.json')} exists (run: node tools/campus.mjs build ${id})`); return { ok: false, checks, coverage: null }; }
-  let out; try { out = readJSON(file); } catch (e) { add(false, `${pack.rel('campus.json')} is valid JSON (${e.message})`); return { ok: false, checks, coverage: null }; }
-  const cov = coverage(out), problems = sanity(out);
+  const bad = (await validate(id)).errors.filter(e => e.level === 'error');
+  add(!bad.length, bad.length ? `config.json and overrides.json: ${bad.length} format error(s) (node tools/campus.mjs validate ${id})` : 'config.json and overrides.json follow their formats');
+  if (!fs.existsSync(file)) { add(false, `${pack.rel('campus.json')} exists`); return none([{ code: 'NOT_BUILT', id: null, what: 'campus.json is missing', fix: { run: `node tools/campus.mjs build ${id}` } }]); }
+  let out; try { out = readJSON(file); } catch (e) { add(false, `${pack.rel('campus.json')} is valid JSON (${e.message})`); return none([{ code: 'NOT_BUILT', id: null, what: 'campus.json is not valid JSON', fix: { run: `node tools/campus.mjs build ${id}` } }]); }
+  const cov = coverage(out), problems = sanity(out), todo = todoList(id, out, config, cov, problems, bad);
+  const count = (code) => todo.filter(t => t.code === code).length;
 
   add(out.meta?.[ref.type === 'relation' ? 'osmRelation' : 'osmWay'] === ref.id, `built from the ${ref.type} in config.json (${ref.id})`);
   add(out.boundary.length > 0 && cov.campus.areaHa >= 1, `campus outline: ${out.boundary.length} ring(s), ${cov.campus.areaHa} ha`);
-  add(!problems.length, problems.length ? `geometry and numbers: ${problems.length} problem(s): ${problems.slice(0, 8).join('; ')}${problems.length > 8 ? ' …' : ''}` : 'geometry and numbers: no NaN, simple CCW footprints (holes CW), every height set, ids unique');
+  add(!problems.length, problems.length ? `geometry and numbers: ${problems.length} problem(s)` : 'geometry and numbers: no NaN, simple CCW footprints (holes CW), every height set, ids unique');
   add(cov.buildings.total > 0, `buildings: ${cov.buildings.total}`);
   add(cov.roads.count > 0, `roads on campus: ${cov.roads.count} (${cov.roads.km} km)`);
-  if (config.hero) add(out.buildings.some(b => b.id === config.hero), `config.hero ${config.hero} is a building`);
-  else add(false, `config.hero is not set${cov.heroSuggestion ? `: the biggest named building is ${cov.heroSuggestion.id} (${cov.heroSuggestion.name})` : ''}`, 'warn');
+  if (config.hero) add(!count('HERO_UNKNOWN'), `config.hero ${config.hero} is a building`);
+  else add(false, 'config.hero is set', 'warn');
+  add(config.detail && !count('DETAIL_HEAVY'), config.detail ? `config.detail "${config.detail}" (size suggests "${cov.detail}")` : `config.detail is set (size suggests "${cov.detail}")`, 'warn');
   const kb = Math.round(fs.statSync(file).size / 1024);
   add(kb <= SIZE_BUDGET_KB, `campus.json is ${kb} KB (budget ${SIZE_BUDGET_KB} KB)`, 'warn');
   const built = fs.statSync(file).mtimeMs;
-  const newer = ['config.json', 'overrides.json', 'data.mjs', 'raw/osm_campus.json', 'raw/osm_context.json', 'raw/overture_bld.geojson'].filter(f => fs.existsSync(pack.file(f)) && fs.statSync(pack.file(f)).mtimeMs > built + 1000);
-  add(!newer.length, newer.length ? `campus.json is older than ${newer.join(', ')}: build again` : 'campus.json is newer than its sources', 'warn');
-  add(fs.existsSync(pack.file('raw/overture_bld.geojson')), 'Overture footprints fetched (fills buildings missing in OSM)', 'warn');
-  add(cov.names.unnamedBig === 0, `${cov.names.unnamedBig} unnamed building(s) of 400 m2 or more`, 'warn');
-  add(cov.use.unknownNamed === 0, `${cov.use.unknownNamed} named building(s) with use "other"`, 'warn');
-  return { ok: checks.every(c => c.ok || c.level !== 'fail'), checks, coverage: cov };
+  const newer = ['overrides.json', 'data.mjs', 'raw/osm_campus.json', 'raw/osm_context.json', 'raw/overture_bld.geojson'].filter(f => fs.existsSync(pack.file(f)) && fs.statSync(pack.file(f)).mtimeMs > built + 1000);
+  add(!newer.length, newer.length ? `campus.json is older than ${newer.join(', ')}` : 'campus.json is newer than its sources', 'warn');
+  if (newer.length) todo.unshift({ code: 'STALE', id: null, what: `campus.json is older than ${newer.join(', ')}`, fix: { run: `node tools/campus.mjs build ${id}` } });
+  const overture = fs.existsSync(pack.file('raw/overture_bld.geojson'));
+  add(overture, 'Overture footprints fetched (fills buildings missing in OSM)', 'warn');
+  if (!overture) todo.push({ code: 'NO_OVERTURE', id: null, what: 'raw/overture_bld.geojson is missing: buildings OSM does not have stay missing', fix: { run: `pip install overturemaps && node tools/campus.mjs fetch ${id} --only overture && node tools/campus.mjs build ${id}` } });
+  add(!count('KIND_UNKNOWN') && !count('USE_UNKNOWN'), `${count('KIND_UNKNOWN') + count('USE_UNKNOWN')} named building(s) of unknown kind or use`, 'warn');
+  add(!count('NAME_MISSING'), `${count('NAME_MISSING')} unnamed building(s) of ${BIG_UNNAMED} m2 or more`, 'warn');
+  add(!count('HEIGHT_ESTIMATED'), `${count('HEIGHT_ESTIMATED')} building(s) of ${BIG_ESTIMATED} m2 or more with a guessed height`, 'warn');
+  cov.size = { buildings: cov.buildings.total, areaHa: cov.campus.areaHa, roads: cov.roads.count, trees: cov.trees, campusJsonKB: kb, detail: cov.detail };
+  return { ok: checks.every(c => c.ok || c.level !== 'fail'), checks, coverage: cov, todo };
 }
 
-export function printCheck(id, res) {
+export function printCheck(id, res, { all = false } = {}) {
   for (const c of res.checks) console.log(`  ${c.ok ? 'pass' : c.level === 'fail' ? 'FAIL' : 'warn'}  ${c.text}`);
   const c = res.coverage;
   if (c) {
     const kv = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', ');
-    const rows = (list) => list.map(b => `      ${b.id}  ${b.area} m2  ${b.kind}${b.name ? `  ${b.name}` : ''}`).join('\n');
     console.log(`coverage of campuses/${id}/campus.json`);
-    console.log(`  campus      ${c.campus.areaHa} ha, ${c.campus.widthM} x ${c.campus.heightM} m`);
+    console.log(`  size        ${c.size.buildings} buildings, ${c.size.areaHa} ha (${c.campus.widthM} x ${c.campus.heightM} m), ${c.size.roads} roads, ${c.size.trees} mapped trees, ${c.size.campusJsonKB} KB: detail "${c.size.detail}"`);
     console.log(`  buildings   ${c.buildings.total} (${kv(c.buildings.bySource)}), ${c.buildings.footprintHa} ha of footprints, tallest ${c.buildings.tallest} m`);
     console.log(`    kind      ${kv(c.buildings.byKind)}`);
     console.log(`    use       ${kv(c.buildings.byUse)}`);
-    console.log(`  names       ${c.names.named} named, ${c.names.unnamed} unnamed and not part of another (${c.names.unnamedPct}%), ${c.names.unnamedBig} of them 400 m2 or more`);
-    if (c.names.biggestUnnamed.length) console.log(`    biggest unnamed:\n${rows(c.names.biggestUnnamed)}`);
+    console.log(`  names       ${c.names.named} named, ${c.names.unnamed} unnamed and not part of another (${c.names.unnamedPct}%), ${c.names.unnamedBig} of them ${BIG_UNNAMED} m2 or more`);
     console.log(`  heights     ${c.heights.measured} from tags, Overture or overrides, ${c.heights.estimated} estimated (${c.heights.estimatedPct}%): ${kv(c.heights.bySource)}`);
-    if (c.heights.biggestEstimated.length) console.log(`    biggest with an estimated height:\n${rows(c.heights.biggestEstimated)}`);
     console.log(`  use         ${c.use.unknown} with use "other" (${c.use.unknownPct}%), ${c.use.unknownNamed} of them named; kind "other" ${c.use.unknownKind}`);
-    if (c.use.biggestUnknown.length) console.log(`    biggest with use "other":\n${rows(c.use.biggestUnknown)}`);
     console.log(`  roads       ${c.roads.count} (${c.roads.km} km, ${c.roads.named} named), ${c.roads.context} outside the campus`);
     console.log(`  areas       ${kv(c.areas) || 'none'}`);
     console.log(`  trees ${c.trees}, pois ${c.pois.total} (gates ${c.pois.gates} + ${c.pois.minorGates} minor), labels ${c.labels.total} (${kv(c.labels.byPriority)})`);
+  }
+  if (res.todo.length) {
+    console.log(`to do (${res.todo.length}; --json has every item with its exact fix)`);
+    const seen = {};
+    for (const t of res.todo) {
+      seen[t.code] = (seen[t.code] || 0) + 1; if (!all && seen[t.code] > 5) continue;
+      const f = t.fix, fix = f.run ? f.run : f.value !== undefined ? `${f.file}: "${f.at}": ${JSON.stringify(f.value)}` : `${f.file}: ${f.at} { ${Object.entries(f.fields).map(([k, v]) => `"${k}": <${v}>`).join(', ')} }`;
+      console.log(`  ${t.code}  ${t.what}\n      fix: ${fix}`);
+    }
+    for (const [code, n] of Object.entries(seen)) if (!all && n > 5) console.log(`  ${code}: ${n - 5} more (--all shows them)`);
   }
   const fails = res.checks.filter(x => !x.ok && x.level === 'fail').length, warns = res.checks.filter(x => !x.ok && x.level !== 'fail').length;
   console.log(res.ok ? `check ${id}: ok${warns ? ` (${warns} to look at)` : ''}` : `check ${id}: ${fails} FAILED`);

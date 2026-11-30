@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { packDir, loadPack, campusRef, readJSON, ROOT } from './pack.mjs';
+import { detailFor } from './check.mjs';
 import { overpass, campusQuery, contextQuery, elementQuery, placeQuery, findQuery } from './overpass.mjs';
 
 const CONTEXT_FETCH_MARGIN = 1300;   // metres around the campus: a little more than the build keeps
@@ -66,12 +67,15 @@ export async function create(id, ref, { force = false } = {}) {
   config.osm = { [ref.type]: ref.id };
   config.center = c;
   if (short) config.dropFromNames = [short];
+  // how much the engine draws, from the size of the outline (a campus fills about 0.6 of its
+  // bounding box); `check` says so when the built numbers ask for less
+  const m = metres(e.bounds);
+  config.detail = detailFor({ areaHa: m.w * m.h * 0.6 / 10000 });
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(file, JSON.stringify(config, null, 2) + '\n');
   if (!fs.existsSync(path.join(dir, 'style.json'))) fs.writeFileSync(path.join(dir, 'style.json'), '{}\n');
   if (!fs.existsSync(path.join(dir, 'LICENSE.md'))) fs.writeFileSync(path.join(dir, 'LICENSE.md'), LICENSE(name));
-  const m = metres(e.bounds);
-  log(`campuses/${id}/config.json: ${name}${short ? ` [${short}]` : ''}, ${[city, country].filter(Boolean).join(', ') || 'town and country unknown'}, ${m.w} x ${m.h} m`);
+  log(`campuses/${id}/config.json: ${name}${short ? ` [${short}]` : ''}, ${[city, country].filter(Boolean).join(', ') || 'town and country unknown'}, ${m.w} x ${m.h} m, detail "${config.detail}"`);
   if (!/^(university|college|research_institute|school)$/.test(t.amenity || '') && !t.landuse) log(`  note: ${ref.type} ${ref.id} is tagged ${t.amenity ? `amenity=${t.amenity}` : 'neither amenity nor landuse'}: is it the campus outline?`);
   log(`next:  node tools/campus.mjs fetch ${id}`);
   return config;
@@ -102,17 +106,16 @@ async function fetchContext(pack, bounds) {
 }
 
 // Overture building footprints for the campus bbox, with the Overture Maps command line tool
-// (https://github.com/OvertureMaps/overturemaps-py): `overturemaps` if installed, else through uvx.
-// Optional: the build works without the file, it only fills buildings OSM does not have.
+// (https://github.com/OvertureMaps/overturemaps-py), used only when it is already installed: this
+// script installs nothing. Optional: the build works without the file, it only fills buildings
+// OSM does not have.
 function overtureTool() {
-  const has = (cmd, args) => { const r = spawnSync(cmd, args, { stdio: 'ignore' }); return !r.error && r.status === 0; };
-  if (has('overturemaps', ['--help'])) return ['overturemaps'];
-  if (has('uvx', ['--version'])) return ['uvx', 'overturemaps'];
-  return null;
+  const r = spawnSync('overturemaps', ['--help'], { stdio: 'ignore' });
+  return !r.error && r.status === 0 ? ['overturemaps'] : null;
 }
 function fetchOverture(pack, b) {
   const tool = overtureTool();
-  if (!tool) { log('overture: skipped. Needs the overturemaps tool (pip install overturemaps) or uv (https://docs.astral.sh/uv/). The build works without it; buildings missing in OSM stay missing.'); return false; }
+  if (!tool) { log(`overture: skipped. The overturemaps tool is not installed (pip install overturemaps, or: uv tool install overturemaps). The build works without it; buildings missing in OSM stay missing. Later: node tools/campus.mjs fetch ${pack.id} --only overture`); return false; }
   log(`overture: building footprints for the campus bbox with ${tool.join(' ')} (reads a few hundred MB of index from the cloud, can take minutes) …`);
   const tmp = pack.file('raw/.overture_bld.geojson.tmp'); fs.rmSync(tmp, { force: true });
   const bbox = [b.minlon, b.minlat, b.maxlon, b.maxlat].map(v => v.toFixed(5)).join(',');
