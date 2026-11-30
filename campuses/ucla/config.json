@@ -1,0 +1,18 @@
+{
+  "id": "ucla",
+  "name": "University of California, Los Angeles",
+  "short": "UCLA",
+  "city": "Los Angeles",
+  "country": "US",
+  "osm": {
+    "relation": 7493269
+  },
+  "center": {
+    "lat": 34.067806,
+    "lon": -118.446408
+  },
+  "dropFromNames": [
+    "UCLA"
+  ],
+  "detail": "balanced"
+}
