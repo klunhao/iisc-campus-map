@@ -456,7 +456,7 @@ export function buildGround(data, ctx) {
     }
 
     // =========================================================================================
-    // 2c. the unmapped city: Bengaluru goes on to the horizon beyond the mapped streets, and
+    // 2c. the unmapped city: it goes on to the horizon beyond the mapped streets, and
     //     fills the gaps between them. Generic houses near the campus, block masses and tree
     //     clumps further out, for the low views only: they rise out of the paper as the camera
     //     tilts towards the horizon and are gone in map views, so the map still shows only

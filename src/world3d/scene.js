@@ -54,6 +54,7 @@ import * as THREE from 'three';
 import { MapControls } from 'three/addons/controls/MapControls.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { palette } from '../palette.js';
+import { pack } from '../pack.js';
 import { TIERS, isTier, saveSettledTier } from './tier.js';
 
 const SKY_R = 9000, CAM_FAR = 14000;
@@ -105,7 +106,7 @@ export async function createWorld(container, data, opts = {}) {
 
   // toon ramp: shade side -> half tone -> light, with soft steps (texture spans N.L = -1..1).
   // The shade band is light and a little cool (15% of the way to the palette's shadow tint), so
-  // a wall turned from the sun reads airy, not brown: the Main Building's north front is always
+  // a wall turned from the sun reads airy, not brown: a north front (north of the tropic) is always
   // in it, and the low tier (no shadow map) shows the band as it is
   const gradientMap = (() => {
     const n = 128, px = new Uint8Array(n * 4);
@@ -560,28 +561,29 @@ export async function createWorld(container, data, opts = {}) {
     }
     return hi;
   }
-  const mainB = data.buildings?.find(b => /^main building$/i.test(b.name || '')) || data.buildings?.find(b => /main building/i.test(b.name || ''));
+  // the hero building (config.json `hero`) and how the pack frames it (style.json `camera`, PACKS.md)
+  const mainB = pack.config?.hero ? data.buildings?.find(b => b.id === pack.config.hero) : null;
+  const camStyle = pack.style?.camera || {};
   const cx0 = (bbox[0] + bbox[2]) / 2, cy0 = (bbox[1] + bbox[3]) / 2;
   function preset(name) {
     const portrait = camera.aspect < 0.8;
     if (name === 'top') { const s = { x: cx0, y: cy0, az: 0, pol: 0.02 }; s.dist = fitDist(s.x, s.y, s.az, s.pol, 0.92); return s; }
-    // the Main Building's front faces north (towards the J.N. Tata statue), so look from the north-east
-    if (name === 'main' && mainB) return { x: mainB.centroid[0], y: mainB.centroid[1] + 14, az: Math.PI - 0.42, pol: 1.16, dist: portrait ? 380 : 230 };
-    // whole campus: 3/4 view from the south-south-east
-    if (name === 'campus' || !mainB) {
+    // the hero from its front (the pack says which way that is; else from the south-east)
+    if (name === 'main' && mainB) {
+      const h = camStyle.hero || {}, d = h.dist ?? 230;
+      return { x: mainB.centroid[0], y: mainB.centroid[1] + (h.dy ?? 0), az: h.az ?? 0.5, pol: h.pol ?? 1.1, dist: portrait ? h.distPortrait ?? d * 1.65 : d };
+    }
+    // whole campus: 3/4 view from the south-south-east (also the opening shot of a pack that frames none)
+    const ov = portrait ? camStyle.overviewPortrait || camStyle.overview : camStyle.overview;
+    if (name === 'campus' || !mainB || !ov) {
       const s = { x: cx0 + 20, y: cy0 - (portrait ? 60 : 90), az: portrait ? 0.14 : 0.22, pol: portrait ? 0.62 : 0.95 };
       s.dist = fitDist(s.x, s.y, s.az, s.pol, portrait ? 0.99 : 0.95);
       return s;
     }
-    // overview (the opening shot): a 3/4 poster frame from the south, up the long axis of the
-    // campus: the avenue leads the eye past the Main Building into the forest, the city fades
-    // into haze behind it in a thin band at the top. Steep enough that the frame is campus, not
-    // haze, and aimed far enough north that the building sites south of the Main Building are a
-    // sliver at the bottom. Phones look a little steeper still, so the campus fills the tall screen.
+    // overview (the opening shot): the pack's poster frame, set off from the hero building
+    // ({ dx, dy, az, pol, dist }; a second one for tall phone screens)
     const [mx, my] = mainB.centroid;
-    return portrait
-      ? { x: mx - 65, y: my + 297, az: 0.12, pol: 1.05, dist: 1350 }
-      : { x: mx - 55, y: my + 290, az: -0.06, pol: 1.16, dist: 1150 };
+    return { x: mx + (ov.dx || 0), y: my + (ov.dy || 0), az: ov.az ?? 0, pol: ov.pol ?? 1.1, dist: ov.dist ?? 1000 };
   }
   let tween = null;
   function flyTo(x, y, o = {}) {

@@ -1,5 +1,5 @@
 // A soft canopy over the woods, for the low tier only (owner: nature). Low keeps about one wood
-// tree in ten, so on its own the forest reads as a lawn with scattered balls, not IISc's one
+// tree in ten, so on its own the forest reads as a lawn with scattered balls, not one
 // continuous canopy. This lays a lumpy blanket of low round mounds over each wood, in the wood
 // greens and toon shaded like the crowns; the trees low keeps (grown by TIERS.low.grow) stand
 // out of it. One mesh, one draw call, about 6k triangles. The mounds keep clear of the edge of

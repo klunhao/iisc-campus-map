@@ -6,7 +6,7 @@
 // so they are left out.
 //
 // Local frame: world-aligned (u = east, v = north), origin at the ring's centre.
-import { offsetRing } from './kit.js';
+import { offsetRing } from '../../../src/world3d/landmarks/kit.js';
 
 export const POOL = { id: 'w93585376', origin: [528.25, -69.05] };
 

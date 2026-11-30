@@ -2,13 +2,14 @@
 // (paint.js); map2d.js paints it on a canvas. Colours come from palette.js only.
 //
 // Order: the city outside (soft, fading into the paper like the 3D ground), the campus ground
-// and landuse, roads and paths, the wall, trees, buildings, the landmarks' plan details, gates.
+// and landuse, roads and paths, the wall, trees, buildings, the pack's landmarks in plan (its
+// landmark module's `plan`, passed in; PACKS.md), gates.
 //
 // Roofs mean the same as in 3D: each building's generation, roof type and colours come from
-// styleOf(b) (src/world3d/buildings/style.js, passed in as `kit`): terracotta = Mangalore-tile
-// pitched roof (drawn with its hips, ridge and a lit and a shaded slope), warm terrace =
-// 1960s-80s flat roof (with its coloured fascia: sage, teal or brick), pale grey terrace = new
-// tall block, earth = building site. Without the kit a plain cream / terracotta colouring stands in.
+// styleOf(b) (src/world3d/buildings/style.js, passed in as `kit`): a pitched tiled roof is drawn
+// with its hips, ridge and a lit and a shaded slope, a flat roof as a warm terrace (with its
+// coloured fascia: sage, teal or brick), a tall new block's terrace paler, a building site as
+// earth. Without the kit a plain cream / terracotta colouring stands in.
 //
 // Trees are the 3D world's own (trees.js): small soft crowns in their species' greens, a few
 // muted flecks of flower on the trees in bloom; the woods sit on a darker floor.
@@ -18,16 +19,11 @@ import { rng, ringArea, bboxOf, inPoly, minRect, mix, rgba, offsetRing } from '.
 
 const MAJOR = /^(trunk|primary|secondary|tertiary)/;
 const FOOT = /^(footway|path|cycleway|pedestrian|bridleway)$/;
-const MAIN_ID = 'w93585381', LIB_ID = 'w37931109', AUD_ID = 'w103539128';
-const LIB_COURT = 'w700172523';
-// the auditorium's raised hall: the square of the outline turned 45 degrees at the south (OSM
-// vertices, the same ones world3d/landmarks/auditorium.js builds it on)
-const AUD_HALL = [[282.0, -879.7], [294.9, -866.0], [303.4, -856.5], [292.9, -846.0], [283.7, -835.6], [259.6, -859.8]];
 const LIGHT = [-Math.SQRT1_2, Math.SQRT1_2];          // plan light from the north-west, as the shadows fall
 const SECTIONS = ['ctxAreas', 'ctxTrees', 'ctxRoads', 'fade', 'ground', 'landuse', 'roads', 'pool', 'wall', 'treeShadow', 'crowns', 'treeDetail',
   'bShadow', 'walls', 'roofs', 'roofDetail', 'landmarks', 'useTint', 'gates'];
 
-export function buildWorld(data, { trees = [], species = {}, kit = null, quality = 'high' } = {}) {
+export function buildWorld(data, { trees = [], species = {}, kit = null, quality = 'high', plan = null } = {}) {
   const S = Object.fromEntries(SECTIONS.map((s) => [s, []]));
   const ink = P.outline, paper = P.paper, outside = P.groundOutside;
   const LR = P.lookRefiner || {}, LM = P.landmarksRefiner || {}, NR = P.natureRefiner || {}, BR = P.buildingsRefiner || {};
@@ -36,6 +32,9 @@ export function buildWorld(data, { trees = [], species = {}, kit = null, quality
   const thin = (n, max) => (k) => Math.min(max, n / k);            // n screen px, at most max metres
   const keyed = (section, base) => { const m = new Map(); return (c) => { let Lc = m.get(c); if (!Lc) { Lc = layer(section, { ...base, fill: c }); m.set(c, Lc); } return Lc; }; };
   const stats = { buildings: 0, trees: 0, context: 0 };
+  const byId = new Map(data.buildings.map((b) => [b.id, b]));
+  // what the pack's landmark plan paints with
+  const tools = { P, layer, addRing, addLine, addCircle, addSweep, addShape, offsetRing, minRect, mix, inPoly, ink, paper, thin, px, byId };
 
   // ------------------------------------------------------------------ the city outside, soft
   const ctxAreas = {};
@@ -92,8 +91,7 @@ export function buildWorld(data, { trees = [], species = {}, kit = null, quality
   for (const a of data.areas) (byKind[a.kind] ||= []).push(a);
   const order = ['residential', 'commercial', 'construction', 'parking', 'scrub', 'grass', 'park', 'garden', 'playground', 'pitch', 'wood', 'water', 'fountain'];
   const area = (kind, o) => { const Lk = layer(S.landuse, { rule: 'evenodd', ...o }); for (const a of byKind[kind] || []) addRing(Lk, a.ring, a.holes); return Lk; };
-  // the swimming pool, as the 3D landmark has it: a tiled deck all round, a grey coping and a
-  // turquoise-painted rim, then the water. Drawn over the paths (the deck is raised: the OSM
+  // a swimming pool: a tiled deck all round, a grey coping and a painted rim, then the water. Drawn over the paths (the deck is raised: the OSM
   // walkway round the pool runs under it).
   const pools = (byKind.water || []).filter((a) => /swimming pool/i.test(a.name || ''));
   if (pools.length) {
@@ -113,9 +111,10 @@ export function buildWorld(data, { trees = [], species = {}, kit = null, quality
     else if (kind === 'wood') area(kind, { fill: mix(c, NR.deep || P.tree.leafDark, 0.12) });
     else area(kind, { fill: c });
   }
-  // the Main Building's forecourt is bare tan sand (ref/landmarks.md §1), not lawn
-  const fc = data.areas.find((a) => a.id === 'w1319188507');
-  if (fc) addRing(layer(S.landuse, { fill: LM.forecourt || P.path, fillAlpha: 0.5, rule: 'evenodd' }), fc.ring, fc.holes);
+  // the pack's own ground details (a forecourt...)
+  if (plan && typeof plan.landuse === 'function') {
+    try { plan.landuse(data, { ...tools, list: S.landuse }); } catch (err) { console.error('map2d: the pack\'s landmark plan failed:', err); }
+  }
   // pitch markings
   const lines = layer(S.landuse, { stroke: P.pitchLine || paper, strokeAlpha: 0.85, width: px(1, 0.35), minK: 0.5 });
   const strips = layer(S.landuse, { fill: P.area.playground, minK: 0.5 });
@@ -211,8 +210,12 @@ export function buildWorld(data, { trees = [], species = {}, kit = null, quality
   }
 
   // ------------------------------------------------------------------ buildings
-  const byId = new Map(data.buildings.map((b) => [b.id, b]));
-  const tile0 = (P.roofTile && P.roofTile[0]) || P.roof.academic;
+  // the buildings the pack's landmark plan paints itself: its colours, and what is left to it
+  let over = {};
+  if (plan && typeof plan.buildings === 'function') { try { over = plan.buildings(data, tools) || {}; } catch (err) { console.error('map2d: the pack\'s landmark plan failed:', err); } }
+  let ownTile = null;                                   // the climate's (or the pack's) roof tiles, when it has its own
+  if (kit && kit.colours) { try { ownTile = kit.colours().pitched?.tiles?.[0] || null; } catch { ownTile = null; } }
+  const tile0 = ownTile || (P.roofTile && P.roofTile[0]) || P.roof.academic;
   const flat0 = mix(P.roofFlat, P.plaster || paper, 0.25);
   const style = (b) => {
     if (kit) { try { const s = kit.styleOf(b); if (s && s.roof) return s; } catch { /* fall through */ } }
@@ -280,19 +283,15 @@ export function buildWorld(data, { trees = [], species = {}, kit = null, quality
     const s = style(b), id = b.id;
     const isSite = s.roof === 'site', h = isSite ? 2 : b.height || 8;
     let wallC = s.wall || P.building[b.kind] || P.building.other, roofC = s.roofColour || flat0, holes = b.holes;
-    if (id === LIB_ID) {
-      wallC = LM.libWall || wallC; roofC = LM.libRoof || roofC;
-      const court = data.areas.find((a) => a.id === LIB_COURT);
-      if (court && court.ring.every(([x, y]) => inPoly(x, y, b.footprint, b.holes))) holes = [...(b.holes || []), court.ring];
-    } else if (id === AUD_ID) { wallC = LM.audStone || wallC; roofC = LM.audRoof || LM.audSlab || roofC; }
-    else if (id === MAIN_ID) { wallC = LM.granite || P.stone; roofC = LM.mainTile || tile0; }
+    const own = over[id];
+    if (own) { wallC = own.wall || wallC; roofC = own.roof || roofC; holes = own.holes || holes; }
     // new blocks' terraces lean warm (cream in 3D too), so only building sites read pale grey
     else if (s.gen === 'modern' && !isSite) roofC = mix(roofC, (BR.terrace?.warm || [])[2] || '#ead9bf', 0.6);
     addSweep(bShadow, b.footprint, h * 0.5, -h * 0.5, holes);
     if (!isSite) addSweep(wallOf(wallC), b.footprint, 0, -h * 0.2, holes);
     addRing(roofOf(roofC), b.footprint, holes);
     stats.buildings++;
-    if (id === MAIN_ID) continue;                        // its roof is drawn by mainBuilding() below
+    if (own && own.detail === 'none') continue;          // its roof is drawn by the pack's plan below
     if (isSite) { addRing(site, b.footprint, b.holes); siteFrame(b); continue; }
     if (s.roof === 'shelter') { addRing(shelterEdge, b.footprint, b.holes); continue; }
     if (s.roof === 'tile') {
@@ -313,52 +312,16 @@ export function buildWorld(data, { trees = [], species = {}, kit = null, quality
     // flat terraces: a parapet shadow inside the edge, then the coloured fascia or a pale coping
     addRing(parapet, b.footprint, holes);
     addRing(flatEdge, b.footprint, holes);
-    if (id === LIB_ID || id === AUD_ID) continue;        // drawn with their own colours below
+    if (own && own.detail === 'edge') continue;          // edged in its own colours by the pack's plan below
     const a = Math.abs(ringArea(b.footprint));
     if (s.fascia && s.gen === 'midcentury' && (b.levels || 2) >= 2 && a > 250 && s.fasciaKey !== 'white') addRing(fasciaOf(s.fascia), b.footprint, holes);
     else addRing(coping, b.footprint, holes);
   }
   S.roofDetail.push(...edges);
 
-  // ------------------------------------------------------------------ landmarks in plan
-  const lib = byId.get(LIB_ID);
-  if (lib) {
-    const court = data.areas.find((a) => a.id === LIB_COURT);
-    const inner = court && court.ring.every(([x, y]) => inPoly(x, y, lib.footprint, lib.holes)) ? court.ring : null;
-    const fas = layer(S.landmarks, { stroke: LM.libFascia || P.hedge, width: (k) => Math.max(1.1, Math.min(2.4, 2.8 / k)) });
-    addRing(fas, lib.footprint); if (inner) addRing(fas, inner);
-    const e = layer(S.landmarks, { stroke: mix(LM.libFascia || P.hedge, ink, 0.55), width: edge });
-    addRing(e, lib.footprint); if (inner) addRing(e, inner);
-  }
-  const aud = byId.get(AUD_ID);
-  if (aud) {
-    // the thick white edge of the flat roof slab, just inside the stone walls (ref/landmarks.md §4)
-    const slabEdge = layer(S.landmarks, { stroke: LM.audSlab || paper, width: (k) => Math.max(0.9, Math.min(1.6, 2.2 / k)) });
-    addRing(slabEdge, offsetRing(aud.footprint, -0.55));
-    const audEdge = mix(LM.audStone || P.stone, ink, 0.5);
-    addRing(layer(S.landmarks, { stroke: audEdge, width: edge }), aud.footprint, aud.holes);
-    // the 750-seat hall rises above the low roof: its stone walls, its own white fascia, its shadow
-    const near = (q) => aud.footprint.some((p) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1.5);
-    if ([AUD_HALL[0], AUD_HALL[2], AUD_HALL[4]].every(near)) {
-      const hall = offsetRing(AUD_HALL, -1.6);
-      addSweep(layer(S.landmarks, { fill: ink, fillAlpha: 0.15 }), hall, 3.3, -3.3);
-      addSweep(layer(S.landmarks, { fill: LM.audStone || P.stone, stroke: audEdge, width: edge }), hall, 0, -1.3);
-      addRing(layer(S.landmarks, { fill: LM.audRoof || P.roofFlat, stroke: LM.audSlab || paper, width: (k) => Math.max(0.6, Math.min(1.1, 1.8 / k)) }), hall);
-      addRing(layer(S.landmarks, { stroke: audEdge, width: edge, minK: 0.8 }), offsetRing(hall, 0.4));
-    }
-  }
-  const main = byId.get(MAIN_ID);
-  if (main) mainBuilding(S.landmarks, main, { LM, ink, paper, thin });
-  const statue = (data.pois || []).find((p) => /tata statue/i.test(p.name || ''));
-  if (statue) {
-    const [sx, sy] = statue.at;
-    // the curved stone wall is concave toward the Main Building (south of the figure)
-    const arc = layer(S.landmarks, { stroke: LM.memorialShade || P.stoneDark, width: (k) => Math.min(1.6, 2.2 / k), minK: 0.9 });
-    const a0 = (200 * Math.PI) / 180, a1 = (340 * Math.PI) / 180, R = 8.2, oy = 4.2;
-    addShape(arc, sx, sy, [sx - R, sy + oy - R, sx + R, sy + oy], (p) => { p.moveTo(sx + R * Math.cos(a0), sy + oy + R * Math.sin(a0)); p.arc(sx, sy + oy, R, a0, a1); });
-    const ped = layer(S.landmarks, { fill: LM.memorial || P.stone, stroke: ink, width: edge, minK: 0.9 });
-    addRing(ped, [[sx - 1.7, sy - 1.7], [sx + 1.7, sy - 1.7], [sx + 1.7, sy + 1.7], [sx - 1.7, sy + 1.7]]);
-    addCircle(layer(S.landmarks, { fill: LM.bronze || ink, minK: 0.9 }), sx, sy, 0.95);
+  // ------------------------------------------------------------------ the pack's landmarks in plan
+  if (plan && typeof plan.paint === 'function') {
+    try { plan.paint(data, { ...tools, list: S.landmarks, edge }); } catch (err) { console.error('map2d: the pack\'s landmark plan failed:', err); }
   }
 
   // ------------------------------------------------------------------ gates
@@ -376,53 +339,4 @@ export function buildWorld(data, { trees = [], species = {}, kit = null, quality
   }
 
   return { layers: SECTIONS.flatMap((s) => S[s]), stats };
-}
-
-// The Main Building from above (ref/landmarks.md §1): one long hipped roof of red Mangalore
-// tiles, its north slope lit and its south slope shaded, the three north-facing pediments, the
-// two cupola turrets either side of the centre bay, and the 46 m tower with its long shadow.
-function mainBuilding(list, b, { LM, ink, paper, thin }) {
-  const m = minRect(b.footprint); if (!m) return;
-  const pt = (u, v) => [m.cx + m.ux * u - m.uy * v, m.cy + m.uy * u + m.ux * v];
-  const uOf = (x, y) => (x - m.cx) * m.ux + (y - m.cy) * m.uy;
-  const front = pt(0, 1)[1] > m.cy ? 1 : -1;               // the +v or -v side is north, the front
-  const hl = m.L / 2, hw = m.W / 2;
-  const tile = LM.mainTile || P.roofTile?.[0] || P.roof.admin, ridgeC = LM.mainRidge || mix(tile, ink, 0.4);
-  const granite = LM.granite || P.stone, light = LM.graniteLight || P.trim, shade = LM.graniteShade || P.stoneDark;
-  // the 21 m deep bar fills the south side of the footprint box; the porches stand out north
-  const vb0 = -front * hw, vb1 = vb0 + front * Math.min(m.W, 21.5), vr = (vb0 + vb1) / 2, half = Math.abs(vb1 - vb0) / 2;
-  const e0 = -hl + half, e1 = hl - half;
-  const lit = layer(list, { fill: paper, fillAlpha: 0.17 }), dark = layer(list, { fill: ink, fillAlpha: 0.14 });
-  addRing(lit, [pt(-hl, vb1), pt(hl, vb1), pt(e1, vr), pt(e0, vr)]);          // north slope
-  addRing(dark, [pt(hl, vb0), pt(-hl, vb0), pt(e0, vr), pt(e1, vr)]);         // south slope
-  const westIsNeg = pt(-hl, 0)[0] < pt(hl, 0)[0];
-  addRing(westIsNeg ? lit : dark, [pt(-hl, vb0), pt(-hl, vb1), pt(e0, vr)]);
-  addRing(westIsNeg ? dark : lit, [pt(hl, vb1), pt(hl, vb0), pt(e1, vr)]);
-  const lines = layer(list, { stroke: ridgeC, strokeAlpha: 0.9, width: thin(0.9, 0.5), minK: 0.6 });
-  addLine(lines, [pt(e0, vr), pt(e1, vr)]);
-  addLine(lines, [pt(-hl, vb0), pt(e0, vr), pt(-hl, vb1)]);
-  addLine(lines, [pt(hl, vb0), pt(e1, vr), pt(hl, vb1)]);
-  // pediments over the west pavilion (x ≈ 124), the centre bay (x ≈ 162.5) and the east pavilion (x ≈ 204)
-  const cyL = m.cy;
-  const uc = uOf(162.5, cyL), uw = uOf(124, cyL), ue = uOf(204, cyL);
-  const ped = layer(list, { fill: LM.mainTileNew || mix(tile, paper, 0.12), stroke: ridgeC, width: thin(0.8, 0.45), minK: 0.6 });
-  for (const [u, w] of [[uw, 5.8], [uc, 5.5], [ue, 5.8]]) {
-    const v1 = front * hw;
-    addRing(ped, [pt(u - w, v1), pt(u, vr + (v1 - vr) * 0.3), pt(u + w, v1)]);
-  }
-  addRing(layer(list, { stroke: ink, width: thin(1.4, 1.2) }), b.footprint, b.holes);
-  // the tower: square, on the centre line, about mid-depth of the bar
-  const tu = uc, tv = vr + front * 1.2, s = 3.3;
-  const sq = (r) => [pt(tu - r, tv - r), pt(tu + r, tv - r), pt(tu + r, tv + r), pt(tu - r, tv + r)];
-  addSweep(layer(list, { fill: ink, fillAlpha: 0.2 }), sq(s), 23, -23);
-  addRing(layer(list, { fill: granite, stroke: ink, width: thin(1.2, 0.6) }), sq(s));
-  const oct = [];
-  for (let i = 0; i < 8; i++) { const a = ((i + 0.5) * Math.PI) / 4; oct.push(pt(tu + Math.cos(a) * s * 0.95, tv + Math.sin(a) * s * 0.95)); }
-  addRing(layer(list, { fill: light, stroke: mix(shade, ink, 0.5), width: thin(0.9, 0.4), minK: 0.5 }), oct);
-  const [dx, dy] = pt(tu, tv);
-  addCircle(layer(list, { fill: granite, stroke: mix(shade, ink, 0.5), width: thin(0.8, 0.3), minK: 0.8 }), dx, dy, 1.55);
-  addCircle(layer(list, { fill: LM.graniteDeep || ink, minK: 1.4 }), dx, dy, 0.38);
-  // cupola turrets flanking the centre bay
-  const tur = layer(list, { fill: light, stroke: mix(shade, ink, 0.55), width: thin(0.8, 0.35), minK: 0.9 });
-  for (const u of [tu - 6.6, tu + 6.6]) { const v = front * (hw - 3.2); addRing(tur, [pt(u - 1.5, v - 1.5), pt(u + 1.5, v - 1.5), pt(u + 1.5, v + 1.5), pt(u - 1.5, v + 1.5)]); }
 }

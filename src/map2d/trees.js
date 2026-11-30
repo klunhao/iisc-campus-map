@@ -6,10 +6,11 @@
 // trees). Either way: [{ x, y, r, sp, tint, tint2, src, fade? }] plus the species table.
 import { rng, bboxOf, pip, inPoly, lineLength, along, SegGrid } from './geom.js';
 
-// The forest is the canonical one (aprons round nature's own landmark list, place.js APRON_IDS),
-// so the map and the 3D world show the very same trees; when main.js has started the placement
+// The forest is the canonical one (aprons round the pack's landmark list, place.js apronIds()),
+// so the map and the 3D world show the very same trees; when the shell has started the placement
 // worker (nature/place-async.js), its result is used and nothing is placed on this thread.
 export async function plantTrees(data) {
+  let keepClear = null;
   try {
     const [mod, job] = await Promise.all([import('../world3d/nature/place.js'),
       import('../world3d/nature/place-async.js').then((m) => m.placementJob?.() || null, () => null)]);
@@ -22,12 +23,14 @@ export async function plantTrees(data) {
   } catch (err) {
     console.warn('map2d: nature placement unavailable, using the 2D scatter', err);
   }
-  return { trees: scatter(data), species: {}, from: 'map2d' };
+  // the ground the pack keeps open (style.json trees.keepClear), when the rules can be read
+  try { const sp = await import('../world3d/nature/species.js'); keepClear = sp.clearings(data, sp.treeRules(data)); } catch { keepClear = null; }
+  return { trees: scatter(data, keepClear), species: {}, from: 'map2d' };
 }
 
 // Fallback: dense in woods, looser in gardens and parks, avenues along the roads, mapped single
 // trees, and a light scatter over the rest of the campus.
-function scatter(data) {
+function scatter(data, keepClear) {
   const r = rng(1909), out = [];
   const bb = data.meta.bbox;
   const byKind = {};
@@ -59,15 +62,12 @@ function scatter(data) {
   const boxed = (kinds) => kinds.flatMap((k) => byKind[k] || []).map((a) => ({ a, b: bboxOf(a.ring) }));
   const keepOut = boxed(['pitch', 'water', 'fountain', 'parking', 'playground', 'construction', 'wood', 'garden', 'park', 'grass']);
   const hard = boxed(['pitch', 'water', 'fountain', 'playground', 'parking']);
-  {
-    // the Main Building's forecourt is bare sand up to the J.N. Tata statue (as in 3D)
-    const fc = (data.areas || []).find((a) => a.id === 'w1319188507'); if (fc) hard.push({ a: fc, b: bboxOf(fc.ring) });
-    const mb = data.buildings.find((b) => b.id === 'w93585381'), st = (data.pois || []).find((p) => /tata statue/i.test(p.name || ''));
-    if (mb && st) {
-      const [x0, y0] = mb.centroid, [x1, y1] = st.at, l = Math.hypot(x1 - x0, y1 - y0) || 1, nx = (-(y1 - y0) / l) * 24, ny = ((x1 - x0) / l) * 24;
-      const ring = [[x0 + nx, y0 + ny], [x1 + nx, y1 + ny], [x1 - nx, y1 - ny], [x0 - nx, y0 - ny]];
-      hard.push({ a: { ring, holes: [] }, b: bboxOf(ring) });
-    }
+  // the ground the pack keeps open: its areas, and each strip as a rectangle (as in 3D)
+  for (const a of keepClear?.areas || []) hard.push({ a, b: bboxOf(a.ring) });
+  for (const c of keepClear?.strips || []) {
+    const [[x0, y0], [x1, y1]] = c.line, l = Math.hypot(x1 - x0, y1 - y0) || 1, nx = (-(y1 - y0) / l) * c.halfWidth, ny = ((x1 - x0) / l) * c.halfWidth;
+    const ring = [[x0 + nx, y0 + ny], [x1 + nx, y1 + ny], [x1 - nx, y1 - ny], [x0 - nx, y0 - ny]];
+    hard.push({ a: { ring, holes: [] }, b: bboxOf(ring) });
   }
   const inKeepOut = (x, y) => keepOut.some(({ a, b }) => x > b[0] && x < b[2] && y > b[1] && y < b[3] && inPoly(x, y, a.ring, a.holes));
   const inHard = (x, y) => hard.some(({ a, b }) => x > b[0] - 3 && x < b[2] + 3 && y > b[1] - 3 && y < b[3] + 3 && (inPoly(x, y, a.ring, a.holes) || inPoly(x + 2.5, y, a.ring) || inPoly(x - 2.5, y, a.ring) || inPoly(x, y + 2.5, a.ring) || inPoly(x, y - 2.5, a.ring)));

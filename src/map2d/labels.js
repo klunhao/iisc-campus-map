@@ -15,25 +15,20 @@
 import { palette as P } from '../palette.js';
 import { ringArea, bboxOf, inPoly, pip, lineLength, along, f1 } from './geom.js';
 import { icon } from './icons.js';
+import { dropTail, dropHead } from './names.js';
+import { pack } from '../pack.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 export const FONT = "'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif";
-const LANDMARK_RE = /^(Main Building|JRD Tata Memorial Library|JN Tata Auditorium|Faculty Club|Supercomputer Education and Research Centre|Centenary Visitors House)$/i;
 const POI_KINDS = { restaurant: 'food', cafe: 'food', food_court: 'food', fast_food: 'food', bank: 'shop', atm: 'shop', post_office: 'shop', pharmacy: 'shop', books: 'shop', convenience: 'shop', stationery: 'shop', copyshop: 'shop', hairdresser: 'shop', library: 'place', theatre: 'place', memorial: 'place', artwork: 'place', bus_stop: 'place', kindergarten: 'place' };
 const MAJOR = /^(trunk|primary|secondary|tertiary)/;
-// pictograms: which place carries which drawing, until what zoom (px per m) it shows, and the
-// name it goes by on the map
-// scale: the drawing's size against the names (the Main Building is the hero); below: once the
-// drawing gives way to the plan, the name moves this many metres south of the anchor so the plan
-// (the tower, the statue's wall) stays in view
-const ICONS = {
-  w93585381: { icon: 'main', maxK: 1.55, scale: 1.32, below: 'footprint' },
-  w37931109: { icon: 'library', maxK: 1.45, scale: 1.12 },
-  w103539128: { icon: 'auditorium', maxK: 1.45, scale: 1.12 },
-  w1319188521: { icon: 'gymkhana', maxK: 1.9, scale: 1.3, text: 'Gymkhana', type: 'lm', prio: 1.995e6, minK: 0 },
-  n445607292: { icon: 'statue', maxK: 3.4, scale: 1.15, below: 10.5, type: 'b', prio: 1.99e6, minK: 0.75 },
-};
-const ICON_BY_NAME = [[/^Main Building$/i, 'w93585381'], [/^JRD Tata Memorial Library$/i, 'w37931109'], [/^JN Tata Auditorium$/i, 'w103539128'], [/^IISc Gymkhana$/i, 'w1319188521'], [/Tata Statue/i, 'n445607292']];
+// Pictograms (the pack's style.json `labels.icons`, PACKS.md): which place (building, area or POI
+// id) carries which drawing, until what zoom (px per m) it shows, and the name it goes by on
+// the map. scale: the drawing's size against the names; below: once the drawing gives way to
+// the plan, the name moves this many metres south of the anchor ('footprint': to the south edge
+// of the building) so the plan stays in view; type, prio, minK: for a place that is not a
+// building, how its name is set and ranked.
+const iconTable = () => pack.style?.labels?.icons || {};
 const TYPES = {
   lm: { fs: 13.5, w: 700, ls: 0.03, max: 16 }, hero: { fs: 16, w: 700, ls: 0.03, max: 16 }, gate: { fs: 10, w: 700, ls: 0.09, max: 20 },
   hood: { fs: 11.5, w: 500, ls: 0.2, max: 60, it: true }, b: { fs: 11.5, w: 600, ls: 0, max: 15 },
@@ -62,7 +57,7 @@ function wrap(text, max) {
 function shortName(name) {
   let s = name.trim().replace(/^Department of /i, '');
   if (s.length > 30) s = s.replace(/\s*\([^)]*\)/g, '');
-  return s.replace(/\s*,\s*IISc$/i, '');
+  return dropTail(s);
 }
 // on a phone a building name that would take three lines goes by its short form (SERC, ICWaR)
 const phoneWidth = () => typeof window !== 'undefined' && window.innerWidth < 520;
@@ -76,7 +71,9 @@ export function createLabels({ data, layer, byId, landmarkIds }) {
   const labels = [], placed = [];
   const bb = data.meta.bbox;
   const mctx = document.createElement('canvas').getContext('2d');
-  const iconFor = (id, text) => ICONS[id] ? id : (ICON_BY_NAME.find(([re]) => re.test(text || '')) || [])[1] || null;
+  const ICONS = iconTable(), heroId = pack.config?.hero || null;
+  const outer = (pack.style?.labels?.outerRoads || []).map((n) => String(n).toLowerCase());   // the roads round the campus, always named
+  const iconFor = (id) => (id && ICONS[id] ? id : null);
 
   function addLabel(L) {
     const T = TYPES[L.type];
@@ -127,7 +124,7 @@ export function createLabels({ data, layer, byId, landmarkIds }) {
           if (!inside && /flyover|underpass|circle/i.test(l.text)) continue;
           let ang = (-(l.angle || 0) * 180) / Math.PI;
           while (ang > 90) ang -= 180; while (ang < -90) ang += 180;
-          const outerRoad = !inside && /^(Dr\. )?CV Raman Road$|^MS Ramaiah Road$|^New BEL Road$/i.test(l.text);
+          const outerRoad = !inside && outer.includes(l.text.replace(/^Dr\. /i, '').toLowerCase());
           addLabel({ type: inside ? 'road' : 'ctx', text: inside ? l.text : l.text.replace(/^Dr\. /i, '').toUpperCase(), x: at[0], y: at[1], angle: ang, len: r ? lineLength(r.line) : 1e4, fit: true, id: l.id || null,
             prio: (inside ? 2e5 : outerRoad ? 8e5 : 3e5) - pr, minK: inside ? (pr <= 2 ? 1.05 : 1.5) : outerRoad ? 0 : pr <= 2 ? 0.3 : 0.4 });
         } else if (ic && ICONS[ic].type) {
@@ -150,10 +147,10 @@ export function createLabels({ data, layer, byId, landmarkIds }) {
         list.push(rec); seen.set(b.name, list); rank.push(rec);
       }
     }
-    for (const q of rank) if (q.id && landmarkIds.has(q.id)) q.score += 1e7 + (/^Main Building$/i.test(q.text) ? 1e7 : 0);
+    for (const q of rank) if (q.id && landmarkIds.has(q.id)) q.score += 1e7 + (q.id === heroId ? 1e7 : 0);
     rank.sort((a, b) => b.score - a.score);
     rank.forEach((q, i) => {
-      const lm = q.id && landmarkIds.has(q.id), hero = /^Main Building$/i.test(q.text);
+      const lm = q.id && landmarkIds.has(q.id), hero = !!q.id && q.id === heroId;
       const I = q.ic && ICONS[q.ic] && !ICONS[q.ic].type ? ICONS[q.ic] : null;
       addLabel({ type: hero ? 'hero' : lm ? 'lm' : 'b', text: q.text, x: q.x, y: q.y, id: q.id, prio: (lm ? 2e6 : 1e6) - i, icon: I ? I.icon : null, iconMaxK: I ? I.maxK : 0,
         minK: lm || q.p1 || (!src && i < 6) ? 0 : 0.16 + i * 0.015 });
@@ -196,10 +193,11 @@ export function createLabels({ data, layer, byId, landmarkIds }) {
         return m[0] > bb[0] - 500 && m[0] < bb[2] + 500 && m[1] > bb[1] - 500 && m[1] < bb[3] + 500;
       });
     }
-    // the statue is a POI in OSM: give it its pictogram even when data.labels leaves it out
-    if (!labels.some((L) => L.icon === 'statue')) {
-      const st = (data.pois || []).find((p) => /tata statue/i.test(p.name || ''));
-      if (st) { const I = ICONS.n445607292; addLabel({ type: I.type, text: st.name, x: st.at[0], y: st.at[1], id: st.id, icon: I.icon, iconMaxK: I.maxK, prio: I.prio, minK: I.minK }); }
+    // a POI with a pictogram (a statue...) gets it even when data.labels leaves the place out
+    for (const [id, I] of Object.entries(ICONS)) {
+      if (!I.type || labels.some((L) => L.icon === I.icon)) continue;
+      const st = (data.pois || []).find((p) => p.id === id);
+      if (st && st.name) addLabel({ type: I.type, text: I.text || st.name, x: st.at[0], y: st.at[1], id: st.id, icon: I.icon, iconMaxK: I.maxK, prio: I.prio, minK: I.minK });
     }
     // gates: "which gate do I enter by" is the first question. The main ones (data priority 1)
     // rank under the landmarks and over every other name; the side gates name themselves from
@@ -208,7 +206,7 @@ export function createLabels({ data, layer, byId, landmarkIds }) {
     for (const p of data.pois || []) {
       if (p.kind !== 'gate' || !p.name) continue;
       const pr = p.closed ? 3 : p.priority ?? 1;
-      const L = addLabel({ type: 'gate', text: p.name.replace(/^IISc /i, '').toUpperCase(), x: p.at[0], y: p.at[1], id: p.id,
+      const L = addLabel({ type: 'gate', text: dropHead(p.name).toUpperCase(), x: p.at[0], y: p.at[1], id: p.id,
         prio: 1.5e6 - pr * 100 + (/^main gate$/i.test(p.name) ? 50 : 0), minK: pr <= 1 ? 0 : pr === 2 ? 0.75 : 1.2 });
       const dy = L.h / 2 + 5, dx = L.w / 2 + 8;
       L.oy = -dy; L.alts = [[0, dy], [dx, 0], [-dx, 0]];
@@ -224,7 +222,7 @@ export function createLabels({ data, layer, byId, landmarkIds }) {
     const poiSeen = new Set();
     for (const p of data.pois || []) {
       const cat = POI_KINDS[p.kind];
-      if (!cat || !p.name || taken.has(p.name.toLowerCase()) || /tata statue/i.test(p.name) || !data.boundary.some((r) => pip(p.at[0], p.at[1], r))) continue;
+      if (!cat || !p.name || taken.has(p.name.toLowerCase()) || ICONS[p.id] || !data.boundary.some((r) => pip(p.at[0], p.at[1], r))) continue;
       const key = p.name + '|' + Math.round(p.at[0] / 60) + '|' + Math.round(p.at[1] / 60);
       if (poiSeen.has(key)) continue; poiSeen.add(key);
       const dot = cat === 'food' ? P.highlight : cat === 'shop' ? P.paper : P.area.fountain;

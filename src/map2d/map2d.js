@@ -30,10 +30,10 @@ import { buildWorld } from './world.js';
 import { plantTrees } from './trees.js';
 import { detectDevice } from '../world3d/tier.js';
 import { createLabels, FONT } from './labels.js';
+import { loadLandmarks } from '../world3d/landmarks/load.js';
+import { pack } from '../pack.js';
 
 const NS = 'http://www.w3.org/2000/svg';
-const LANDMARK_RE = /^(Main Building|JRD Tata Memorial Library|JN Tata Auditorium|Faculty Club|Supercomputer Education and Research Centre|Centenary Visitors House)$/i;
-const LANDMARK_IDS = ['w93585381', 'w37931109', 'w103539128', 'w93585376'];     // = claimedIds() of world3d/landmarks.js
 const K_MAX = 9;
 
 const el = (name, attrs, parent) => {
@@ -120,7 +120,7 @@ async function loadKit() {
   try {
     const [st, gm] = await Promise.all([import('../world3d/buildings/style.js'), import('../world3d/buildings/geom.js')]);
     if (typeof st.styleOf !== 'function') return null;
-    return { styleOf: st.styleOf, wingsOf: st.wingsOf, analyse: st.analyse, toWorld: gm.toWorld };
+    return { styleOf: st.styleOf, wingsOf: st.wingsOf, analyse: st.analyse, colours: st.colours, toWorld: gm.toWorld };
   } catch (err) {
     console.warn('map2d: building styles unavailable, using plain roofs', err);
     return null;
@@ -677,22 +677,18 @@ export function createMap2D(container, data) {
 
   const t0 = now();
   api.drawn = (async () => {
-    // landmark ids: a few sure names and the ids the 3D landmarks module claims (the Main
-    // Building, the library, the auditorium, the pool). Its own list is asked for only when the
-    // 3D world is already loaded: importing it from here would fetch all of three.js for a map.
-    const ids = new Set(data.buildings.filter((b) => LANDMARK_RE.test(b.name || '') || LANDMARK_IDS.includes(b.id)).map((b) => b.id));
-    if (window.world) {
-      try {
-        const mod = await Promise.race([import('../world3d/landmarks.js'), new Promise((res) => setTimeout(() => res(null), 400))]);
-        for (const id of (mod && mod.claimedIds && mod.claimedIds(data)) || []) if (byId.has(id)) ids.add(id);
-      } catch { /* the 2D map works without it */ }
-    }
+    // landmark ids (their names are set larger and ranked first): the pack's list (style.json
+    // labels.landmarks), its hero, and the buildings its landmark models stand in for. The
+    // pack's landmark module (no three.js in it) also brings the plan details and pictograms.
+    const lm = await loadLandmarks();
+    const ids = new Set([...(pack.style?.labels?.landmarks || []), pack.config?.hero].filter((id) => byId.has(id)));
+    try { for (const id of (typeof lm.claims === 'function' && lm.claims(data)) || []) if (byId.has(id)) ids.add(id); } catch { /* the 2D map works without it */ }
     landmarkIds = ids;
     const t1 = now();
-    const [kit, planted] = await Promise.all([loadKit(), plantTrees(data, { landmarkIds: ids })]);
+    const [kit, planted] = await Promise.all([loadKit(), plantTrees(data)]);
     api.treeCount = planted.trees.length; api.treesFrom = planted.from;
     const t2 = now();
-    scene = buildWorld(data, { trees: planted.trees, species: planted.species, kit, quality });
+    scene = buildWorld(data, { trees: planted.trees, species: planted.species, kit, quality, plan: lm.plan || null });
     applyColour();
     const t3 = now();
     labels = createLabels({ data, layer: gLabels, byId, landmarkIds });

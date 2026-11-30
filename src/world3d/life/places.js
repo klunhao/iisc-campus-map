@@ -1,65 +1,37 @@
-// Where campus life happens (owner: life). Pure data: everything is looked up in
-// data/campus.json by kind or name, nothing is placed by hand. If a name is missing from
-// the data the thing that needs it is simply left out.
+// Where campus life happens (owner: life). Pure data: everything is looked up in the campus
+// data by kind or name, nothing is placed by hand. If a name is missing from the data the
+// thing that needs it is simply left out.
 //
-//   hotspots       where people are: hostels, messes and canteens, the Main Building, the library,
+//   hotspots       where people are: hostels, messes and canteens, the hero building, the library,
 //                  departments (weighted by floor area). Drives how densely walkers spawn.
-//   lines          the five Transvahan e-rickshaw lines with their stops in order, as printed on
-//                  the route board (ref/photos/commons-Transvahan_Map_..._2025_.jpg). The stops are
-//                  located from building / POI / area names; the roads between two stops are the
-//                  shortest way on the vehicle roads (an inference, the board is only a sketch).
+//   lines          the campus shuttle's lines with their stops in order (the pack's style.json
+//                  `shuttles`, PACKS.md; none: no shuttles). The stops are located from building /
+//                  POI / area names; the roads between two stops are the shortest way on the
+//                  vehicle roads.
 //   gatherings     small standing groups: outside every food court, cafe, canteen and kiosk POI,
-//                  in front of the J.N. Tata statue, at the bus stop, a guard at each gate.
+//                  in front of a statue, at the bus stop, a guard at each gate.
 //   pitches        sports grounds and playgrounds by name (cricket, football, hockey, tennis...)
 //   lawns          grass, gardens and parks, for dozing dogs
 import { inRing, boxGrid, ROAD, DRIVE } from './graph.js';
+import { pack } from '../../pack.js';
 
 const FOOD = new Set(['food_court', 'cafe', 'restaurant', 'fast_food']);
 
-// Transvahan lines, stops in board order. Keys refer to STOPS below.
-export const TRANSVAHAN = [
-  { id: 'red', stops: ['mainGate', 'library', 'nesara', 'newHostels', 'sarvam', 'facultyClub', 'bioSci', 'dGate'] },
-  { id: 'green', stops: ['mainGate', 'library', 'health', 'nesara', 'council', 'ece', 'bazaar', 'facQuarters', 'heQuarters', 'cvh', 'cvhGate'] },
-  { id: 'blue', stops: ['maramma', 'dhawan', 'iap', 'civil', 'serc', 'mbu', 'ipc', 'library', 'council', 'ece', 'bioSci', 'dGate'] },
-  { id: 'orange', stops: ['underpass', 'civil', 'mech', 'serc', 'cgpl', 'ipc', 'icer', 'library', 'newHostels', 'nBlock', 'sarvam'] },
-  { id: 'purple', stops: ['securityGate', 'ipc', 'mainGuest', 'jncGuest', 'ece', 'bazaar', 'heQuarters', 'cvhGate'] },
-];
-// How each stop is found in the data: b = building name, p = POI name, a = area name,
-// gate = campus road end on a public road of that name, tunnelNear = end of the vehicle underpass
-// nearest to that building.
-const STOPS = {
-  mainGate: { p: /^IISc Main Gate$/i, end: true },
-  securityGate: { p: /^Security Gate$/i, end: true },
-  dGate: { p: /^D Gate$/i, end: true },
-  cvhGate: { gate: /New BEL Road/i, nearB: /Centenary Visitors House/i, end: true },
-  maramma: { gate: /Maramma/i, end: true },
-  underpass: { tunnelNear: /Society for Innovation and Development/i, end: true },
-  library: { b: /JRD Tata Memorial Library/i },
-  nesara: { b: /^Nesara/i },
-  newHostels: { b: /^New Hostel Complex/i },
-  sarvam: { b: /^Sarvam Complex/i },
-  facultyClub: { b: /^Faculty Club/i },
-  bioSci: { b: /^Division of Biological Sciences/i },
-  health: { b: /^Health Centre/i },
-  council: { b: /^Student Council Office/i },
-  ece: { b: /^Department of Electrical Communication Engineering/i },
-  bazaar: { b: /^Janata Bazaar/i },
-  facQuarters: { a: /^IISc NE Quarters/i },
-  heQuarters: { a: /^IISc HE Quarters/i },
-  cvh: { b: /^Centenary Visitors House/i },
-  dhawan: { p: /^Satish Dhawan Auditorium/i },
-  iap: { b: /^Instrumentation and Applied Physics/i },
-  civil: { b: /^Civil Engineering/i },
-  serc: { b: /^Supercomputer Education and Research Centre/i },
-  mbu: { b: /^Molecular Biophysics/i },
-  ipc: { b: /^Inorganic and Physical Chemistry/i },
-  mech: { b: /^Mechanical Engineering/i },
-  cgpl: { b: /^Combustion, Gasification/i },
-  icer: { b: /^Interdisciplinary Centre for Energy Research/i },
-  nBlock: { b: /^N-Block/i },
-  mainGuest: { b: /^Main Guest House/i },
-  jncGuest: { b: /^JNC Guest House/i },
-};
+// The shuttle's lines and stops, from the pack (style.json `shuttles`): lines = [{ id, stops:
+// [stop key, ...] }] (id: one of palette.life.line's colours), stops = { key: how it is found in
+// the data }: b = building name, p = POI name, a = area name (patterns, case ignored), gate =
+// campus road end on a public road of that name (nearB: the one nearest that building),
+// tunnelNear = end of the vehicle underpass nearest to that building; end: a terminus.
+function shuttleRules() {
+  const S = pack.style?.shuttles || {}, stops = {};
+  const re = (v) => { try { return new RegExp(v, 'i'); } catch { return null; } };
+  for (const [k, def] of Object.entries(S.stops || {})) {
+    const d = { end: !!def.end };
+    for (const f of ['b', 'p', 'a', 'gate', 'nearB', 'tunnelNear']) if (typeof def[f] === 'string') { const r = re(def[f]); if (r) d[f] = r; }
+    stops[k] = d;
+  }
+  return { lines: (S.lines || []).filter((L) => L && Array.isArray(L.stops)), stops };
+}
 
 const ringArea = (r) => { let a = 0; for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; };
 const ringMid = (r) => { let x = 0, y = 0; for (const p of r) { x += p[0]; y += p[1]; } return [x / r.length, y / r.length]; };
@@ -161,6 +133,8 @@ export function findPlaces(data, G, space) {
   const S = space || makeSpace(data, G);
   const blds = data.buildings || [], pois = data.pois || [], areas = data.areas || [];
   const out = { hotspots: [], lines: [], stops: {}, gatherings: [], pitches: [], lawns: [], gates: [] };
+  const heroId = pack.config?.hero || null;
+  const { lines: LINES, stops: STOPS } = shuttleRules();
 
   // ---- hotspots ----------------------------------------------------------------------------
   const spot = (x, y, a, sig) => out.hotspots.push({ x, y, a, sig });
@@ -168,7 +142,7 @@ export function findPlaces(data, G, space) {
     const area = b.area || Math.abs(ringArea(b.footprint)); if (area < 120) continue;
     const size = Math.min(1.6, Math.max(0.5, Math.sqrt(area) / 40)), n = bname(b);
     let a = 0;
-    if (/main building/i.test(n)) a = 4.5;
+    if (b.id === heroId) a = 4.5;
     else if (/library/i.test(n)) a = 3.2;
     else if (b.kind === 'residential' && /hostel|block|mess|apartment/i.test(n)) a = 2.6 * size;
     else if (b.kind === 'amenity') a = 2.4;
@@ -204,7 +178,7 @@ export function findPlaces(data, G, space) {
     }
   }
 
-  // ---- Transvahan stops ---------------------------------------------------------------------
+  // ---- shuttle stops -------------------------------------------------------------------------
   const findB = (re) => blds.filter(b => re.test(bname(b)));
   const locate = (def) => {
     if (def.b) { const l = findB(def.b); if (!l.length) return null; return [l.reduce((s, b) => s + b.centroid[0], 0) / l.length, l.reduce((s, b) => s + b.centroid[1], 0) / l.length]; }
@@ -238,7 +212,7 @@ export function findPlaces(data, G, space) {
       s.rx = hit.x; s.ry = hit.y; s.ri = G.edges[hit.e].road; s.dist = hit.d;
     }
   }
-  for (const L of TRANSVAHAN) {
+  for (const L of LINES) {
     const stops = L.stops.map(k => out.stops[k]).filter(s => s && !s.off);
     if (stops.length >= 2) out.lines.push({ id: L.id, stops });
   }
@@ -263,8 +237,8 @@ export function findPlaces(data, G, space) {
     else if (p.kind === 'kiosk') gather(p.at[0], p.at[1], 3, 'chat', { seek: true });
     else if (p.kind === 'bus_stop') gather(p.at[0], p.at[1], 3, 'wait', { seek: true });
     else if (p.kind === 'memorial' && /statue/i.test(p.name || '')) {
-      // the J.N. Tata statue faces the Main Building: visitors stand on that side, looking at it
-      const mb = blds.find(b => /^main building/i.test(b.name || ''));
+      // a statue faces the hero building: visitors stand on that side, looking at it
+      const mb = blds.find(b => b.id === heroId);
       if (mb) { const dx = mb.centroid[0] - p.at[0], dy = mb.centroid[1] - p.at[1], l = Math.hypot(dx, dy) || 1; gather(p.at[0] + (dx / l) * 9, p.at[1] + (dy / l) * 9, 4, 'look', { lookAt: [p.at[0], p.at[1]] }); }
     }
   }
