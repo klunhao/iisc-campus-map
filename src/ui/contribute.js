@@ -29,11 +29,13 @@ export function createContribute({ topics, link: linkTo, repos, pick = null }) {
       h('p', { class: 'contrib-sub' }, place
         ? ['About ', h('b', {}, place.name || place.kindText || 'this place'), '. ', h('button', { class: 'linkish', type: 'button', onclick: () => { place = null; render(); } }, 'Not this place?')]
         : 'The map is built mostly from OpenStreetMap, so it is only as right as that data. Your corrections fix it. What would you like to add?'),
-      h('ul', { class: 'contrib-list' }, topics.map((t) => h('li', {}, pick && t.key === 'place'
-        ? h('button', { class: 'contrib-row', type: 'button', onclick: () => { const p = place; close(); pick(p, t.key); } },
-          h('span', { class: 'contrib-label' }, t.label), h('span', { class: 'contrib-hint' }, place ? `${t.hint}. First, show where it really is on the map` : `${t.hint}. First, mark it on the map`), h('span', { class: 'near-go', html: ICON.pin || ICON.out }))
-        : h('a', { class: 'contrib-row', href: linkTo(place, t.key), target: '_blank', rel: 'noopener' },
-          h('span', { class: 'contrib-label' }, t.label), h('span', { class: 'contrib-hint' }, t.hint), h('span', { class: 'near-go', html: ICON.out }))))),
+      h('ul', { class: 'contrib-list' }, topics.filter((t) => !(place && t.key === 'missing')).map((t) => h('li', {}, pick && t.pin && !place
+        ? h('button', { class: 'contrib-row', type: 'button', onclick: () => { close(); pick(null, t.key); } },
+          h('span', { class: 'contrib-label' }, t.label), h('span', { class: 'contrib-hint' }, `${t.hint}. First, mark it on the map`), h('span', { class: 'near-go', html: ICON.pin }))
+        : [h('a', { class: 'contrib-row', href: linkTo(place, t.key), target: '_blank', rel: 'noopener' },
+          h('span', { class: 'contrib-label' }, t.label), h('span', { class: 'contrib-hint' }, t.hint), h('span', { class: 'near-go', html: ICON.out })),
+          // a place in the wrong spot: show where it really is first
+          pick && place && t.key === 'wrong' ? h('button', { class: 'linkish contrib-spot', type: 'button', onclick: () => { const p = place; close(); pick(p, 'wrong'); } }, 'In the wrong spot? Show where it really is') : null]))),
       foot(repos));
   }
   function open(e = null) { place = e; render(); el.hidden = false; document.body.classList.add('contributing'); }

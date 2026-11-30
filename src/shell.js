@@ -135,7 +135,7 @@ const ui = createUI(elUi, {
     along: (e) => along(index, e, 4),
     photos: (e) => photos.of(e),
     feedback: topics.length ? (e, topic) => feedbackLink(links, e, topic) : null,
-    pinPick: topics.some(t => t.key === 'place') ? (e, topic) => startPinPick(e, topic) : null,
+    pinPick: topics.some(t => t.key === 'missing' || t.key === 'wrong') ? (e, topic) => startPinPick(e, topic) : null,
     topics, repos: links,
     home: () => goHome(),
     north: () => northUp(),
@@ -164,7 +164,7 @@ function nearText(x, y) {
   const d = Math.round(n.d / 5) * 5;
   return d <= 5 && n.e.type === 'building' ? `at ${n.e.name}` : `${d} m from ${n.e.name}`;
 }
-let pinTopic = 'place';
+let pinTopic = 'missing';
 const pinPick = createPinPick({
   root: elUi,
   overlay: () => (state.map ? mapOverlay(state.map, el2d) : null),
@@ -173,7 +173,7 @@ const pinPick = createPinPick({
 });
 plugins.push({ name: 'pinpick', select: () => pinPick.active, hidesCard: () => pinPick.active, escape: () => (pinPick.active ? (pinPick.cancel(), true) : false) });
 async function startPinPick(e, topic) {
-  pinTopic = topic || 'place';
+  pinTopic = topic || 'missing';
   if (state.sel) close({ quiet: true });
   if (state.view !== '2d') await switchView('2d', e?.at ? { focus: e } : {});
   if (!pinPick.start(e)) ui.toast?.('The map is still loading: try again in a moment.');

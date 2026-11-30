@@ -6,7 +6,10 @@
 //                 without a form, each topic opens one of the repo's issue forms (needs an account).
 // A topic with nowhere to go is not offered, and a pack with no links has no "Help make this map".
 export const TOPICS = [
-  { key: 'place', label: "Something's missing or wrong", hint: 'Its name, where it is, what it is', repo: 'repo', template: 'place.yml' },
+  // missing: a pin on the map first (ui/pinpick.js). wrong: straight to the form; a place in the
+  // wrong spot gets a pin too (the card's "In the wrong spot?" link)
+  { key: 'missing', label: "Something's missing", hint: 'A building, shop or place the map does not show', repo: 'repo', template: 'place.yml', pin: true },
+  { key: 'wrong', label: "Something's wrong", hint: 'A wrong name or detail, or something that has closed', repo: 'repo', template: 'place.yml' },
   { key: 'story', label: 'Details or history', hint: 'What happens there, timings, its story', repo: 'repo', template: 'story.yml' },
   { key: 'photo', label: 'A photo', hint: 'Your own, or one already on Wikimedia Commons', repo: 'repo', template: 'photo.yml' },
   // indoor maps are the app's: only a campus that has one asks for them
