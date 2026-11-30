@@ -12,7 +12,7 @@
 //
 // Local frame: origin = world (15, -523), rotated -2.56 deg (u east, v north). Footprint:
 //   main block u -29.1..28.3, v -30.2..28.7; NE block u 15.4..28.3, v 28.7..44.5; court u -16..14.5, v -18.7..1.2
-import { PAT, offsetRing } from './kit.js';
+import { PAT, offsetRing } from '../../../src/world3d/landmarks/kit.js';
 
 export const LIBRARY = { id: 'w37931109', origin: [15, -523], deg: -2.56 };
 

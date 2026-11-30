@@ -1,14 +1,14 @@
 // Buildings (owner: buildings). Every non-landmark building as an illustrated block, exactly on
-// its OSM / Overture footprint, drawn in the style of its IISc generation.
+// its OSM / Overture footprint, drawn in the style of its generation.
 //
-// Generations (buildings/style.js, shared with the 2D map through styleOf(b))
-//   heritage    1910s-50s: cream lime plaster, granite or old brick; red Mangalore-tile hipped or
-//               gabled roofs (one per rectangular wing, so L, T and U plans get crossing roofs);
-//               tall shuttered windows with little sunshades, arched verandas on the larger ones
-//   midcentury  1960s-80s: flat terrace roofs behind a parapet or a deep coloured fascia (sage,
-//               teal, brick red, white); window bands with sunshade ledges and fins, punched
-//               windows in stone (Electrical Engineering) or brick-red panels (Electronic Systems)
-//   modern      2010s on: off-white / pale peach, tall glazing or balconies, lift rooms (solar rows
+// Generations (buildings/style.js decides by rule, shared with the 2D map through styleOf(b))
+//   heritage    old and low: plaster, stone or brick; tiled hipped or gabled roofs (one per
+//               rectangular wing, so L, T and U plans get crossing roofs); tall shuttered
+//               windows with little sunshades, arched verandas on the larger ones
+//   midcentury  the plain block: flat terrace roofs behind a parapet or a deep coloured fascia
+//               (sage, teal, brick red, white); window bands with sunshade ledges and fins,
+//               punched windows in stone, coloured panels where the pack says so
+//   modern      tall or recent: pale walls, tall glazing or balconies, lift rooms (solar rows
 //               only where OSM tags them)
 //   site        building=construction: an earth pad, a pale ground slab, a site cabin
 //   shelter     building=roof: a slab on posts
@@ -72,7 +72,8 @@ export function buildBuildings(data, ctx) {
     accents.forEach((a, i) => { const d = (a.r - c.r) ** 2 + (a.g - c.g) ** 2 + (a.b - c.b) ** 2; if (d < bd) { bd = d; best = i; } });
     return best;
   };
-  const roofTiles = (palette.roofTile && palette.roofTile.length ? palette.roofTile : [palette.roof.academic]).map(C);
+  // pitched roofs lean towards one of the tile colours: the climate's or the pack's, else the palette's
+  const roofTiles = (K.pitched.tiles && K.pitched.tiles.length ? K.pitched.tiles : palette.roofTile && palette.roofTile.length ? palette.roofTile : [palette.roof.academic]).map(C);
 
   // construction: plots inside a mapped landuse=construction area are already fenced by ground.js
   const conAreas = (data.areas || []).filter(a => a.kind === 'construction' && a.ring && a.ring.length > 2);
@@ -116,13 +117,13 @@ export function buildBuildings(data, ctx) {
       }
       W.ringLines(a.ring, slab); W.ringLines(a.ring, slab - th); top = slab;
     } else if (s.roof === 'tile') {
-      // heritage: walls to the eave, a Mangalore-tile roof per wing
+      // pitched: walls to the eave, a tiled roof per wing
       const wings = wingsOf(b);
       nPitched++; if (wings.length > 1) multiWing.push(b.id);
       const rMax = Math.max(...wings.map(w => roofRise(Math.min(w[2] - w[0], w[3] - w[1]))));
       const eave = b.heightSource === 'osm-height' ? Math.max(2.7, a.H - rMax) : Math.max(2.7, a.H - 0.6);
       const lv = Math.max(1, Math.min(a.levels, Math.round(eave / 3.0)));
-      const roofCol = debugGen ? C(s.roofColour) : C(s.roofColour).lerp(roofTiles[Math.floor(rand() * roofTiles.length)], 0.25)
+      const roofCol = debugGen ? C(s.roofColour) : C(s.roofColour).lerp(roofTiles[Math.floor(rand() * roofTiles.length)], s.roofOwn ? 0 : 0.25)
         .offsetHSL((rand() - 0.5) * 0.02, (rand() - 0.5) * 0.06, (rand() - 0.5) * 0.06);
       const fascia = roofCol.clone().lerp(ink, 0.3);
       W.mode(lv, style); W.col(wall); W.walls(a.ring, 0, eave, eave, lv);

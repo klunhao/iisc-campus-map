@@ -31,7 +31,7 @@
 //   centre         u  -7.8..  4.9  v  -8.0.. 8.1  (porch u -6.1..4.9 to v 11.75; rear stair u -7.8..-3.5 to v -10.3)
 //   east wing      u   4.9.. 35.2  v -10.9.. 8.0
 //   east pavilion  u  35.2.. 47.0  v -10.9..10.9
-import { PAT } from './kit.js';
+import { PAT } from '../../../src/world3d/landmarks/kit.js';
 
 export const MAIN = { id: 'w93585381', origin: [162.5, -437], deg: -3.08 };
 

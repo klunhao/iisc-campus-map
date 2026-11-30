@@ -60,8 +60,8 @@ if (only || q.get('ui') === '0') document.body.classList.add('bare');
 // worker as soon as its bytes are in (both views need them), and an address that asks for 3D
 // fetches the world's modules now, while the device is being looked at
 const dataP = fetch(dataUrl).then((r) => { if (!r.ok) throw new Error(`campus.json: HTTP ${r.status}`); return r.arrayBuffer(); });
-const placedP = !only || only.has('nature') ? startPlacement(dataP.then((b) => b.slice(0))) : null;
 const packP = loadPack(packBase);                   // config.json + style.json, small: in parallel with the data
+const placedP = !only || only.has('nature') ? startPlacement(dataP.then((b) => b.slice(0)), packP) : null;   // the planting rules read the pack
 
 // Optional modules, each fetched once (the promise is shared); a failure is reported, not fatal.
 const LAZY = {
@@ -232,8 +232,8 @@ function setCam(cam, v = state.view) {
 }
 // span is measured along the screen height, so a tall phone needs more of it to fit the same width
 const portraitK = () => clamp(innerHeight / Math.max(1, innerWidth), 1, 1.8);
-// Buildings whose front is known (ref/landmarks.md): 3D camera azimuth, 0 = seen from the south, PI = from the north.
-const FRONT = { w93585381: Math.PI - 0.45, w37931109: Math.PI / 2 - 0.35, w103539128: Math.PI - 0.66 };
+// Buildings whose front is known (the pack's style.json camera.fronts): 3D camera azimuth, 0 = seen from the south, PI = from the north.
+const FRONT = pack.style.camera?.fronts || {};
 // a building fills a good part of the screen; a gate, an ATM or a bench is shown with its surroundings
 const camFor = (e) => ({ x: e.at[0], y: e.at[1], span: clamp((e.size || 40) * 2.2, e.type === 'building' ? 150 : 280, 620) * portraitK(), az: FRONT[e.buildingId], focus: true });
 
@@ -278,8 +278,9 @@ function buildWorld() {
     if (!webglOk) throw new Error('no-webgl');
     const mods = await load('world');
     if (!mods) throw new Error('the 3D modules did not load');
-    const [{ createWorld }, { buildGround }, { buildBuildings }, { buildLandmarks, claimedIds }, { buildNature }, { createLabels3D }] = mods;
+    const [{ createWorld }, { buildGround }, { buildBuildings }, { buildLandmarks, claimedIds, loadLandmarks }, { buildNature }, { createLabels3D }] = mods;
     mark('modules');
+    const landmarksP = on('landmarks') ? loadLandmarks() : null;   // the pack's own models, when it has any
     const propsP = on('props') ? load('props') : null;
     const why = qTier ? 'address' : detail !== 'auto' ? 'chosen' : device.reasons.join(', ');
     const world = await createWorld(el3d, data, { tier: startTier, auto: !qTier && detail === 'auto', why });
@@ -289,6 +290,7 @@ function buildWorld() {
     // props draws the gates and the water towers itself, so ground and buildings must know first
     const props = propsP ? await propsP : null;
     const skip = [];
+    await landmarksP;
     try { if (on('landmarks')) skip.push(...claimedIds(data)); } catch (err) { console.error('landmarks claimedIds failed:', err); }
     try { if (props) skip.push(...props.claimedIds(data)); } catch (err) { console.error('props claimedIds failed:', err); }
     world.ctx.skipIds = new Set(skip);

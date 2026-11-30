@@ -4,9 +4,10 @@
 //
 // Trees are painted, not faceted: a crown is a handful of round lobes that face the camera,
 // shaded as one soft volume with a lit side, a half tone and a shade side (geom.js). Each
-// species has its own silhouette, greens and flowers: rain-tree umbrellas and flame-orange
-// gulmohars along the avenues named after them, airy jacarandas, pink tabebuias, ashoka
-// columns, silver oaks, eucalyptus, casuarina, the almond's tiers, and three kinds of palm.
+// species has its own silhouette, greens and flowers: rain-tree umbrellas, flame-orange
+// gulmohars, airy jacarandas, pink tabebuias, narrow columns, spires, eucalyptus, casuarina,
+// the almond's tiers, and three kinds of palm. Which of them a campus gets is decided by rule
+// (nature/species.js: climate, road names, OSM tree tags, the pack's style.json).
 //
 // Draw calls: up to three InstancedMeshes per model (near: full lobes, far: a few big ones,
 // tiny: one or two on a stick), the woods outside the wall included. Each tree is put in one
@@ -22,6 +23,9 @@
 import * as THREE from 'three';
 import { makeGeometries, foliageMaterial, mulberry32 } from './nature/geom.js';
 import { placeNature, SPECIES } from './nature/place.js';
+import { treeRules } from './nature/species.js';
+import { pack } from '../pack.js';
+import { TIERS as DETAIL } from './tier.js';
 import { buildWater, buildFountains, buildBirds, buildPetals } from './nature/extras.js';
 import { buildCanopy } from './nature/canopy.js';
 
@@ -38,6 +42,11 @@ const TIERS = {
   high: { keep: Infinity, k1: 0.015, k2: 0.0075, mid: false, shrubKeep: Infinity, shrubs: 420, birds: true, petals: true, shadowKeep: 1.7, caster: 1, grow: 1 },
 };
 const tierOf = (q) => (TIERS[q] ? q : 'high');
+// The tiers' triangle budgets (CONTRACT.md) were measured with about 15,000 trees. A bigger or
+// leafier campus keeps to them by drawing a share of its unranked trees, evenly thinned, not
+// by spending more: TREE_BUDGET / the number placed (set per build, 1 for a campus under it).
+const TREE_BUDGET = 16000;
+let budgetShare = 1;
 // per model: wind (tip travel in model units, grows with height²), bark colour, double-sided fronds
 const MODEL = {
   rain: { sway: 0.022, bark: 'dark' }, gulmohar: { sway: 0.028, bark: 'bark' }, dome: { sway: 0.03, bark: 'bark' },
@@ -77,7 +86,8 @@ export function buildNature(data, ctx) {
   const shared = { uTime: ctx.uniforms?.uTime || { value: 0 } };
 
   // the forest: placed by the worker main.js started when the data arrived (ctx.naturePlaced),
-  // else here; the same canonical forest either way (place.js APRON_IDS)
+  // else here; the same canonical forest either way (place.js apronIds())
+  const rules = treeRules(data);
   const placed = ctx.naturePlaced?.trees ? ctx.naturePlaced : placeNature(data);
   ctx.naturePlaced = null;
   ctx.natureTrees = placed.trees;          // published for props.js (keeps lamps out from under crowns)
@@ -116,6 +126,7 @@ export function buildNature(data, ctx) {
   // 15% of the rest (low stops two thirds in, at 10%), then every other tree of the unnamed avenues, then the
   // rest, shuffled (medium stops about half way), so each cut is an even thinning
   const trees = placed.trees;
+  budgetShare = Math.min(1, TREE_BUDGET / Math.max(1, trees.length));
   const rand = mulberry32(606);
   for (const t of trees) {
     const r = rand();
@@ -135,7 +146,8 @@ export function buildNature(data, ctx) {
   // --- shrubs, hedges, flower beds -----------------------------------------------------
   const shrubCols = (palette.shrub || ['#7fae6a', '#93bf73', '#6a9c5e']).map((c) => new THREE.Color(c));
   const hedgeCol = new THREE.Color(palette.hedge || shrubCols[0]);
-  const bedCols = ['tabebuia', 'copperpod', 'gulmohar', 'jacaranda'].map(K.bloom).concat([K.white]);
+  const beds = pack.style?.trees?.beds;                        // flower-bed colours: bloom keys
+  const bedCols = (Array.isArray(beds) && beds.length ? beds : ['tabebuia', 'copperpod', 'gulmohar', 'jacaranda']).map(K.bloom).concat([K.white]);
   function shrubColours(s) {
     if (s.kind === 'flower') {
       const f = bedCols[s.tint % bedCols.length];
@@ -161,12 +173,12 @@ export function buildNature(data, ctx) {
   fountains.traverse((o) => { if (o.name === 'fountain-jet') o.userData.shadow = false; });
   group.add(fountains);
 
-  // --- birds: a few kites wheeling high over the old campus and the woods, egrets over water
+  // --- birds: a few kites wheeling high over the heart of the campus and the woods, egrets over water
   const flocks = [];
   const areaOf = (r) => { let a = 0; for (let i = 0; i < r.length; i++) { const p = r[i], q = r[(i + 1) % r.length]; a += p[0] * q[1] - q[0] * p[1]; } return Math.abs(a / 2); };
   const mid = (r) => { let x = 0, y = 0; for (const p of r) { x += p[0]; y += p[1]; } return [x / r.length, y / r.length]; };
   const woods = (data.areas || []).filter((a) => a.kind === 'wood').sort((a, b) => areaOf(b.ring) - areaOf(a.ring));
-  const main = (data.buildings || []).find((b) => /main building|faculty hall/i.test(b.name || ''));
+  const main = (data.buildings || []).find((b) => b.id === pack.config?.hero);
   const mc = main ? main.centroid : [0, 0];
   // (low enough that a view from near the ground sees them against the sky, not the canopy)
   flocks.push({ x: mc[0] - 40, y: mc[1] - 120, radius: 150, height: 85, n: 3, size: 1.25, speed: 8, flap: 0.12 });   // black kites
@@ -182,7 +194,7 @@ export function buildNature(data, ctx) {
   group.add(birds);
 
   // --- falling petals under trees in bloom (high quality only) -------------------------------
-  const bloomers = trees.filter((t) => { const S = SPECIES[t.sp]; return S.bloom && S.bloom !== 'silveroak' && S.bloom !== 'badam' && t.tint2 < S.inBloom && t.src !== 'context' && t.src !== 'wood'; });
+  const bloomers = trees.filter((t) => { const S = SPECIES[t.sp]; return S.bloom && S.petals !== false && t.tint2 < S.inBloom && t.src !== 'context' && t.src !== 'wood'; });
   const petalSrc = bloomers.filter((t, i) => t.pri || i % 3 === 0).slice(0, 320)
     .map((t) => ({ x: t.x, y: t.y, r: t.r, top: t.r * t.h * (G.near[SPECIES[t.sp].model].userData.crownY + 0.3), color: K.bloom(SPECIES[t.sp].bloom), n: 4 }));
   let petals = null;
@@ -280,7 +292,9 @@ export function buildNature(data, ctx) {
     applied = tierOf(q);
     const T = TIERS[applied];
     if (applied === 'low' && !canopy) {
-      const greens = ['rain', 'mahogany', 'neem'].flatMap((k) => K.leaf(k));
+      // in the greens of the three commonest trees of the woods
+      const top = [...rules.wood].sort((a, b) => b[1] - a[1]).slice(0, 3).map((e) => SPECIES[e[0]].leaf);
+      const greens = top.flatMap((k) => K.leaf(k));
       canopy = buildCanopy(THREE, data, { greens, deep: K.deep, sunlit: K.sunlit, material: ctx.material ? ctx.material(null, { vertexColors: true }) : new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: grad }) });
       if (canopy) group.add(canopy);
     }
@@ -351,7 +365,12 @@ function lodSet(group, name, list, cutKey, [nearGeo, farGeo, midGeo, tinyGeo], m
     if (!farOnly[i]) allFar = false;
   }
   const lim = {};                                    // how many of the ordered items each tier draws
-  for (const [tier, T] of Object.entries(TIERS)) { let k = 0; while (k < n && list[k].u < T[cutKey]) k++; lim[tier] = k; }
+  // (the pack's detail block may thin the unranked trees of a tier further: tier.js `trees`)
+  for (const [tier, T] of Object.entries(TIERS)) {
+    const share = cutKey === 'keep' ? (DETAIL[tier]?.trees ?? 1) * budgetShare : 1;
+    const cut = share >= 1 ? T[cutKey] : T[cutKey] > 0 ? Math.min(T[cutKey], 1) * share : T[cutKey] - (1 - share);
+    let k = 0; while (k < n && list[k].u < cut) k++; lim[tier] = k;
+  }
   const mk = (geo, suffix, mat = material) => {
     const m = new THREE.InstancedMesh(geo.clone(), mat, n);
     m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -421,7 +440,7 @@ function fillSet(st, lim, v, lv0) {
     if (lv === 0) put(near, a++, st, i); else if (lv === 1) put(far, b++, st, i);
     else if (tiny) {
       put(tiny, c, st, i);
-      if (v && v.plainTiny && st.acc[i * 4 + 3] > 0 && !st.named[i]) {   // (in flower: its leaf colour instead, but on Gulmohar Marg)
+      if (v && v.plainTiny && st.acc[i * 4 + 3] > 0 && !st.named[i]) {   // (in flower: its leaf colour instead, but on an avenue named after its flowers)
         const A = tiny.geometry.attributes.iAccent.array, o = c * 4;
         A[o] = st.col[i * 3]; A[o + 1] = st.col[i * 3 + 1]; A[o + 2] = st.col[i * 3 + 2]; A[o + 3] = 0;
       }

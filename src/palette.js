@@ -1,4 +1,6 @@
 // Shared palette (owner: look). Every module takes colours from here, never hard-codes.
+// This is the engine's palette; a campus pack's style.json `palette` is merged over it before
+// any view is built (PACKS.md), and the climate picks among its trees and building sets.
 // Hand-painted travel-poster pastels: powder blue sky and water, mint and sage greens,
 // cream paper, terracotta roofs, warm yellow lantern accents.
 // Keys are only ever ADDED; existing keys keep their meaning (values may be tuned).
@@ -41,9 +43,8 @@ export const palette = {
   wallTints: ['#f4e7cf', '#efd9a8', '#f0d2c2', '#dcd8cc'],       // cream, pale ochre, soft pink, pale grey stone
   hoarding: '#9cc4b4', hoardingCap: '#f4efe0', siteSlab: '#e6dccb', siteEarth: '#cdb98f',   // construction sites
   gate: '#b4553f',
-  landmark: { auditoriumWall: '#c2a093' },   // pinkish-brown rough stone (ref/landmarks.md), softened             // gate posts and gate marks (both views)
-  roofTile: ['#c96f53', '#bf6347', '#d27d5f', '#b85a41'],   // Mangalore tile variations
-  stone: '#cbbfae',            // grey granite (Main Building, old blocks)
+  roofTile: ['#c96f53', '#bf6347', '#d27d5f', '#b85a41'],   // clay tile variations
+  stone: '#cbbfae',            // grey granite (old blocks)
   stoneDark: '#a99c8b',
   plaster: '#f4e7cf',          // cream lime plaster
   trim: '#fbf3e2',             // cornices, columns, window surrounds
@@ -91,17 +92,18 @@ export const palette = {
     cloud: { lit: '#fffbf3', shade: '#d9dbea', warm: '#fce9d6' },
   },
 
-  // --- buildings refiner (owner: buildings): the three IISc building generations
-  // (ref/landmarks.md §8), shared by the 3D blocks and, through styleOf(b), the 2D map.
+  // --- buildings refiner (owner: buildings): the three building generations (buildings/style.js),
+  // shared by the 3D blocks and, through styleOf(b), the 2D map. This is the warm tropical set;
+  // the other climate bands change parts of it (style.js CLIMATE), a pack its own (buildings.palette).
   buildingsRefiner: {
-    // 1910s-50s: granite or cream lime plaster (brick on old quarters), red Mangalore-tile roofs
+    // old and low: granite or cream lime plaster (brick on old houses), red clay-tile roofs
     heritage: { walls: ['#f2e3c6', '#e9dcc4', '#d9cfbd', '#efd9b4'], brick: '#c98a70', plinth: '#b3aa9b',
                 frame: '#8c4b40', shutter: '#6f9e80', quoin: '#f6eedd' },
-    // 1960s-80s: flat roofs, cream / pale yellow / buff stone / white rough plaster, coloured fascias
+    // the plain block: flat roofs, cream / pale yellow / buff stone / white rough plaster, coloured fascias
     midcentury: { walls: ['#f1e2bd', '#efe3b0', '#ddd4b6', '#eeeae0', '#f0dcc4'],
                   fascia: { sage: '#93ae79', teal: '#5d9e9a', brick: '#b8604f', white: '#f7f2e6' },
                   sunshade: '#faf5ea', glass: '#7c97a8' },
-    // 2010s on: tall off-white / pale peach blocks, big glazing
+    // tall or recent: off-white / pale peach blocks, big glazing
     modern: { walls: ['#f5f0e7', '#f4dfcc', '#f1e7d8', '#efe4d2'], spandrel: '#e9e1d4', mullion: '#fbf8f1',
               glassTop: '#9fc3d3', glassBot: '#cfe4ea', frame: '#8ea3b3' },
     // warm terraces seen from above: clay-tile washed, sand, lime-white, pale grey (modern)
@@ -109,9 +111,6 @@ export const palette = {
                coping: '#f8f1e2', aoShade: '#b49c88' },
     rooftop: { tankDark: '#646c75', tankLight: '#ece6da', tankBlue: '#7d9fbe', ac: '#dedbd2',
                solar: '#5f7ea3', solarFrame: '#dfe4e8', ohTank: '#ddd5c6' },
-    // photo-backed colour schemes (ref/landmarks.md §7)
-    electrical: { wall: '#dcd5b8', accent: '#4f9696' },     // pale buff stone, teal canopy and bands
-    electronic: { wall: '#efece5', accent: '#ad4f43' },     // white rough plaster, brick-red panels
     // construction sites: concrete frame, plywood formwork, green shade net, site cabin, crane
     site: { concrete: '#ddd7cb', formwork: '#dcb27e', net: '#78a891', scaffold: '#b89270',
             cabin: '#8fb3cf', cabinRoof: '#f1eee6', crane: '#efc04f', craneDark: '#9b7a3a', rebar: '#9a6f5a' },
@@ -135,7 +134,7 @@ export const palette = {
     awnings: ['#c96f53', '#6aa1a7', '#ffca5f', '#7aa3ba', '#e5a2ab'],
   },
 
-  // --- campus life (owner: life): walkers, cyclists, Transvahan e-rickshaws, dogs --------
+  // --- campus life (owner: life): walkers, cyclists, the campus shuttle (an e-rickshaw), dogs --------
   life: {
     skin: ['#e2b48e', '#cc9874', '#b5805d', '#966a4c'],
     hair: ['#3a302c', '#2c2829', '#5e483b', '#aaa39a'],                        // near-black, black, brown, grey
@@ -149,7 +148,7 @@ export const palette = {
     tyre: '#4a4541', spoke: '#d9d2c4', metal: '#bdb6aa', saddle: '#5b473b',
     rickBody: '#f6eedd', rickBand: '#7fb77a', rickFloor: '#8d8578', rickSeat: '#8a5a3c',
     rickGlass: '#bfe0ea', rickLight: '#ffd166', rickPost: '#6b6259',
-    line: { red: '#e8705c', green: '#7fbf73', blue: '#6f9fd8', orange: '#f5a85a', purple: '#a98bd8' },   // Transvahan route-board colours, softened
+    line: { red: '#e8705c', green: '#7fbf73', blue: '#6f9fd8', orange: '#f5a85a', purple: '#a98bd8' },   // shuttle line colours (a pack's line ids), softened
     dog: ['#d8a86e', '#f0e6d2', '#5f5047', '#bb8c5c', '#e3c9a0'],               // tan, white, dark, brown, cream
     dogPatch: ['#f3ead8', '#bb8c5c', '#3f3631', '#e6cfa6', '#8a6a4c'],
     nose: '#3f3631',
@@ -157,7 +156,7 @@ export const palette = {
   },
 
   // --- nature refiner (owner: nature): one set of greens per tree species, their flowers,
-  // bark, and the birds. IISc avenues are named after their trees (ref/landmarks.md §8).
+  // bark, and the birds (nature/species.js says which species a campus gets).
   natureRefiner: {
     leaf: {
       rain: ['#5f9068', '#6a9a6c', '#578a63'],          // rain tree: deep blue-green umbrella
@@ -181,11 +180,31 @@ export const palette = {
       badam: ['#7aae5e', '#84b665'],                    // Indian almond
       kadamba: ['#6c9e5a', '#75a660'],
       palm: ['#86ad5f', '#7ea85a', '#90b466'],
-      tala: ['#6f9463', '#789c66'],                     // palmyra
+      tala: ['#6f9463', '#789c66'],                     // palmyra, fan palms
+      // temperate and cold
+      oak: ['#6f9a5c', '#67925a', '#78a262'],
+      maple: ['#7fae62', '#88b56a', '#76a55c'],
+      plane: ['#8aae66', '#82a660', '#93b56e'],
+      chestnut: ['#6a985a', '#72a060'],
+      beech: ['#7aa860', '#84b068'],
+      linden: ['#82b06a', '#7aa864'],
+      cherry: ['#86b070', '#8eb878'],
+      birch: ['#9cc07c', '#a6c886', '#94b874'],         // light and yellow-green
+      poplar: ['#6f9c62', '#78a468'],
+      pine: ['#5d8a66', '#56826a', '#668f6a'],          // blue-green needles
+      spruce: ['#4f7d62', '#577f5e', '#487560'],        // the darkest
+      // mediterranean and dry
+      olive: ['#94a98a', '#9db292', '#8ba184'],         // grey-green
+      holmOak: ['#587f58', '#60875c'],
+      stonePine: ['#5a8a5c', '#628f60'],
+      cypress: ['#4a7658', '#527e5c'],
+      acacia: ['#93ab68', '#9bb26e'],
+      mesquite: ['#a0b47a', '#98ac72'],
     },
     bloom: {
       gulmohar: '#f2804f', tabebuia: '#f3a9c5', jacaranda: '#a993de', copperpod: '#f2c445', javanica: '#f6c0d0',
       bauhinia: '#de9ccb', kadamba: '#f2b552', silveroak: '#e8c060', badam: '#d27448', parkia: '#d0583f',
+      cherry: '#f6c9d6', magnolia: '#f4dbe2', chestnut: '#f3ecd0', rowan: '#e0795a',
       silver: '#c3d0bb',                                // the pale underside of silver-oak leaves
     },
     sunlit: '#e2eba4',            // the warm light the sunny side of every crown leans towards
@@ -200,35 +219,14 @@ export const palette = {
     line: '#2b63c6', lineDeep: '#1b3f8a', casing: '#fffaf0', glow: '#fffdf4', steps: '#ffb347',
     start: '#2b63c6', end: '#e0503a', pole: '#6b5444', knob: '#ffd166',
   },
-  // --- landmarks refiner (owner: landmarks): colours of the three bespoke models, from their
-  // photos (ref/landmarks.md §1-4). The Main Building is silver-grey granite ("a silver-grey
-  // granite structure roofed with red tiles", IISc history), cooler than every other wall.
-  landmarksRefiner: {
-    granite: '#c9c7c0', graniteLight: '#dedbd3', graniteShade: '#aaa7a0', graniteDeep: '#7f7d78',
-    veranda: '#ebe6da', bell: '#a07c42',
-    mainTile: '#bf6347', mainTile2: '#b85a41', mainTileNew: '#c96f53', mainRidge: '#8f4632',
-    mainFrame: '#7a3328', mainGlass: '#545862', door: '#6f4a33',
-    forecourt: '#d7ae80',   // renders as about #d2a273 under the warm toon light
-    forecourtPave: '#d9d3c4',
-    memorial: '#d9d1bf', memorialShade: '#c2b9a6', bronze: '#4a514a',
-    audStone: '#b0918a', audSlab: '#f3f0e8', audRoof: '#d8d2c6', audRed: '#c8323f', audPave: '#c99a80',
-    audGlass: '#3f4c55', audFrame: '#6c6a66', audCarpet: '#b8333a',
-    libWall: '#efe9b4', libFascia: '#8aa35e', libStone: '#bdb5a8', libJali: '#c3c5bf', libGlass: '#6f8f9c',
-    libGlassDark: '#4f6672', libFin: '#f6f0d6', libLattice: '#e9e6dc', libLetters: '#4a4a48', libRoof: '#d6d0c0',
-    // the swimming pool (ref/photos/commons-IISc_swimming_pool.jpg): turquoise-painted rim, grey
-    // concrete coping, a deck of small pinkish-buff tiles, steel ladders
-    poolRim: '#5fb4c4', poolCoping: '#d8d4ca', poolDeck: '#d4bba5', poolDeckEdge: '#bfa68f', poolRail: '#b9bcbd',
-  },
+  // (a pack's landmark models bring their own colours: style.json palette.landmarksRefiner)
   // --- fixer (critic pass): calmer, paler versions of a few loud colours
   fixer: {
     hoarding: '#c8d9ca',          // construction hoardings: pale mint sheet, not a dark band
     tankDark: '#b9bcbf',          // rooftop water tanks: small pale shapes, not specks of dirt
-    forecourt: '#e3c8a1',         // the Main Building's sand forecourt (photo: #dbba8f to #ddbd96)
-    forecourtKerb: '#cfb38c',     // the laid edge round it
-    audStone: '#bb9d96',          // auditorium stone, a little lighter
   },
   // --- use: buildings by what they are for (the 2D map "by use" and the map key), softened
-  // from the official IISc campus map's key: academic purple, non-academic red, residential
+  // from the keys campus maps print: academic purple, non-academic red, residential
   // brown, auditoriums pink, activities magenta, amenities green, food orange, guest house yellow
   use: {
     academic: '#b4a1d2', office: '#df9484', hall: '#ebb4c4', hostel: '#c99a8c', housing: '#a8887c', food: '#f0b27c',

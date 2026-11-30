@@ -14,7 +14,7 @@
 // its own white fascia. Heights are estimates: low parts 5.8 m, hall 12.4 m.
 //
 // Local frame: world-aligned (u = east, v = north), origin at the building centroid.
-import { PAT, offsetRing } from './kit.js';
+import { PAT, offsetRing } from '../../../src/world3d/landmarks/kit.js';
 
 export const AUDITORIUM = { id: 'w103539128', origin: [262.22, -834.53] };
 

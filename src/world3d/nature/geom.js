@@ -166,7 +166,7 @@ export function makeGeometries() {
   const near = {}, far = {}, mid = {}, farDef = {};   // farDef: (lobe options) => the far model
 
   // RAIN TREE (Samanea saman): a huge umbrella, much wider than tall, on a short trunk that
-  // splits into long sweeping limbs (the tunnels of Gulmohar Marg and the old avenues)
+  // splits into long sweeping limbs (the tunnels of old avenues)
   {
     const b = new Builder(11);
     b.limb(0, 0, 0, 0.03, 0.4, 0.01, 0.085, 0.066, 6);
@@ -322,7 +322,7 @@ export function makeGeometries() {
   // (far and tiny palms: trunks 0.6 as thick and crowns about 1.5x, so a row of them reads as
   // crowns on stems, not a fence of posts)
   far.coconut = palm(112, [[0, 0, 0], [0.12, 2.4, 0.03], [0.34, 4.7, 0.08]], [0.078, 0.06, 0.048], 6, 2.3, 1.0, 0.4, 2, 3);
-  // ROYAL PALM (the drive of the Gymkhana and of gardens): straight smooth grey column, green crownshaft
+  // ROYAL PALM (drives and gardens): straight smooth grey column, green crownshaft
   near.royal = palm(121, [[0, 0, 0], [0, 0.5, 0], [0, 2.6, 0], [0, 4.4, 0]], [0.17, 0.15, 0.14, 0.12], 10, 1.55, 0.75, 0.25, 4, 6,
     (b, t) => { b.limb(t[0], t[1] - 0.02, t[2], t[0], t[1] + 0.7, t[2], 0.115, 0.1, 6, { leaf: true, acc: 0.3 }); t[1] += 0.7; });
   far.royal = palm(122, [[0, 0, 0], [0, 4.4, 0]], [0.096, 0.072], 6, 2.15, 0.8, 0.37, 2, 3,

@@ -1,38 +1,24 @@
-// Landmarks (owner: landmarks): bespoke procedural models of the iconic IISc
-// buildings, each placed on its OSM footprint, modelled from the photos and notes
-// in ref/ (ref/landmarks.md). One merged, vertex-coloured mesh per landmark (one draw
-// call each) plus one for the dressing around the Main Building (J.N. Tata memorial,
-// sand forecourt, araucarias).
+// Landmarks (owner: landmarks): a campus pack's bespoke procedural models of its iconic
+// buildings, each placed on its OSM footprint. The models live in the pack
+// (campuses/<id>/landmarks/, PACKS.md) and are built with the toolkit in landmarks/kit.js; this
+// module loads them (landmarks/load.js), gives them the shared material and places them. One
+// merged, vertex-coloured mesh per landmark (one draw call each). A pack without landmarks
+// gets an empty group: every building is then drawn by the buildings module.
 //
-//   Main Building           w93585381   main-building.js   silver-grey granite, bell turrets, tower, faces north
-//   JRD Tata Library        w37931109   library.js         rubble-stone centre panel, jali wings, sage fascia, court
-//   J.N. Tata Auditorium    w103539128  auditorium.js      NSSC: pink stone, white slab and canopy, raised hall
-//   Swimming Pool (area)    w93585376   pool.js            rim, coping, tiled deck and ladders round the OSM water
-//
-// Other photographed buildings (Electrical Engineering, Electronic Systems Engineering, Signal
-// Processing, Aerospace) are styled one by one by the buildings module (buildings/style.js), so
-// they are not claimed here.
+//   await loadLandmarks()        before the two below (the shell does, once the pack is in)
+//   claimedIds(data)             ids of the buildings the pack's models stand in for
+//   buildLandmarks(data, ctx)    the group
 //
 // Stonework (granite ashlar, rubble, long courses) is painted in the fragment shader from
 // a per-vertex pattern id (see kit.js), and fades out when the blocks get small on screen.
 // Add `&lmdebug=1` to the URL to draw the OSM footprints over the models.
 import { Kit, landmarkColors } from './landmarks/kit.js';
-import { MAIN, buildMainBuilding, buildDressing } from './landmarks/main-building.js';
-import { LIBRARY, buildLibrary } from './landmarks/library.js';
-import { AUDITORIUM, buildAuditorium } from './landmarks/auditorium.js';
-import { POOL, buildPool } from './landmarks/pool.js';
-
-// A landmark is only claimed if the building is still where the model expects it.
-function find(data, def) {
-  const b = data.buildings.find((x) => x.id === def.id);
-  if (!b) return null;
-  return Math.hypot(b.centroid[0] - def.origin[0], b.centroid[1] - def.origin[1]) < 12 ? b : null;
-}
-
-const DEFS = [MAIN, LIBRARY, AUDITORIUM];
+import { loadLandmarks, landmarksNow } from './landmarks/load.js';
+export { loadLandmarks };
 
 export function claimedIds(data) {
-  return DEFS.map((d) => find(data, d)).filter(Boolean).map((b) => b.id);
+  const lm = landmarksNow();
+  return typeof lm.claims === 'function' ? lm.claims(data) || [] : [];
 }
 
 // Stone patterns in object space (the kit builds each landmark in its own local frame).
@@ -138,35 +124,8 @@ export function buildLandmarks(data, ctx) {
   };
   const safely = (name, fn) => { try { fn(); } catch (err) { console.error(`landmark ${name} failed:`, err); } };
 
-  const main = find(data, MAIN);
-  if (main) safely('main building', () => {
-    const k = kit(); buildMainBuilding(k, C);
-    place(k, MAIN.origin, MAIN.deg, main);
-    const d = kit(); buildDressing(d, C, data, localizer(MAIN.origin, MAIN.deg));
-    const m = place(d, MAIN.origin, MAIN.deg, null, 'landmark:main-building-dressing');
-    m.userData.buildingId = undefined;
-  });
-
-  const lib = find(data, LIBRARY);
-  if (lib) safely('library', () => {
-    const k = kit(); buildLibrary(k, C, data, localizer(LIBRARY.origin, LIBRARY.deg));
-    place(k, LIBRARY.origin, LIBRARY.deg, lib);
-  });
-
-  const aud = find(data, AUDITORIUM);
-  if (aud) safely('auditorium', () => {
-    const k = kit(); buildAuditorium(k, C, aud, data, localizer(aud.centroid, 0));
-    place(k, aud.centroid, 0, aud);
-  });
-
-  // the swimming pool is an OSM area (water), not a building: nothing is claimed
-  const pool = (data.areas || []).find((a) => a.id === POOL.id);
-  if (pool && pool.ring.length >= 3) safely('pool', () => {
-    const n = pool.ring.length, c = pool.ring.reduce((s, p) => [s[0] + p[0] / n, s[1] + p[1] / n], [0, 0]);
-    if (Math.hypot(c[0] - POOL.origin[0], c[1] - POOL.origin[1]) > 12) return;
-    const k = kit(); buildPool(k, C, pool.ring.map(localizer(c, 0)));
-    place(k, c, 0, null, 'landmark:swimming-pool');
-  });
-
+  // the pack's models: build(data, tools) makes its kits and places them
+  const lm = landmarksNow();
+  if (typeof lm.build === 'function') safely('models', () => lm.build(data, { kit, place, localizer, safely, colours: C, ctx }));
   return group;
 }

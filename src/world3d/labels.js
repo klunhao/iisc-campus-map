@@ -15,9 +15,11 @@
 //   labels.select(entry | null)  search-index entry: forces its label on, pins non-buildings
 //   labels.hit(clientX, clientY) -> { id, kind } | null   (label under a tap)
 import { palette as P } from '../palette.js';
+import { pack } from '../pack.js';
+import { dropTail, dropHead } from '../map2d/names.js';
 
 const FONT = "'Iowan Old Style','Palatino Linotype',Palatino,'URW Palladio L','Book Antiqua',Georgia,serif";
-const short = (name) => { let s = name.trim().replace(/^Department of /i, ''); if (s.length > 30) s = s.replace(/\s*\([^)]*\)/g, ''); return s.replace(/\s*,\s*IISc$/i, ''); };
+const short = (name) => { let s = name.trim().replace(/^Department of /i, ''); if (s.length > 30) s = s.replace(/\s*\([^)]*\)/g, ''); return dropTail(s); };
 
 function injectStyle() {
   if (document.getElementById('l3d-style')) return;
@@ -44,9 +46,9 @@ function injectStyle() {
   document.head.appendChild(s);
 }
 
-// the Main Building's name stands on its tower, the leader ending on the finial
-// (landmarks/main-building.js: MAIN.origin, the tower at u -0.6 v 1.2, finial 36.2 m)
-const HERO_ID = 'w93585381', HERO_AT = [161.97, -435.77], HERO_H = 36.5;
+// The hero (config.json `hero`) is named largest and always. A name normally stands over its
+// building's roof; style.json `labels.anchors` moves one to a point of a landmark model (the tip
+// of a tower), the leader ending there.
 
 export function createLabels3D(world, data, host) {
   injectStyle();
@@ -113,17 +115,17 @@ export function createLabels3D(world, data, host) {
     }
     return best;
   };
-  const LM = /^(Main Building|JRD Tata Memorial Library|JN Tata Auditorium|Faculty Club|Centenary Visitors House|Main Guest House)$/i;
+  const L = pack.style?.labels || {}, heroId = pack.config?.hero || null;
+  const LM = new Set(L.landmarks3d || L.landmarks || []), always = new Set(L.always3d || []), anchors = L.anchors || {};
   for (const l of data.labels || []) {
     if (!l.text || !Array.isArray(l.at)) continue;
     const pr = l.priority ?? 2;
     if (l.kind === 'area' && l.areaKind === 'gate') continue;     // gates are named from data.pois below
     if (l.kind === 'building') {
-      const b = byB.get(l.id), hero = /^Main Building$/i.test(l.text), site = b?.tags?.building === 'construction';
-      // the Main Building's name stands on its tower's finial, the rest over their roofs
-      const tower = hero && l.id === HERO_ID, at = tower ? HERO_AT : l.at;
-      add({ id: l.id, kind: 'building', text: short(l.text), brief: l.short || b?.short || null, x: at[0], y: at[1], h: tower ? HERO_H : hero ? 37.6 : (site ? 4 : (b?.height || 8)) + 5, pr: hero ? 0 : pr,
-        cls: hero ? 'l3d-lm l3d-hero' : LM.test(l.text) ? 'l3d-lm' : site ? 'l3d-site' : '', always: hero || /Tata Memorial Library/i.test(l.text) });
+      const b = byB.get(l.id), hero = !!l.id && l.id === heroId, site = b?.tags?.building === 'construction';
+      const anchor = anchors[l.id], at = anchor?.at || l.at;
+      add({ id: l.id, kind: 'building', text: short(l.text), brief: l.short || b?.short || null, x: at[0], y: at[1], h: anchor?.h ?? (site ? 4 : (b?.height || 8)) + 5, pr: hero ? 0 : pr,
+        cls: hero ? 'l3d-lm l3d-hero' : LM.has(l.id) ? 'l3d-lm' : site ? 'l3d-site' : '', always: hero || always.has(l.id) });
     } else if (l.kind === 'road') {
       const inside = (data.roads || []).some((r) => r.id === l.id);
       if (!inside && /flyover|underpass|circle/i.test(l.text)) continue;
@@ -139,7 +141,7 @@ export function createLabels3D(world, data, host) {
   for (const p of data.pois || []) {
     if (p.kind !== 'gate' || !p.name) continue;
     const pr = Math.min(3, Math.max(1, p.priority ?? 1));
-    add({ id: p.id, kind: 'poi', text: p.name.replace(/^IISc /i, ''), x: p.at[0], y: p.at[1], h: 6, pr: pr + (p.closed ? 1 : 0), cls: 'l3d-gate' + (p.closed ? ' l3d-closed' : ''), always: pr === 1 && !p.closed });
+    add({ id: p.id, kind: 'poi', text: dropHead(p.name), x: p.at[0], y: p.at[1], h: 6, pr: pr + (p.closed ? 1 : 0), cls: 'l3d-gate' + (p.closed ? ' l3d-closed' : ''), always: pr === 1 && !p.closed });
   }
   items.sort((a, b) => a.pr - b.pr);
 

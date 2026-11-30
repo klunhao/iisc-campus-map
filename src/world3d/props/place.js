@@ -19,22 +19,19 @@
 // Angles: `rot` is the direction of the thing's local +X axis, counter-clockwise from east,
 // in campus metres (x east, y north). Its front (+Z) therefore faces rot - 90 degrees.
 
+import { pack } from '../../pack.js';
+import { dropHead } from '../../map2d/names.js';
+
 const VEHICLE = new Set(['service', 'residential', 'unclassified', 'tertiary', 'secondary', 'primary', 'living_street', 'trunk']);
 const FOOT = new Set(['footway', 'cycleway', 'pedestrian', 'path', 'track', 'bridleway', 'steps', 'corridor']);
 const LAWN = new Set(['garden', 'park', 'grass']);
 const NO_GO = new Set(['water', 'fountain', 'pitch', 'construction', 'playground']);
 const FOOD = new Set(['cafe', 'fast_food', 'restaurant', 'food_court', 'kiosk', 'ice_cream', 'juice']);
 
-// Gate names from the official 2019 campus map index (nos. 169-179) and the Open Day 2026
-// map, with the spot where the mapped road crosses the wall; used only where data/campus.json
-// has no named gate poi within 45 m. Names as the data spells them (2026 names first). No. 178,
-// the NIAS gate, is left out: it is outside the mapped boundary, on NIAS Road, and closed.
-const OFFICIAL_GATES = [
-  ['Main Gate', 18, -725], ['Security Gate', 229, -715], ['D Gate', -315, 375], ['Gymkhana Gate', -337, -554],
-  ['JN Tata Auditorium Gate', 268, -733], ['KV Gate', -468, -246], ['Management Studies Gate', 491, -717],
-  ['Mattikere Road Gate', -458, -247], ['Maramma Circle Gate', 368, -940], ['CVH Gate', 628, 739],
-  ['Substation Gate', 747, -424],
-];
+// Gate names the pack knows from the campus's own maps (style.json props.gates: [name, x, y],
+// the spot where the mapped road crosses the wall); used only where the data has no named gate
+// poi within 45 m.
+const officialGates = () => (pack.style?.props?.gates || []).filter((g) => Array.isArray(g) && g.length >= 3);
 
 const hyp = Math.hypot, TAU = Math.PI * 2;
 const PIER_W = { main: 1.5, gate: 1.1, minor: 0.8 };      // pier widths, as assets.js PIER
@@ -429,8 +426,8 @@ export function* placePropsSteps(data, opts = {}) {
     const pairs = [];
     for (const g of allGates) {
       g.cx = (g.a.x + g.b.x) / 2; g.cy = (g.a.y + g.b.y) / 2;
-      for (const p of gatePois) { const d = Math.min(...g.members.map(m => hyp(m.x - p.at[0], m.y - p.at[1]))); if (d <= 45) pairs.push([d, g, p.name.replace(/^IISc\s+/i, ''), 'osm']); }
-      for (const [name, x, y] of OFFICIAL_GATES) { const d = Math.min(...g.members.map(m => hyp(m.x - x, m.y - y))); if (d <= 45) pairs.push([d + 1000, g, name, 'map']); }
+      for (const p of gatePois) { const d = Math.min(...g.members.map(m => hyp(m.x - p.at[0], m.y - p.at[1]))); if (d <= 45) pairs.push([d, g, dropHead(p.name), 'osm']); }
+      for (const [name, x, y] of officialGates()) { const d = Math.min(...g.members.map(m => hyp(m.x - x, m.y - y))); if (d <= 45) pairs.push([d + 1000, g, name, 'map']); }
     }
     pairs.sort((p, q) => p[0] - q[0]);
     const taken = new Set();
@@ -733,7 +730,7 @@ export function* placePropsSteps(data, opts = {}) {
   {
     const pri = new Map(); for (const l of data.labels || []) if (l.kind === 'building' && l.id) pri.set(l.id, l.priority || 3);
     const kinds = new Set(['academic', 'admin', 'hall', 'amenity']);
-    const list = buildings.filter(b => b.name && (kinds.has(b.kind) || b.short) && !/^main building$/i.test(b.name) && !/construction/i.test(b.tags?.building || ''))
+    const list = buildings.filter(b => b.name && (kinds.has(b.kind) || b.short) && b.id !== pack.config?.hero && !/construction/i.test(b.tags?.building || ''))
       .sort((p, q) => (pri.get(p.id) || 4) - (pri.get(q.id) || 4) || (q.area || 0) - (p.area || 0));
     const placed = new PointGrid(30), max = low ? 36 : 84, seenName = new Set();
     for (const b of list) {

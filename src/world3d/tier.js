@@ -13,20 +13,66 @@
 //   saveSettledTier(tier | null)  scene.js: where the frame-time probe settled (null: forget it)
 //   TIERS[tier]  what the scene does on each tier (see the table below)
 //   tierRank(t)  0 low, 1 medium, 2 high
+//   applyDetail(detail) -> { start, max }   a campus pack's say (style.json `detail`, PACKS.md):
+//     a preset, tier caps and per-tier overrides, checked against closed sets and ranges. The
+//     viewer still chooses Auto / Low / Medium / High; the pack sets what those mean here.
 
-export const TIERS = {
+const BASE = {
   //        pixel ratio cap / floor     shadows: none | static (drawn once) | follow (static over the
   //        whole campus from afar, following the view close in: scene.js fitShadow)
   //        clouds: 'still' = no cloud banks, only the sky's painted clouds; 'drift' = banks drifting
   //        life: share of the campus life out (frame pacing while nothing moves: scene.js)
-  low: { dpr: 1, dprMin: 0.75, shadows: 'none', shadowMap: 1024, outline: false, msaa: 0, clouds: 'still', cloudShade: false, life: 0 },
-  medium: { dpr: 1.5, dprMin: 0.8, shadows: 'static', shadowMap: 2048, outline: true, msaa: 2, clouds: 'drift', cloudShade: true, life: 0.4 },
-  high: { dpr: 2, dprMin: 1, shadows: 'follow', shadowMap: 4096, outline: true, msaa: 4, clouds: 'drift', cloudShade: true, life: 1 },
+  //        trees: share of the tier's unranked trees drawn (nature.js; mapped trees and avenues stay)
+  low: { dpr: 1, dprMin: 0.75, shadows: 'none', shadowMap: 1024, outline: false, msaa: 0, clouds: 'still', cloudShade: false, life: 0, trees: 1 },
+  medium: { dpr: 1.5, dprMin: 0.8, shadows: 'static', shadowMap: 2048, outline: true, msaa: 2, clouds: 'drift', cloudShade: true, life: 0.4, trees: 1 },
+  high: { dpr: 2, dprMin: 1, shadows: 'follow', shadowMap: 4096, outline: true, msaa: 4, clouds: 'drift', cloudShade: true, life: 1, trees: 1 },
 };
 export const TIER_NAMES = ['low', 'medium', 'high'];
+export const TIERS = Object.fromEntries(TIER_NAMES.map((t) => [t, { ...BASE[t] }]));
 export const tierRank = (t) => Math.max(0, TIER_NAMES.indexOf(t));
 export const isTier = (t) => TIER_NAMES.includes(t);
 const capAt = (t, max) => TIER_NAMES[Math.min(tierRank(t), tierRank(max))];
+
+// --- the pack's detail block --------------------------------------------------------------------
+// What a pack may set per tier, and the values each takes. Anything else is ignored: the block
+// is a closed menu, so a script (or a small model) can fill it without breaking a budget.
+const FIELDS = {
+  shadows: ['none', 'static', 'follow'], clouds: ['still', 'drift'], outline: [true, false], cloudShade: [true, false],
+  msaa: [0, 2, 4], shadowMap: [1024, 2048, 4096],
+  dpr: [0.75, 2], dprMin: [0.5, 1], life: [0, 1], trees: [0.2, 1],     // [min, max]
+};
+// balanced: the tiers as they are. performance: each tier a step lighter (for a big campus or
+// an audience on old phones). quality: more life and more of the trees on the middle tier.
+export const DETAIL_PRESETS = {
+  balanced: {},
+  performance: {
+    low: { trees: 0.7 },
+    medium: { shadows: 'none', msaa: 0, dpr: 1.25, life: 0.2, trees: 0.7 },
+    high: { shadows: 'static', shadowMap: 2048, msaa: 2, dpr: 1.5, life: 0.6, trees: 0.8 },
+  },
+  quality: { medium: { msaa: 4, life: 0.7, shadows: 'follow' } },
+};
+function setFields(T, over) {
+  for (const [k, v] of Object.entries(over || {})) {
+    const F = FIELDS[k]; if (!F) continue;
+    if (typeof F[0] === 'number' && F.length === 2 && typeof v === 'number' && !['msaa', 'shadowMap'].includes(k)) T[k] = Math.min(F[1], Math.max(F[0], v));
+    else if (F.includes(v)) T[k] = v;
+  }
+  if (T.dprMin > T.dpr) T.dprMin = T.dpr;
+}
+/** Reset TIERS, then lay the pack's preset and its per-tier overrides over them. -> { start, max } (tier caps) */
+export function applyDetail(detail) {
+  const d = detail && typeof detail === 'object' ? detail : {};
+  const preset = DETAIL_PRESETS[d.preset] || DETAIL_PRESETS.balanced;
+  for (const t of TIER_NAMES) {
+    for (const k of Object.keys(TIERS[t])) delete TIERS[t][k];
+    Object.assign(TIERS[t], BASE[t]);
+    setFields(TIERS[t], preset[t]);
+    setFields(TIERS[t], d.tiers?.[t]);
+  }
+  const max = isTier(d.max) ? d.max : 'high';
+  return { max, start: capAt(isTier(d.start) ? d.start : 'high', max) };
+}
 
 // graphics chips, by their WebGL renderer string (MASKED: the browser hides it)
 const MASKED = /^\s*$|^(webkit webgl|mozilla|webgl|generic|unknown)\b/i;
