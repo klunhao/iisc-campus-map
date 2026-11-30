@@ -42,6 +42,8 @@ import { createUI } from './ui/ui.js';
 import { createPhotos } from './photos.js';
 import { pack, loadPack, mergeInto } from './pack.js';
 import { topicsFor, feedbackLink } from './feedback.js';
+import { createPinPick } from './ui/pinpick.js';
+import { mapOverlay } from './map2d/overlay.js';
 import { detectDevice, isTier, tierRank } from './world3d/tier.js';
 import { startPlacement } from './world3d/nature/place-async.js';
 
@@ -133,6 +135,7 @@ const ui = createUI(elUi, {
     along: (e) => along(index, e, 4),
     photos: (e) => photos.of(e),
     feedback: topics.length ? (e, topic) => feedbackLink(links, e, topic) : null,
+    pinPick: topics.some(t => t.key === 'place') ? (e, topic) => startPinPick(e, topic) : null,
     topics, repos: links,
     home: () => goHome(),
     north: () => northUp(),
@@ -152,6 +155,29 @@ function applyKey() {
   if (state.view === '3d') state.world?.highlight(glow3d());
 }
 ui.setView(state.view);
+
+// ---- "Something's missing or wrong": a pin on the 2D map first, then the form (ui/pinpick.js)
+const toLatLon = (x, y) => { const M = data.meta; return [M.origin.lat + y / M.metresPerDegree.y, M.origin.lon + x / M.metresPerDegree.x]; };
+function nearText(x, y) {
+  const n = nearby(index, { id: null, at: [x, y] }, 1, 400)[0];
+  if (!n) return '';
+  const d = Math.round(n.d / 5) * 5;
+  return d <= 5 && n.e.type === 'building' ? `at ${n.e.name}` : `${d} m from ${n.e.name}`;
+}
+let pinTopic = 'place';
+const pinPick = createPinPick({
+  root: elUi,
+  overlay: () => (state.map ? mapOverlay(state.map, el2d) : null),
+  toLatLon, near: nearText,
+  onDone: (e, pins) => { const u = feedbackLink(links, e, pinTopic, 'map', pins); if (u) window.open(u, '_blank', 'noopener'); },
+});
+plugins.push({ name: 'pinpick', select: () => pinPick.active, hidesCard: () => pinPick.active, escape: () => (pinPick.active ? (pinPick.cancel(), true) : false) });
+async function startPinPick(e, topic) {
+  pinTopic = topic || 'place';
+  if (state.sel) close({ quiet: true });
+  if (state.view !== '2d') await switchView('2d', e?.at ? { focus: e } : {});
+  if (!pinPick.start(e)) ui.toast?.('The map is still loading: try again in a moment.');
+}
 ui.setDetail(detail, startTier);
 if (!webglOk) ui.disable3d(device.webgl ? '3D is off (nowebgl)' : '3D needs WebGL');
 ui.setLoading('Drawing the campus');

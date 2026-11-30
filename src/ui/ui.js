@@ -280,7 +280,7 @@ export function createUI(root, { palette, handlers }) {
     h('p', {}, h('span', { class: 'help-ico', html: keyBtn.innerHTML }), ` ${C.text?.keyHelp || 'The map key: what the colours mean, and every department, residence and place to eat by group.'}`),
     detailRow,
     touch ? null : h('p', { class: 'keys' }, [['/', 'search'], ['Esc', 'back'], ['N', 'north up'], ['H', 'whole campus']].map(([k, t]) => h('span', {}, h('kbd', {}, k), ` ${t}`))),
-    handlers.feedback ? h('p', { class: 'feedback' }, 'Know something the map doesn\'t? ',
+    handlers.feedback ? h('p', { class: 'feedback' }, 'This map is built mostly from OpenStreetMap, so a place can be missing, misplaced or out of date. Seen something wrong? ',
       h('button', { class: 'linkish', type: 'button', 'data-contribute': '', onclick: () => openContribute(null) }, 'Help make this map')) : null,
     h('p', { class: 'credit' }, 'Drawn in code from open map data. ', credit, C.photos ? '. Photos from Wikimedia Commons, credited on each.' : '.'));
   let key = null;
@@ -305,7 +305,7 @@ export function createUI(root, { palette, handlers }) {
   let toastTimer;
 
   // ---------------------------------------------------------------- help make this map (contribute.js)
-  const contribute = handlers.feedback ? createContribute({ topics: handlers.topics || [], repos: handlers.repos || {}, link: (e, t) => handlers.feedback(e, t) }) : null;
+  const contribute = handlers.feedback ? createContribute({ topics: handlers.topics || [], repos: handlers.repos || {}, link: (e, t) => handlers.feedback(e, t), pick: handlers.pinPick || null }) : null;
   function openContribute(e) { if (!contribute) return; setHelp(false); key?.close(); contribute.open(e); }
   // the sticker: an invitation on the bare map (hidden while a card or a panel is up); × puts it
   // away in this browser, the caption's Contribute link stays

@@ -16,7 +16,9 @@ function foot(repos) {
     repos.repo && onGitHub ? [link(`${repos.repo.replace(/\/$/, '')}/blob/main/CONTRIBUTING.md`, 'How to contribute'), '.'] : null);
 }
 
-export function createContribute({ topics, link: linkTo, repos }) {
+// pick(place, topic): when given, "Something's missing or wrong" first asks for a pin on the map
+// (ui/pinpick.js) instead of going straight to the form.
+export function createContribute({ topics, link: linkTo, repos, pick = null }) {
   const el = h('section', { class: 'contribute paper', role: 'dialog', 'aria-label': 'Help make this map', hidden: true });
   let place = null;
 
@@ -26,9 +28,11 @@ export function createContribute({ topics, link: linkTo, repos }) {
       h('h2', { class: 'contrib-title' }, 'Help make this map'),
       h('p', { class: 'contrib-sub' }, place
         ? ['About ', h('b', {}, place.name || place.kindText || 'this place'), '. ', h('button', { class: 'linkish', type: 'button', onclick: () => { place = null; render(); } }, 'Not this place?')]
-        : 'What would you like to add?'),
-      h('ul', { class: 'contrib-list' }, topics.map((t) => h('li', {},
-        h('a', { class: 'contrib-row', href: linkTo(place, t.key), target: '_blank', rel: 'noopener' },
+        : 'The map is built mostly from OpenStreetMap, so it is only as right as that data. Your corrections fix it. What would you like to add?'),
+      h('ul', { class: 'contrib-list' }, topics.map((t) => h('li', {}, pick && t.key === 'place'
+        ? h('button', { class: 'contrib-row', type: 'button', onclick: () => { const p = place; close(); pick(p, t.key); } },
+          h('span', { class: 'contrib-label' }, t.label), h('span', { class: 'contrib-hint' }, place ? `${t.hint}. First, show where it really is on the map` : `${t.hint}. First, mark it on the map`), h('span', { class: 'near-go', html: ICON.pin || ICON.out }))
+        : h('a', { class: 'contrib-row', href: linkTo(place, t.key), target: '_blank', rel: 'noopener' },
           h('span', { class: 'contrib-label' }, t.label), h('span', { class: 'contrib-hint' }, t.hint), h('span', { class: 'near-go', html: ICON.out }))))),
       foot(repos));
   }

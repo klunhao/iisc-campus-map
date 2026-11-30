@@ -4,6 +4,8 @@ Thanks for helping. Two kinds of help, two ways in. This is about the IISc map, 
 
 ## What you know about the campus (no code)
 
+The map is built mostly from OpenStreetMap, so it is only as right as that data: a building may be missing, a shop pinned in the wrong place, or something shown that has since moved. If you know the campus, your correction is the fix.
+
 On the map, tap **Contribute** (bottom left), or **Add details, a photo or a fix** on a place's card. Or open an issue here:
 
 - [Something's missing or wrong](https://github.com/klunhao/iisc-campus-map/issues/new?template=place.yml): its name, where it is, what it is

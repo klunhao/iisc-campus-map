@@ -51,6 +51,7 @@ export const ICON = {
   pencil: S(`<path d="M4 16l1-4 8-8 3 3-8 8-4 1zM11.5 5.5l3 3" ${line}/>`, 16),
   out: S(`<path d="M6 3H3v10h10v-3M9 3h4v4M13 3L7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`, 11, '0 0 16 16'),
   chevron: S(`<path d="M8 5l5 5-5 5" ${line}/>`, 14),
+  pin: S(`<path d="M8 14.5S3.5 9.6 3.5 6.5a4.5 4.5 0 0 1 9 0c0 3.1-4.5 8-4.5 8z" ${line}/><circle cx="8" cy="6.5" r="1.6" fill="currentColor"/>`, 16),
   // walking route: two stops and the way between them
   route: S(`<path d="M5 15.5c3.200 0 2.600-6.500 5.300-8.200 1.700-1.100 3.500-.400 4.700-.300" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-dasharray="0.100 3.100"/><circle cx="5" cy="15.500" r="2" fill="currentColor"/><path d="M15.500 3.200v6.300" stroke="currentColor" stroke-width="1.600" stroke-linecap="round"/><path d="M15.500 3.200l3.200 1.300-3.200 1.300" fill="currentColor" stroke="currentColor" stroke-width="1.200" stroke-linejoin="round"/>`, 16),
   // walk mode: a small person striding

@@ -20,8 +20,24 @@ export function topicsFor(links) {
   return TOPICS.filter((t) => (!t.needs || l[t.needs]) && (l.feedbackForm || l[t.repo]));
 }
 
+// Pins marked on the map (ui/pinpick.js) go with the link: [{ lat, lon, near }]. The form gets them
+// as hidden fields points ("lat,lon; lat,lon"), lat, lon, near, osm (the first pin); an issue form
+// gets them in its text.
+const fix6 = (n) => n.toFixed(6);
+function pinFields(pins) {
+  if (!pins?.length) return null;
+  const [p] = pins;
+  return {
+    points: pins.map(q => `${fix6(q.lat)},${fix6(q.lon)}`).join('; '),
+    lat: fix6(p.lat), lon: fix6(p.lon),
+    near: pins.map((q, i) => (pins.length > 1 ? `${i + 1}: ${q.near || '?'}` : q.near)).filter(Boolean).join('; '),
+    osm: `https://www.openstreetmap.org/?mlat=${fix6(p.lat)}&mlon=${fix6(p.lon)}#map=19/${fix6(p.lat)}/${fix6(p.lon)}`,
+  };
+}
+
 // e: the place it is about, or null; topic: a TOPICS key. null when the topic has no target.
-export function feedbackLink(links, e, topic = 'idea', source = 'map') {
+export function feedbackLink(links, e, topic = 'idea', source = 'map', pins = null) {
+  const pf = pinFields(pins);
   const l = links || {};
   const t = TOPICS.find((x) => x.key === topic) || TOPICS.at(-1);
   const name = e ? e.name || e.kindText || '' : '';
@@ -30,11 +46,14 @@ export function feedbackLink(links, e, topic = 'idea', source = 'map') {
     u.searchParams.set('about', t.label);                 // shown at the top of the form as it is
     if (e) { u.searchParams.set('id', e.id); u.searchParams.set('place', name); }
     u.searchParams.set('source', source);
+    if (pf) for (const [k, v] of Object.entries(pf)) u.searchParams.set(k, v);
     return u.href;
   }
   if (!l[t.repo]) return null;
   const u = new URL(`${l[t.repo].replace(/\/$/, '')}/issues/new`);
   u.searchParams.set('template', t.template);
-  if (e) { u.searchParams.set('title', `${name || 'Place'}: `); u.searchParams.set('place', `${name} (${e.id})`); }
+  const where = pf ? `On the map: ${pf.points}${pf.near ? ` (${pf.near})` : ''}\n${pf.osm}` : '';
+  if (e) { u.searchParams.set('title', `${name || 'Place'}: `); u.searchParams.set('place', [`${name} (${e.id})`, where].filter(Boolean).join('\n')); }
+  else if (where) u.searchParams.set('place', where);
   return u.href;
 }

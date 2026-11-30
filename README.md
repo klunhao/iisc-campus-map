@@ -7,6 +7,7 @@ An illustrated 3D world and 2D map of the [Indian Institute of Science](https://
 ![The campus in 3D](docs/screenshot.jpg)
 
 - Building positions, footprints and names come from OpenStreetMap; landmark buildings (Main Building, JRD Tata Library, …) are modelled from photos.
+- **How accurate it is:** the map is only as right as OpenStreetMap, which has gaps and mistakes on campus (a building not drawn, a shop pinned in the wrong place, something that has since moved). Corrections from people who know the campus are what fix it: report one from the map ("Help make this map") or see [CONTRIBUTING.md](CONTRIBUTING.md). Fixes are kept in `campuses/iisc/overrides.json`, each with its source.
 - Runs on budget phones: three detail tiers (low, medium, high) picked for the device, and the 2D map on devices too weak for 3D.
 - A map key and index in the spirit of the official IISc campus map: buildings coloured by use (departments, offices, hostels, food, …) or by era; tap a category to find all of it on either map; markers for cafes, ATMs, toilets, post, parking; every department, hostel and canteen grouped as the official index groups them.
 - Search, an info card per place, and shareable links (`?b=<building id>`, `?cam=…`).
