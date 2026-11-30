@@ -1,0 +1,9 @@
+{
+  "buildings": {
+    "w253725029": { "kind": "admin", "use": "office", "source": "OSM name \"College van Bestuur\" (Executive Board)" },
+    "w511756730": { "kind": "amenity", "use": "amenity", "source": "OSM name \"Protonenkliniek\" (proton clinic), ref:tudelft=153" },
+    "w253722268": { "kind": "academic", "use": "academic", "source": "OSM name \"Gebouw voor Technische Botanie\" (building for technical botany), ref:tudelft=5;6" },
+    "w238333092": { "kind": "residential", "use": "housing", "source": "OSM tags addr:flats=562-1162, building:levels=16, wikimedia_commons File:Studentenflat.jpg (student flat BalPol 3)" },
+    "w44383240": { "kind": "academic", "use": "academic", "source": "OSM tags amenity=university, ref:tudelft=8, heritage=2 (Ketelhuis, TU Delft building 8)" }
+  }
+}
