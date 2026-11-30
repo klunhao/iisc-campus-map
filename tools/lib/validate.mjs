@@ -52,7 +52,7 @@ const CONFIG = {
   climate: [T.string], hero: [ID], dropFromNames: [T.strings], links: [T.stringMap],
   detail: [T.oneOf(DETAILS)],
 };
-const OSM = { relation: [T.int], way: [T.int], keepTags: [T.strings] };
+const OSM = { relation: [T.int], way: [T.int], keepTags: [T.strings], styleTags: [T.bool] };
 
 export function validateConfig(id, config, errors = []) {
   const file = `campuses/${id}/config.json`;

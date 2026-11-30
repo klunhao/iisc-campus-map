@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import { loadPack, loadHooks, campusRef, readJSON } from './pack.mjs';
 import { onNote, round, r1, same, dist, closed, open, area, ccw, cw, polyArea, centroid, bboxOf, bboxHit, inside, insidePoly, segDist, segX, cleanRing, dpRing, fixRing, fixPoly, joinWays, coveredShare, unionRings, lineLen, pointAlong, labelPoint, cleanLine, clipRingRect } from './geom.mjs';
 import { roadOf, mergeRoads, dpKeep, sharedNodes, components, cutLine } from './roads.mjs';
-import { buildingKind, shortOf, makeLabelText, heightFromLevels, tagHeight, baseLevels, AREA_KIND, pick, TAG_KEEP, useOf } from './classify.mjs';
+import { buildingKind, shortOf, makeLabelText, heightFromLevels, tagHeight, baseLevels, AREA_KIND, pick, TAG_KEEP, STYLE_TAGS, TREE_TAGS, useOf } from './classify.mjs';
 import { sanity, SIZE_BUDGET_KB } from './check.mjs';
 
 // node kinds that are street hardware, not places anyone looks for
@@ -32,7 +32,8 @@ export async function build(id, opts = {}) {
   // what only this campus knows (data.mjs), next to the general rules
   const words = hooks.words || {}, LB = hooks.labels || {};
   const labelText = makeLabelText(config.dropFromNames);
-  const tagKeep = [...TAG_KEEP, ...(config.osm.keepTags || [])];
+  const styleTags = config.osm.styleTags !== false;
+  const tagKeep = [...TAG_KEEP, ...(styleTags ? STYLE_TAGS : []), ...(config.osm.keepTags || [])];
 
   // ---------- projection (local metres, x = east, y = north) ----------
   const campusRel = raw.elements.find(e => e.type === ref.type && e.id === ref.id);
@@ -83,7 +84,7 @@ export async function build(id, opts = {}) {
       continue;
     }
     if (e.type === 'node') {
-      if (t.natural === 'tree') { out.trees.push(P(e)); continue; }
+      if (t.natural === 'tree') { const k = styleTags ? pick(t, TREE_TAGS) : {}; out.trees.push(Object.keys(k).length ? [...P(e), k] : P(e)); continue; }
       if (t.barrier === 'gate') { gateNodes.set(id, { at: P(e), t }); continue; }
       const kind = t.amenity || t.leisure || t.man_made || t.tourism || t.historic || t.highway || t.shop || t.office || null;
       if (kind && !NOT_A_PLACE.test(kind)) out.pois.push({ id, kind, name: t.name || null, at: P(e) });

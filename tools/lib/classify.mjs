@@ -92,6 +92,9 @@ export const AREA_KIND = (t) => {
 };
 export const pick = (t, ks) => { const o = {}; for (const k of ks) if (t[k]) o[k] = t[k]; return o; };
 // OSM tags copied onto a building (config.osm.keepTags adds more, e.g. the name in the local script)
+// what the engine's look rules read (src/world3d/buildings/style.js, nature/species.js); kept unless config osm.styleTags is false
+export const STYLE_TAGS = ['building:colour', 'building:material', 'roof:colour', 'roof:material', 'start_date', 'building:start_date', 'construction_date'];
+export const TREE_TAGS = ['species', 'species:en', 'genus', 'genus:en', 'taxon', 'leaf_type'];
 export const TAG_KEEP = ['building', 'amenity', 'tourism', 'operator', 'addr:housenumber', 'addr:street', 'alt_name', 'short_name', 'website', 'opening_hours', 'wheelchair', 'construction', 'description'];
 // ---------- use ----------
 // What a building is for (the map key's categories), from its name, the places inside it, tags and

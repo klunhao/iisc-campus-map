@@ -180,6 +180,7 @@ The three levels of help, and what each needs from this pipeline:
 | `country` | two capital letters | no | ISO 3166-1 code, from `addr:country`, else the country around the centre |
 | `osm.relation` | whole number | one of the two | the OSM multipolygon relation that is the campus outline |
 | `osm.way` | whole number | one of the two | the same for a campus drawn as one closed way (`meta.osmWay` instead of `meta.osmRelation`) |
+| `osm.styleTags` | boolean | no | default true: keep the OSM tags the look rules read (building and roof colour and material, start date on buildings; species, genus, leaf type on trees, as a third element `[x, y, {tags}]`). IISc sets false: its look is set by hand in style.json, and its data stays as before |
 | `osm.keepTags` | list of strings | no | extra OSM tags copied onto each building's `tags` (IISc: `["name:kn"]`, the name in the local script) |
 | `center` | `{ "lat": number, "lon": number }` | no | centre of the outline's extent, written by `new` |
 | `hero` | building id | no | must be a building in `raw/`; `check` suggests the biggest named building when it is missing |

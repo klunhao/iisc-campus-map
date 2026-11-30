@@ -49,7 +49,7 @@ Helpers on `ctx`: `ctx.to3(x, y, h = 0) → THREE.Vector3`, `ctx.shape(ring, hol
   roads:  [{ id, kind: osm highway value, name|null, width (m), line: [[x,y], ...] }],
   areas:  [{ id, kind: 'grass'|'wood'|'garden'|'park'|'pitch'|'playground'|'water'|'fountain'|'parking'|'construction'|'residential'|'commercial'|'scrub',
              name|null, ring, holes }],
-  trees:  [[x,y], ...],                 // mapped single trees
+  trees:  [[x,y], [x,y,{species,genus,leaf_type...}], ...],  // mapped single trees; OSM tree tags as a 3rd element when the pack keeps them (osm.styleTags)
   pois:   [{ id, kind (amenity/leisure/... value), name|null, at: [x,y] }],
   context: { roads: [...same as roads], areas: [...same as areas] }   // outside the campus
 }

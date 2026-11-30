@@ -6,7 +6,10 @@
   "country": "IN",
   "osm": {
     "relation": 9676004,
-    "keepTags": ["name:kn"]
+    "keepTags": [
+      "name:kn"
+    ],
+    "styleTags": false
   },
   "climate": "tropical-savanna",
   "links": {
