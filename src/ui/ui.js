@@ -20,9 +20,12 @@
 //   ui.setView(v)  ui.setDetail(level, now?)  ui.hintHome(on)  ui.setIndex(index)  ui.setAttribution(text)
 //   ui.setLoading(text, { cover })  ui.toast(text, ms)  ui.disable3d(reason)  ui.focusSearch()
 //   ui.setQuery(text)  ui.closePopups() -> true when one was open  ui.isTyping()
+//   ui.setKey(data, index) -> key        the map key and index panel (key.js) and its round button;
+//                                         handlers group(use) markers(list) colourBy(mode) for it
 import { search, shortName } from './search.js';
 import { h, ICON, compassSvg, homeSvg, glyphSvg, glyphFor, markMatch } from './dom.js';
 import { createCard } from './card.js';
+import { createKey } from './key.js';
 
 export function applyPalette(palette) {
   const s = document.documentElement.style;
@@ -208,7 +211,9 @@ export function createUI(root, { palette, handlers }) {
   const homeBtn = h('button', { class: 'ctl home paper', type: 'button', 'aria-label': 'Whole campus', title: touch ? 'Whole campus' : 'Whole campus (H)', html: homeSvg(P), onclick: () => { hintHome(false); handlers.home?.(); } });
   const helpBtn = h('button', { class: 'ctl help-btn paper', type: 'button', 'aria-label': 'Help and map key', 'aria-expanded': 'false', 'aria-controls': 'help' }, '?');
   // round buttons that plugins add (walk mode, directions) go above the compass
-  const controls = h('div', { class: 'controls' }, compassBtn, h('span', { class: 'ctl-wrap' }, homeHint, homeBtn), helpBtn);
+  const keyBtn = h('button', { class: 'ctl key-btn paper', type: 'button', 'aria-label': 'Map key and index', title: 'Map key and index', 'aria-expanded': 'false', 'aria-controls': 'key', hidden: true,
+    html: '<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><rect x="3" y="4" width="4" height="3" rx=".6" fill="currentColor"/><rect x="3" y="8.5" width="4" height="3" rx=".6" fill="currentColor" opacity=".6"/><rect x="3" y="13" width="4" height="3" rx=".6" fill="currentColor" opacity=".35"/><path d="M9.5 5.5h7.500M9.5 10h7.500M9.5 14.500h7.500" stroke="currentColor" stroke-width="1.600" stroke-linecap="round"/></svg>' });
+  const controls = h('div', { class: 'controls' }, keyBtn, compassBtn, h('span', { class: 'ctl-wrap' }, homeHint, homeBtn), helpBtn);
   const only3dBtns = [];
   // camera azimuth (0 = looking north): the needle turns the other way so it keeps pointing north
   function setCompass(rad) {
@@ -222,21 +227,7 @@ export function createUI(root, { palette, handlers }) {
     if (on) hintTimer = setTimeout(() => { homeHint.hidden = true; }, 4500);
   }
 
-  // ---------------------------------------------------------------- help: how to, map key, detail
-  const R = P.buildingsRefiner || {}, ink = P.outline || '#3d3a35';
-  const key = (shape, c, name, era) => h('li', {}, h('span', { class: 'glyph', html: glyphSvg(shape, { ink, ...c }) }),
-    h('span', { class: 'lg-text' }, h('span', { class: 'lg-name' }, name), era ? h('span', { class: 'lg-era' }, era) : null));
-  // Roofs mean the same in both views: each building is drawn in the style of its generation
-  // (src/world3d/buildings/style.js, which the 2D map uses too).
-  const legend = h('ul', { class: 'legend', 'aria-label': 'Map key' },
-    key('tile', { wall: R.heritage?.walls?.[0] || P.plaster, roof: P.roofTile?.[0] || '#c96f53' }, 'Tiled roof', '1910s–50s style'),
-    key('flat', { wall: R.midcentury?.walls?.[0] || '#f1e2bd', fascia: R.midcentury?.fascia?.teal || '#5d9e9a' }, 'Flat roof', '1960s–80s style'),
-    key('modern', { wall: R.modern?.walls?.[0] || '#f5f0e7', glass: R.modern?.glassTop }, 'Tall block', 'since 2010'),
-    key('site', { roof: P.area?.construction || '#dfe0b4', edge: P.hoarding }, 'Being built'),
-    key('gate', { gate: P.gate }, 'Gate'),
-    key('area', { fill: P.area?.wood || '#8fbf7a' }, 'Woods'),
-    key('area', { fill: P.area?.water || '#8cc9d9' }, 'Water'),
-    key('pin', { fill: P.lantern, paper: P.paper }, 'Selected place'));
+  // ---------------------------------------------------------------- help: how to, detail (the map key has its own panel, key.js)
   // Detail: Auto picks a tier for this device and steps down if frames are slow; Low / Medium /
   // High stick in this browser. The note says what Auto chose.
   const LEVEL = { auto: 'Auto', low: 'Low', medium: 'Medium', high: 'High' };
@@ -258,10 +249,12 @@ export function createUI(root, { palette, handlers }) {
     howTo,
     h('p', {}, `${touch ? 'Tap' : 'Click'} a building or a name to see what it is.`),
     walkHelp,
-    legend,
+    h('p', {}, h('span', { class: 'help-ico', html: keyBtn.innerHTML }), ' The map key: what the colours mean, and every department, hostel and canteen by group.'),
     detailRow,
     touch ? null : h('p', { class: 'keys' }, [['/', 'search'], ['Esc', 'back'], ['N', 'north up'], ['H', 'whole campus']].map(([k, t]) => h('span', {}, h('kbd', {}, k), ` ${t}`))),
     h('p', { class: 'credit' }, 'Drawn in code from open map data. ', credit));
+  let key = null;
+  keyBtn.addEventListener('click', () => { if (!key) return; key.toggle(); keyBtn.setAttribute('aria-expanded', String(key.isOpen)); root.classList.toggle('has-key', key.isOpen); if (key.isOpen) setHelp(false); });
   const setHelp = (open) => { help.hidden = !open; helpBtn.setAttribute('aria-expanded', String(open)); root.classList.toggle('has-help', open); };
   helpBtn.addEventListener('click', (ev) => { ev.stopPropagation(); setHelp(help.hidden); });
   document.addEventListener('pointerdown', (ev) => { if (!help.hidden && !help.contains(ev.target) && !helpBtn.contains(ev.target)) setHelp(false); });
@@ -292,7 +285,7 @@ export function createUI(root, { palette, handlers }) {
     showCard,
     addControl({ name, icon = '', label = name, onClick, only3d = false, help = '' }) {
       const b = h('button', { class: `ctl ${name}-btn paper`, type: 'button', 'aria-label': label, title: label, html: ICON[icon] || icon, onclick: () => onClick?.() });
-      controls.insertBefore(b, compassBtn);
+      controls.insertBefore(b, keyBtn);
       if (only3d) { only3dBtns.push(b); b.hidden = view !== '3d' || !can3d; }
       if (help) { walkHelp.hidden = false; walkHelp.append(h('span', { class: 'help-ico', html: ICON[icon] || icon }), ` ${help} `); }
       return b;
@@ -315,7 +308,7 @@ export function createUI(root, { palette, handlers }) {
       }
       // an open floor plan (src/floors): a column on the right, or a sheet at the bottom on phones
       let rr = 0;
-      const fp = root.querySelector(':scope > .fl-panel')?.getBoundingClientRect();
+      const fp = root.querySelector(':scope > .fl-panel, :scope > .key-panel:not([hidden])')?.getBoundingClientRect();
       if (fp && fp.width && fp.height) {
         if (fp.width > W * 0.6) b = Math.max(b, Math.min(H * 0.7, H - fp.top + 8));
         else if (fp.left > W / 2) rr = Math.min(W * 0.5, W - fp.left + 10);
@@ -324,6 +317,14 @@ export function createUI(root, { palette, handlers }) {
     },
     setAttribution(text) { if (text) credit.textContent = text; },
     setIndex(ix) { index = ix || index; },
+    setKey(data, ix) {
+      key?.el.remove();
+      key = createKey({ data, index: ix, palette: P, handlers: { ...handlers, closed: () => { keyBtn.setAttribute('aria-expanded', 'false'); root.classList.remove('has-key'); } } });
+      root.insertBefore(key.el, controls);
+      keyBtn.hidden = false;
+      return key;
+    },
+    get key() { return key; },
     setCompass,
     setView(v) {
       view = v;
@@ -355,6 +356,7 @@ export function createUI(root, { palette, handlers }) {
     closePopups() {
       let was = false;
       if (!help.hidden) { setHelp(false); was = true; }
+      if (key?.isOpen) { key.close(); was = true; }
       if (!list.hidden) { closeResults(); input.blur(); was = true; }
       return was;
     },

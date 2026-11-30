@@ -3,6 +3,8 @@
 //   const map = createMap2D(container, data)
 //   map.flyTo(x, y, zoom, { duration })   zoom = px per metre (values above 12 are read as web-map zoom levels)
 //   map.highlight(id | null)   outline a building and force its name on
+//   map.highlightGroup(ids | null)  a category from the map key: the rest veiled, these outlined
+//   map.colourBy('era' | 'use')     buildings in their generation's colours, or by what they are for
 //   map.on('select', fn)       fn(id | null) on click / tap: a building, or a place whose pictogram was tapped
 //   map.on('move', fn)         fn({ x, y, zoom }) whenever the view changes (every frame of a gesture)
 //   map.resize(), map.fit(), map.view() / getView(), map.pin(at | null), map.stats(), map.drawn (Promise)
@@ -188,6 +190,13 @@ export function createMap2D(container, data) {
   const hoverPath = el('path', { fill: P.paper, 'fill-opacity': 0.22, 'fill-rule': 'evenodd', stroke: P.paper, 'stroke-width': 1.6, 'stroke-linejoin': 'round', 'vector-effect': nss, d: '' }, gWorld);
   const hlGlow = el('path', { fill: 'none', stroke: P.highlight, 'stroke-opacity': 0.45, 'stroke-width': 8, 'stroke-linejoin': 'round', 'vector-effect': nss, d: '' }, gWorld);
   const hlPath = el('path', { fill: P.highlight, 'fill-opacity': 0.15, 'fill-rule': 'evenodd', stroke: P.outline, 'stroke-width': 2.2, 'stroke-linejoin': 'round', 'vector-effect': nss, d: '' }, gWorld);
+  // a category from the map key: everything else under a paper veil, its buildings outlined
+  const veilPath = el('path', { fill: P.paper, 'fill-opacity': 0.6, 'fill-rule': 'evenodd', d: '' }, gWorld);
+  const groupPath = el('path', { fill: 'none', stroke: P.outline, 'stroke-width': 1.7, 'stroke-linejoin': 'round', 'vector-effect': nss, d: '' }, gWorld);
+  gWorld.insertBefore(veilPath, hoverPath); gWorld.insertBefore(groupPath, hoverPath);
+  let groupIds = null, colourMode = 'era', marks = [];
+  const gMarks = el('g', { class: 'm2d-mark' }, gOver);  // the map key's places, under the names
+  gOver.insertBefore(gMarks, gLabels);
   let pinEl = null, pinAt = null;
 
   // ---------- painting ----------
@@ -220,7 +229,8 @@ export function createMap2D(container, data) {
     show(S);
   }
   function show(S) {
-    if (R !== S) { R.c.style.visibility = 'hidden'; S.c.style.visibility = 'visible'; R = S; }
+    if (R !== S) R.c.style.visibility = 'hidden';
+    S.c.style.visibility = 'visible'; R = S;            // (also the first time: R starts as the far slot, hidden)
     placeRasters();
   }
   // the whole map at about overview resolution, once, under the main picture
@@ -296,6 +306,7 @@ export function createMap2D(container, data) {
       scaleText.textContent = m >= 1000 ? m / 1000 + ' km' : m + ' m';
     }
     if (pinEl && pinAt) pinEl.setAttribute('transform', `translate(${f1(pinAt[0] * k)} ${f1(-pinAt[1] * k)})`);
+    for (const m of marks) m.el.setAttribute('transform', `translate(${f1(m.x * k)} ${f1(-m.y * k)})`);
     // a GPU canvas is painted after this task: its cost shows as the delay of the next frame
     if (perf.gap) { perf.gap = false; perf.cost = Math.max(perf.lastMs, t - perf.lastAt - 17); }
     // mid-gesture repaints: often when painting is cheap, now and then when the picture has
@@ -469,6 +480,25 @@ export function createMap2D(container, data) {
     layoutLabels(); labelsRest = !moving();
   }
 
+  function highlightGroup(ids) {
+    groupIds = Array.isArray(ids) && ids.length ? ids.filter((id) => byId.has(id)) : null;
+    if (!built) return;
+    if (!groupIds) { veilPath.setAttribute('d', ''); groupPath.setAttribute('d', ''); return; }
+    const rings = groupIds.map((id) => ringPath(byId.get(id).footprint)).join('');
+    const [x0, y0, x1, y1] = [bb[0] - 4000, bb[1] - 4000, bb[2] + 4000, bb[3] + 4000];
+    veilPath.setAttribute('d', `M${x0} ${y0}H${x1}V${y1}H${x0}Z` + rings);
+    groupPath.setAttribute('d', rings);
+  }
+  function applyColour() { for (const L of scene?.layers || []) if (L.group === 'use') L.off = colourMode !== 'use'; }
+  function colourBy(mode) {
+    colourMode = mode === 'use' ? 'use' : 'era';
+    if (!scene) return;
+    applyColour();
+    for (const s of Object.values(slots)) s.ok = false;
+    B.ok = false;
+    paintMain(); schedule();
+  }
+
   // ---------- picking ----------
   function buildingAt(x, y) {
     for (let i = data.buildings.length - 1; i >= 0; i--) {
@@ -601,7 +631,20 @@ export function createMap2D(container, data) {
 
   // ---------- api ----------
   const api = {
-    flyTo, highlight, resize, fit,
+    flyTo, highlight, highlightGroup, colourBy, resize, fit,
+    // the map key's places: [{ id, at: [x, y], icon: svg }] or null; a round marker on each
+    markers(list) {
+      gMarks.replaceChildren();
+      marks = (list || []).map((q) => {
+        const g = el('g', null, gMarks);
+        el('circle', { r: 11, fill: P.paper, stroke: P.outline, 'stroke-width': 1.3 }, g);
+        const ico = el('g', { transform: 'translate(-8 -8)', color: P.outline }, g);
+        ico.innerHTML = q.icon || '';
+        g.setAttribute('transform', `translate(${f1(q.at[0] * view.k)} ${f1(-q.at[1] * view.k)})`);
+        return { el: g, x: q.at[0], y: q.at[1] };
+      });
+    },
+    get colourMode() { return colourMode; },
     // a lantern-yellow pin for a selection that is not a building (gate, ATM, road, garden)
     pin(at) {
       pinAt = Array.isArray(at) ? at : null;
@@ -650,6 +693,7 @@ export function createMap2D(container, data) {
     api.treeCount = planted.trees.length; api.treesFrom = planted.from;
     const t2 = now();
     scene = buildWorld(data, { trees: planted.trees, species: planted.species, kit, quality });
+    applyColour();
     const t3 = now();
     labels = createLabels({ data, layer: gLabels, byId, landmarkIds });
     labels.build();
@@ -659,6 +703,7 @@ export function createMap2D(container, data) {
     if (W && H) {
       if (pendingFly) { const a = pendingFly; pendingFly = null; flyTo(a[0], a[1], a[2], { ...a[3], duration: 0 }); }
       if (selected) highlight(selected);
+      if (groupIds) highlightGroup(groupIds);
       if (raf) { cancelAnimationFrame(raf); raf = 0; }
       frame(); rest();
     }

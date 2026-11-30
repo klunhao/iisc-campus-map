@@ -227,4 +227,11 @@ export const palette = {
     forecourtKerb: '#cfb38c',     // the laid edge round it
     audStone: '#bb9d96',          // auditorium stone, a little lighter
   },
+  // --- use: buildings by what they are for (the 2D map "by use" and the map key), softened
+  // from the official IISc campus map's key: academic purple, non-academic red, residential
+  // brown, auditoriums pink, activities magenta, amenities green, food orange, guest house yellow
+  use: {
+    academic: '#b4a1d2', office: '#df9484', hall: '#ebb4c4', hostel: '#c99a8c', housing: '#a8887c', food: '#f0b27c',
+    amenity: '#bdd486', bank: '#efe2a2', guest: '#ecd585', club: '#cf8db0', sports: '#93c7d8', other: '#e2d8c6',
+  },
 };

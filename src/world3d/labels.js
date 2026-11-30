@@ -146,6 +146,7 @@ export function createLabels3D(world, data, host) {
   const pin = document.createElement('div'); pin.className = 'l3d-pin';
   pin.innerHTML = `<svg viewBox="0 0 26 34" width="26" height="34"><path d="M13 33C13 33 2 19.500 2 12a11 11 0 0 1 22 0c0 7.500-11 21-11 21z" fill="${P.lantern || '#ffd166'}" stroke="${P.outline}" stroke-width="1.6" stroke-linejoin="round"/><circle cx="13" cy="12" r="3.6" fill="${P.paper}" stroke="${P.outline}" stroke-width="1.4"/></svg>`;
   layer.appendChild(pin);
+  let marks = [];                                       // the map key's places: [{ el, x, y }]
   let pinAt = null, forced = null, extra = null, dirty = true, stale = false, odd = false, lastCut = null;
   const v = new THREE.Vector3(), placed = [], cand = [], last = new Float64Array(10);
   const byRank = (a, b) => a.rank - b.rank;
@@ -247,6 +248,12 @@ export function createLabels3D(world, data, host) {
       pin.style.opacity = ok ? '1' : '0';
       if (ok) pin.style.transform = `translate(${Math.round((v.x * 0.5 + 0.5) * W)}px,${Math.round((-v.y * 0.5 + 0.5) * H)}px)`;
     } else pin.style.opacity = '0';
+    for (const m of marks) {
+      v.set(m.x, 2, -m.y).project(cam);
+      const ok = v.z < 1 && v.z > -1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
+      m.el.style.opacity = ok ? '1' : '0';
+      if (ok) m.el.style.transform = `translate(${Math.round((v.x * 0.5 + 0.5) * W)}px,${Math.round((-v.y * 0.5 + 0.5) * H)}px)`;
+    }
   }
 
   return {
@@ -272,5 +279,15 @@ export function createLabels3D(world, data, host) {
       return null;
     },
     refresh() { dirty = true; },
+    // the map key's places: [{ id, at: [x, y], icon: svg }] or null
+    markers(list) {
+      for (const m of marks) m.el.remove();
+      marks = (list || []).map((q) => {
+        const el = document.createElement('div'); el.className = 'l3d-mark'; el.innerHTML = q.icon || ''; el.style.opacity = '0';
+        layer.appendChild(el);
+        return { el, x: q.at[0], y: q.at[1] };
+      });
+      dirty = true;
+    },
   };
 }

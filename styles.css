@@ -205,3 +205,40 @@ body.bare #view2d .m2d-tools { bottom: 36px; }
   .card, .lanterns i, .ctl-hint { animation: none; }
   .loader, .controls, .card { transition: none; }
 }
+
+/* ---- the map key and index (src/ui/key.js): a column on the right, a sheet on phones ---- */
+.key-panel { position: absolute; z-index: 3; top: calc(var(--gap) + var(--safe-t) + 58px); right: calc(var(--gap) + 56px); bottom: calc(var(--gap) + var(--safe-b)); width: min(330px, calc(100% - 2 * var(--gap))); display: flex; flex-direction: column; box-sizing: border-box; padding: 8px 6px 6px 12px; font-size: 13px; animation: hint-in .2s ease-out; }
+.key-panel[hidden] { display: none; }
+.key-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 0 6px 0; border-bottom: 1.5px dashed var(--line); }
+.key-tabs { display: flex; gap: 14px; }
+.key-tabbtn { padding: 4px 0; border: 0; border-bottom: 2px solid transparent; background: none; font: 600 11px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); cursor: pointer; }
+.key-tabbtn[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.key-close { width: 28px; height: 28px; }
+.key-body { overflow-y: auto; padding: 8px 6px 4px 0; overscroll-behavior: contain; }
+.key-colour { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.key-label { font: 600 10.5px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
+.key-note { margin: 6px 0 2px; font: italic 400 12px/1.3 var(--serif); color: var(--ink-soft); }
+.key-h { margin: 12px 0 4px; font: 600 10.5px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
+.key-rows, .key-list { list-style: none; margin: 0; padding: 0; }
+.key-rows[hidden], .key-list[hidden], .key-tab[hidden] { display: none; }
+.key-row { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 32px; padding: 3px 6px; border: 0; border-radius: 8px 7px 9px 7px; background: none; font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
+.key-row:hover { background: var(--paper-deep); }
+.key-row.on { background: color-mix(in srgb, var(--lantern) 40%, var(--paper)); box-shadow: inset 0 0 0 1.2px var(--ink); }
+.key-sw { flex: none; width: 18px; height: 13px; border: 1.2px solid var(--ink); border-radius: 3px 2px 3px 2px; }
+.key-ico { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border: 1.2px solid var(--ink); border-radius: 50%; background: var(--paper); }
+.key-name { flex: 1; min-width: 0; line-height: 1.2; }
+.key-sub { display: block; font-size: 11px; color: var(--ink-soft); }
+.key-count { font: 500 11.5px/1 var(--sans); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.key-era { display: flex; align-items: center; gap: 9px; min-height: 30px; padding: 2px 6px; }
+.key-entry { display: block; width: 100%; padding: 4px 6px 4px 33px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 12.5px; line-height: 1.25; color: var(--ink); text-align: left; cursor: pointer; }
+.key-entry:hover { background: var(--paper-deep); }
+.key-entry.sub { padding-left: 45px; font-size: 12px; color: var(--ink-soft); }
+.idx-sec .key-entry { padding-left: 6px; } .idx-sec .key-entry.sub { padding-left: 18px; }
+.idx-dh { margin: 8px 0 2px 6px; font: italic 400 13px/1.2 var(--serif); color: var(--ink); }
+/* markers for the key's places (2D: SVG in the map; 3D: over the canvas) */
+.l3d-mark, .m2d-mark { pointer-events: none; }
+.l3d-mark { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 22px; height: 22px; margin: -11px 0 0 -11px; border: 1.3px solid var(--ink); border-radius: 50%; background: var(--paper); color: var(--ink); box-shadow: 1.5px 2px 0 rgba(61,58,53,.22); will-change: transform; }
+@media (max-width: 640px) {
+  .key-panel { top: auto; left: 8px; right: 8px; bottom: calc(8px + var(--safe-b)); width: auto; height: min(62vh, 520px); padding: 10px 6px 6px 12px; border-radius: 16px 14px 12px 11px; }
+  #ui.has-key .controls { visibility: hidden; }
+}

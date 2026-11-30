@@ -25,7 +25,7 @@ const LIB_COURT = 'w700172523';
 const AUD_HALL = [[282.0, -879.7], [294.9, -866.0], [303.4, -856.5], [292.9, -846.0], [283.7, -835.6], [259.6, -859.8]];
 const LIGHT = [-Math.SQRT1_2, Math.SQRT1_2];          // plan light from the north-west, as the shadows fall
 const SECTIONS = ['ctxAreas', 'ctxTrees', 'ctxRoads', 'fade', 'ground', 'landuse', 'roads', 'pool', 'wall', 'treeShadow', 'crowns', 'treeDetail',
-  'bShadow', 'walls', 'roofs', 'roofDetail', 'landmarks', 'gates'];
+  'bShadow', 'walls', 'roofs', 'roofDetail', 'landmarks', 'useTint', 'gates'];
 
 export function buildWorld(data, { trees = [], species = {}, kit = null, quality = 'high' } = {}) {
   const S = Object.fromEntries(SECTIONS.map((s) => [s, []]));
@@ -366,6 +366,15 @@ export function buildWorld(data, { trees = [], species = {}, kit = null, quality
   for (const p of data.pois || []) if (p.kind === 'gate') addCircle(gates, p.at[0], p.at[1], 1);
 
   for (const s of SECTIONS) for (const L of S[s]) L.sec = s;
+  // ------------------------------------------------------------------ by use (the map key)
+  // flat colours over the roofs, one per use; off until the map is set to colour by use
+  const useM = new Map();
+  const useLayer = (c) => { let L = useM.get(c); if (!L) { L = layer(S.useTint, { fill: c, fillAlpha: 0.92, stroke: mix(c, ink, 0.5), width: thin(0.95, 0.9), rule: 'evenodd', group: 'use', off: true }); useM.set(c, L); } return L; };
+  for (const b of data.buildings) {
+    if (!b.footprint || b.footprint.length < 3) continue;
+    addRing(useLayer(P.use?.[b.use] || P.use?.other || paper), b.footprint, b.holes);
+  }
+
   return { layers: SECTIONS.flatMap((s) => S[s]), stats };
 }
 

@@ -584,6 +584,57 @@ for (const b of out.buildings) {
   if (b.tags.building === 'construction') b.construction = true;   // a site, not a finished block
 }
 
+// ---------- use: what a building is for, the categories of the official IISc map's index ----------
+// The 2019 map (iisc.ac.in, ref/maps.md) numbers its places in groups; a building carrying
+// map2019 numbers takes the group most of its numbers are in (ties: the first number). Academic
+// numbers also give the division. Others go by name, tags and kind. An override's `use` wins.
+const USE_RANGES = [   // [from, to, use, division]
+  [1, 8, 'academic', 'Biological Sciences'], [9, 14, 'academic', 'Chemical Sciences'], [15, 18, 'academic', 'Electrical Sciences'],
+  [19, 29, 'academic', 'Interdisciplinary Research'], [30, 40, 'academic', 'Mechanical Sciences'], [41, 46, 'academic', 'Physical and Mathematical Sciences'],
+  [47, 53, 'office'], [54, 80, 'academic', 'Centres, labs and facilities'], [81, 91, 'hall'], [92, 100, 'office'], [101, 120, 'hostel'],
+  [121, 126, 'club'], [127, 136, 'amenity'], [137, 139, 'bank'], [140, 149, 'food'], [150, 157, 'sports'], [158, 163, 'guest'], [164, 166, 'housing'],
+];
+const OFFICE_2019 = new Set([55, 58, 59, 71, 72, 75, 80]);   // offices among the centres and labs
+function use2019(n) {
+  if (OFFICE_2019.has(n)) return { use: 'office' };
+  for (const [a, z, use, division] of USE_RANGES) if (n >= a && n <= z) return { use, division };
+  return null;
+}
+function useOf(b) {
+  const nums = (b.map2019 || []).map(Number).filter(Number.isFinite);
+  if (nums.length) {
+    const hits = nums.map(use2019).filter(Boolean), count = new Map();
+    for (const h of hits) count.set(h.use, (count.get(h.use) || 0) + 1);
+    let best = null;
+    for (const h of hits) if (!best || count.get(h.use) > count.get(best.use)) best = h;
+    if (best) {
+      const divs = hits.filter(h => h.use === best.use && h.division).map(h => h.division);
+      return { use: best.use, division: divs[0] || null };
+    }
+  }
+  const n = `${b.name || ''} ${(b.places || []).join(' ')}`.toLowerCase(), t = b.tags || {}, am = t.amenity || '';
+  if (/canteen|\bmess\b|cafe|coffee|restaurant|food|nesara|prakruti|nisarga|sarvam|snack|juice|bakery/.test(n) || /^(restaurant|fast_food|food_court|cafe)$/.test(am)) return { use: 'food' };
+  if (/\bbank\b|\batm\b/.test(n) || /^(bank|atm)$/.test(am)) return { use: 'bank' };
+  if (/guest house|visitors house|visitors' house/.test(n) || /guest_house|hotel/.test(t.tourism || '')) return { use: 'guest' };
+  if (/\bclub\b|gymkhana|students' council|student council|alumni|amenities cent/.test(n)) return { use: 'club' };
+  if (/hostel|\bblock\b|ashwini|bharani|krithika|mrigasira|rohini|married apartments|studio apartments/.test(n) || t.building === 'dormitory') return { use: 'hostel' };
+  if (/stadium|swimming|pavilion|sports|court\b/.test(n) || t.leisure === 'sports_centre') return { use: 'sports' };
+  switch (b.kind) {
+    case 'academic': return { use: 'academic' };
+    case 'hall': return { use: 'hall' };
+    case 'admin': return { use: 'office' };
+    case 'amenity': return { use: 'amenity' };
+    case 'residential': return { use: 'housing' };
+    default: return { use: 'other' };
+  }
+}
+for (const b of out.buildings) {
+  if (b.use) continue;                                   // set by an override
+  const u = useOf(b);
+  b.use = u.use;
+  if (u.division) b.division = u.division;
+}
+
 // ---------- roads ----------
 for (const r of rawRoads) r.line = cleanLine(r.line);
 rawRoads = rawRoads.filter(r => r.line.length > 1);

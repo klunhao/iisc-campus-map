@@ -1,5 +1,5 @@
 {
-  "_about": "Hand-checked corrections applied by tools/build-data.mjs on top of OSM + Overture. buildings: patches by id (depts/places/aliases replace the computed lists; addDepts/addPlaces/addAliases add to them; map2019 = numbers of the 2019 official IISc map index placed on this footprint, kept as history). merge: Overture pieces of one roof joined into one footprint. annex: small detached sheds of a complex. remove: footprints dropped. gates: every entrance on the campus edge, named from the official maps, most important first (unnamed side gates, minor:true, are written to data.minorGates instead of pois). pois: places from the 2019 map index that have no footprint (approximate spots). poiPatches: extra names for OSM points. labels: extra or corrected map labels. Sources: 2019 official map = iisc.ac.in/wp-content/uploads/2019/03/IISc-Map-2019.pdf (ref/photos/map-iisc2019-page1-full.jpg, position fit in ref/maps.md); Open Day 2026 map = btech-ug.iisc.ac.in/images/map_final_2026.jpg (ref/photos/maps-local/btech-openday-map-2026.jpg).",
+  "_about": "Hand-checked corrections applied by tools/build-data.mjs on top of OSM + Overture. buildings: patches by id (depts/places/aliases replace the computed lists; addDepts/addPlaces/addAliases add to them; map2019 = numbers of the 2019 official IISc map index placed on this footprint, kept as history). merge: Overture pieces of one roof joined into one footprint. annex: small detached sheds of a complex. remove: footprints dropped. gates: every entrance on the campus edge, named from the official maps, most important first (unnamed side gates, minor:true, are written to data.minorGates instead of pois). pois: places from the 2019 map index that have no footprint (approximate spots). poiPatches: extra names for OSM points. labels: extra or corrected map labels. use (on a building): its category on the map key, when the one worked out from map2019 numbers or the name is wrong. Sources: 2019 official map = iisc.ac.in/wp-content/uploads/2019/03/IISc-Map-2019.pdf (ref/photos/map-iisc2019-page1-full.jpg, position fit in ref/maps.md); Open Day 2026 map = btech-ug.iisc.ac.in/images/map_final_2026.jpg (ref/photos/maps-local/btech-openday-map-2026.jpg).",
   "buildings": {
     "w93585381": {
       "kind": "admin", "levels": 2, "height": 11,
@@ -9,7 +9,7 @@
       "aliases": ["Tower Building", "IISc Main Building", "Administrative Building", "Central Office"],
       "map2019": [84, 98, 100]
     },
-    "w37931109": {
+    "w37931109": { "use": "academic",
       "kind": "academic", "levels": 3, "height": 12.5,
       "note": "JRD Tata Memorial Library (map no. 52): three storeys, flat roof with a deep green fascia.",
       "source": "photo ref/photos/commons-Library_building_at_IISC_Bangalore.jpg (storeys counted)",
@@ -112,12 +112,12 @@
       "short": "CHEP",
       "map2019": [41, 45]
     },
-    "w346811783": {
+    "w346811783": { "use": "office",
       "note": "2019 official map no. 123 = IISc Alumni Association on this footprint; OSM has POIs for both the Alumni Association and the Office of International Relations within 10 m.",
       "source": "2019 official map (position match) + OSM POIs",
       "map2019": [123]
     },
-    "w1117442650": {
+    "w1117442650": { "use": "amenity",
       "note": "2019 official map nos. 53 (Office of Development and Alumni Affairs) and 72 (Office of International Relations) were here; OSM now tags it Little Elly (preschool). Kept the OSM name as the newer one.",
       "source": "2019 official map (position match)",
       "map2019": [53]

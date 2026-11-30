@@ -35,7 +35,7 @@
 // Outlines: a cheap screen-space ink pass draws soft brown lines at depth steps and creases
 //   of everything that writes depth. Nothing to do per mesh. Sub-metre bumps get no line.
 // Picking / highlight: set mesh.userData.buildingId (or .buildingIds[instanceId] on an
-//   InstancedMesh, or buildingId on a parent Group). highlight(id) glows all of them.
+//   InstancedMesh, or buildingId on a parent Group). highlight(id | [ids]) glows all of them.
 // Ground layers: Y = 0 is the ground. ground.js draws its flat fills between Y 0.02 and
 //   0.2 without depth; put anything of yours at Y >= 0.25 or give it real height.
 // ---------------------------------------------------------------------------------------
@@ -657,34 +657,38 @@ export async function createWorld(container, data, opts = {}) {
     requestAnimationFrame(() => { hoverQueued = false; el.style.cursor = pick(x, y) ? 'pointer' : 'grab'; });
   });
 
-  let highlightId = null, highlightDirty = false;
-  const fallbackGeo = new Map();
+  let highlightIds = [], highlightDirty = false;    // one building, or a whole category from the map key
+  const fallbackGeo = new Map(), byIdB = new Map((data.buildings || []).map((b) => [b.id, b]));
   function rebuildHighlight() {
     highlightDirty = false;
     if (!post) return;
     post.mscene.clear();
     post.mat.uniforms.uMaskOn.value = 0;
-    if (!highlightId) return;
+    if (!highlightIds.length) return;
     if (sceneDirty) reindex();
-    const items = idIndex.get(highlightId) || [];
     const m4 = new THREE.Matrix4();
-    for (const { mesh, instanceId } of items) {
-      const p = new THREE.Mesh(mesh.geometry, post.mmat);
-      mesh.updateWorldMatrix(true, false);
-      p.matrixAutoUpdate = false; p.matrix.copy(mesh.matrixWorld);
-      if (instanceId != null) { mesh.getMatrixAt(instanceId, m4); p.matrix.multiply(m4); }
-      p.matrixWorld.copy(p.matrix); p.frustumCulled = false;
-      post.mscene.add(p);
-    }
-    if (!items.length) {                                 // not in the scene (merged, or a stub): glow the OSM footprint
-      const b = data.buildings?.find(x => x.id === highlightId);
-      if (!b) return;
-      if (!fallbackGeo.has(b.id)) {
-        const g = new THREE.ExtrudeGeometry(ctx.shape(b.footprint, b.holes || []), { depth: Math.max(3, b.height || 6), bevelEnabled: false });
-        g.rotateX(-Math.PI / 2); fallbackGeo.set(b.id, g);
+    let any = false;
+    for (const id of highlightIds) {
+      const items = idIndex.get(id) || [];
+      for (const { mesh, instanceId } of items) {
+        const p = new THREE.Mesh(mesh.geometry, post.mmat);
+        mesh.updateWorldMatrix(true, false);
+        p.matrixAutoUpdate = false; p.matrix.copy(mesh.matrixWorld);
+        if (instanceId != null) { mesh.getMatrixAt(instanceId, m4); p.matrix.multiply(m4); }
+        p.matrixWorld.copy(p.matrix); p.frustumCulled = false;
+        post.mscene.add(p); any = true;
       }
-      const p = new THREE.Mesh(fallbackGeo.get(b.id), post.mmat); p.frustumCulled = false; post.mscene.add(p);
+      if (!items.length) {                               // not in the scene (merged, or a stub): glow the OSM footprint
+        const b = byIdB.get(id);
+        if (!b) continue;
+        if (!fallbackGeo.has(b.id)) {
+          const g = new THREE.ExtrudeGeometry(ctx.shape(b.footprint, b.holes || []), { depth: Math.max(3, b.height || 6), bevelEnabled: false });
+          g.rotateX(-Math.PI / 2); fallbackGeo.set(b.id, g);
+        }
+        const p = new THREE.Mesh(fallbackGeo.get(b.id), post.mmat); p.frustumCulled = false; post.mscene.add(p); any = true;
+      }
     }
+    if (!any) return;
     post.mat.uniforms.uMaskOn.value = 1;
   }
 
@@ -803,7 +807,7 @@ export async function createWorld(container, data, opts = {}) {
     clouds.mat.uniforms.uOpacity.value = cOp * cOp * (3 - 2 * cOp); clouds.mesh.visible = cOp > 0.01 && T.clouds === 'drift';
     if (clouds.mesh.visible) clouds.place(t);
     fitShadow(c0);
-    const hl = highlightDirty || (highlightId && sceneDirty);
+    const hl = highlightDirty || (highlightIds.length && sceneDirty);
     if (hl) rebuildHighlight();
     // anything moving keeps the full frame rate (see the pacing above)
     const cp = camera.position;
@@ -899,7 +903,7 @@ export async function createWorld(container, data, opts = {}) {
     onFrame: (fn) => frameFns.push(fn),
     flyTo,
     preset: (name, o = {}) => { const s = preset(name); flyTo(s.x, s.y, { dist: s.dist, azimuth: s.az, polar: s.pol, ...o }); },
-    highlight: (id) => { highlightId = id || null; highlightDirty = true; pace.touch(); },
+    highlight: (id) => { highlightIds = Array.isArray(id) ? id.filter(Boolean) : id ? [id] : []; highlightDirty = true; pace.touch(); },
     // setQuality(tier, why?): set the tier now. setAuto(on, tier?): let the probe and the pixel
     // ratio scaling run (from `tier`), or stop them (the Detail control's Low / Medium / High)
     setQuality,

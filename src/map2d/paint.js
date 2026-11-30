@@ -14,7 +14,8 @@
 // Layer options: fill, stroke, fillAlpha, strokeAlpha, rule ('nonzero' | 'evenodd'),
 // width (m or k => m), dash (k => [on, off] in m), cap, join, minK / maxK (zoom range, px per m),
 // draw (g, k, rect) for a custom painter, pad (m added to every chunk box when culling),
-// cell (chunk size in m: bigger for many tiny shapes, fewer draw calls when zoomed out).
+// cell (chunk size in m: bigger for many tiny shapes, fewer draw calls when zoomed out),
+// off (true: skipped; group names a set of layers switched together, e.g. 'use').
 
 const CELL = 200;
 const NO_DASH = [];
@@ -108,7 +109,7 @@ export function addShape(L, x, y, bb, fn) {
 export function paint(g, layers, k, rect) {
   let calls = 0;
   for (const L of layers) {
-    if (k < L.minK || k >= L.maxK || !L.n && !L.draw) continue;
+    if (L.off || k < L.minK || k >= L.maxK || !L.n && !L.draw) continue;
     if (L.draw) { L.draw(g, k, rect); calls++; continue; }
     const w = L.stroke ? (typeof L.width === 'function' ? L.width(k) : L.width) : 0;
     const pad = w / 2 + L.pad;

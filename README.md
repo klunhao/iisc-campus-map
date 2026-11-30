@@ -8,6 +8,7 @@ An illustrated 3D world and 2D map of the [Indian Institute of Science](https://
 
 - Building positions, footprints and names come from OpenStreetMap; landmark buildings (Main Building, JRD Tata Library, …) are modelled from photos.
 - Runs on budget phones: three detail tiers (low, medium, high) picked for the device, and the 2D map on devices too weak for 3D.
+- A map key and index in the spirit of the official IISc campus map: buildings coloured by use (departments, offices, hostels, food, …) or by era; tap a category to find all of it on either map; markers for cafes, ATMs, toilets, post, parking; every department, hostel and canteen grouped as the official index groups them.
 - Search, an info card per place, and shareable links (`?b=<building id>`, `?cam=…`).
 
 Walking directions, walk mode and floor plans are in a separate repo, [iisc-campus-app](https://github.com/klunhao/iisc-campus-app), which builds on this one.

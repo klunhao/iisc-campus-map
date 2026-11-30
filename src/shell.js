@@ -77,7 +77,7 @@ if (q.get('view') === '3d' && !q.has('nowebgl')) load('world');
 // ---- the device and the detail tier ----
 const device = detectDevice();
 const webglOk = device.webgl && !q.has('nowebgl');
-const DETAIL_KEY = 'campus-map.detail';
+const DETAIL_KEY = 'campus-map.detail', COLOUR_KEY = 'campus-map.colour';
 let detail = 'auto';
 try { detail = localStorage.getItem(DETAIL_KEY) || 'auto'; } catch {}
 if (detail !== 'auto' && !isTier(detail)) detail = 'auto';
@@ -89,6 +89,7 @@ const viewParam = q.get('view');
 // a drag or a zoom clears it. atHome: the camera has not moved since the last trip home.
 const state = {
   view: viewParam === '2d' || viewParam === '3d' ? viewParam : webglOk && (!device.weak || only) ? '3d' : '2d',   // a module test (&only=) is a 3D test
+  key: { colour: 'use', group: null, ids: null, markers: null },   // the map key: 2D colours, a highlighted use, place markers
   sel: null, world: null, map: null, camDirty: false, lastCam: null, back: null, atHome: false, life: null, extras: null, labels: null,
 };
 const pending = {};                                  // view → promise while it is being built
@@ -119,8 +120,19 @@ const ui = createUI(elUi, {
     north: () => northUp(),
     center: () => { const c = getCam(); return c ? [c.x, c.y] : null; },
     detail: (lv) => setDetail(lv),
+    // the map key (src/ui/key.js)
+    colourBy: (m) => { state.key.colour = m; try { localStorage.setItem(COLOUR_KEY, m); } catch {} state.map?.colourBy(m); },
+    group: (use) => { state.key.group = use || null; state.key.ids = use ? data.buildings.filter((b) => b.use === use).map((b) => b.id) : null; applyKey(); },
+    markers: (list) => { state.key.markers = list || null; applyKey(); },
   },
 });
+try { const c = localStorage.getItem(COLOUR_KEY); if (c === 'use' || c === 'era') state.key.colour = c; } catch {}
+function applyKey() {
+  state.map?.highlightGroup(state.key.ids);
+  state.map?.markers(state.key.markers);
+  state.labels?.markers(state.key.markers);
+  if (state.view === '3d') state.world?.highlight(glow3d());
+}
 ui.setView(state.view);
 ui.setDetail(detail, startTier);
 if (!webglOk) ui.disable3d(device.webgl ? '3D is off (nowebgl)' : '3D needs WebGL');
@@ -138,6 +150,7 @@ window.campus = data;
 const locate = makeLocator(data);
 const index = buildIndex(data);
 ui.setIndex(index);
+ui.setKey(data, index).setColour(state.key.colour);
 ui.setAttribution(data.meta?.attribution);
 
 // ---- camera: one shape for both views: centre (campus metres) + span (metres of ground across the screen height) ----
@@ -298,6 +311,7 @@ function buildWorld() {
     // names over the 3D world; a tap on a name selects it like a tap on the building
     const labels = only ? null : createLabels3D(world, data, el3d);
     state.labels = labels; window.labels3d = labels;
+    labels?.markers(state.key.markers);
     if (labels) world.onFrame(() => { if (!busy()) labels.update(); });
     // compass: camera azimuth straight from the camera (no allocation per frame)
     const cp = world.camera.position, tg = world.controls.target;
@@ -319,6 +333,7 @@ function buildMap() {
     window.map2d = map;
     map.on('select', (id) => { const e = id ? index.byId.get(id) || null : null; if (e) select(e); else if (state.sel) close({ quiet: true }); });
     state.map = map;
+    map.colourBy(state.key.colour); map.highlightGroup(state.key.ids); map.markers(state.key.markers);
     await map.drawn;
     mark('map');
     return map;
@@ -450,8 +465,9 @@ function reveal(e) {
   }
   state.camDirty = true; state.atHome = false;
 }
-// the 3D selection glow, unless a plugin has it off (a floors cutaway, walk mode)
-const glow3d = () => (some('noGlow') ? null : state.sel?.buildingId || null);
+// the 3D selection glow (the selected building, else the use chosen in the map key), unless a
+// plugin has it off (a floors cutaway, walk mode)
+const glow3d = () => (some('noGlow') ? null : state.sel?.buildingId || state.key.ids || null);
 function select(entry, { fly = false } = {}) {
   if (some('select', entry || null)) return;         // a plugin took this tap (e.g. picking a point)
   state.sel = entry || null;
