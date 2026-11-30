@@ -1,19 +1,33 @@
 // OpenStreetMap through the public Overpass API: the queries a pack needs and a polite client
 // (one request at a time, a pause between requests, waits when the server says it is busy).
-const ENDPOINTS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+// the main public server first, then mirrors; it is often overloaded (502, or no answer at all), so a
+// failed request moves on to the next server rather than waiting on the same one
+const ENDPOINTS = ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
 const USER_AGENT = 'campus-map-engine';   // says what the client is; never who runs it
 const PAUSE_MS = 3000, TRIES = 5;
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 let lastDone = 0;
 
+// Once per run: ask each server's status page (10 s each) and put the ones that answer first, so
+// a server that is down costs seconds, not a 4-minute timeout per try.
+let order = null;
+async function servers(log) {
+  if (order) return order;
+  const up = await Promise.all(ENDPOINTS.map(u => fetch(u.replace(/interpreter$/, 'status'), { signal: AbortSignal.timeout(10000), headers: { 'User-Agent': USER_AGENT } }).then(r => r.ok, () => false)));
+  order = [...ENDPOINTS.filter((_, i) => up[i]), ...ENDPOINTS.filter((_, i) => !up[i])];
+  if (!up[0]) log(`  ${new URL(ENDPOINTS[0]).host} is not answering; using ${up.some(Boolean) ? new URL(order[0]).host : 'whichever server answers first'}`);
+  return order;
+}
+
 // Run one query; -> the response text (Overpass JSON, as sent). Throws after TRIES failures.
 export async function overpass(query, { log = () => {} } = {}) {
   let wait = 0, why = '';
+  const list = await servers(log);
   for (let i = 0; i < TRIES; i++) {
     const idle = Date.now() - lastDone; if (lastDone && idle < PAUSE_MS) await sleep(PAUSE_MS - idle);
     if (wait) { log(`  ${why}: waiting ${Math.round(wait / 1000)} s`); await sleep(wait); }
-    const url = ENDPOINTS[i < 3 ? 0 : 1];   // the second server only after the first failed three times
+    const url = list[i % list.length];   // each try on the next server
     try {
       const res = await fetch(url, { signal: AbortSignal.timeout(240000), method: 'POST', headers: { 'User-Agent': USER_AGENT, 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent(query) });
       lastDone = Date.now();
