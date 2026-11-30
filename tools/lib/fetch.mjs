@@ -18,7 +18,8 @@ const center = (b) => ({ lat: +((b.minlat + b.maxlat) / 2).toFixed(6), lon: +((b
 // single point has no outline, so it is listed as one that cannot become a pack yet.
 const KINDS = /^(university|college|research_institute)$/;
 async function nominatim(name) {
-  const url = `https://nominatim.openstreetmap.org/search?${new URLSearchParams({ q: name, format: 'jsonv2', limit: '25', extratags: '1' })}`;
+  // commas dropped: Nominatim reads "University of California, Berkeley" as an address in the town of Berkeley
+  const url = `https://nominatim.openstreetmap.org/search?${new URLSearchParams({ q: name.replace(/,/g, ' '), format: 'jsonv2', limit: '25', extratags: '1' })}`;
   const res = await fetch(url, { signal: AbortSignal.timeout(30000), headers: { 'User-Agent': 'campus-map-engine', 'Accept-Language': 'en' } });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return (await res.json()).filter(r => r.category === 'amenity' && KINDS.test(r.type)).map(r => {
