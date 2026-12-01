@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:transparent}svg{display:block}</style>
+<body><script>
+// The app icon, drawn at ?s=<px>; &m=1 maskable (full square, art inside the safe zone). tools/pwa.mjs renders it.
+const q = new URLSearchParams(location.search), S = +q.get('s') || 512, M = q.get('m') === '1';
+const k = M ? 0.66 : 0.86;
+document.body.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${S}" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="${M ? 0 : 7}" fill="#f3ead8"/>
+  <g transform="translate(16 16.6) scale(${k}) translate(-16 -16)" stroke="#3d3a35" stroke-width="1.3" stroke-linejoin="round">
+    <path d="M2.5 27.5h27" fill="none" stroke-linecap="round"/>
+    <path d="M5 27.5V16h22v11.5z" fill="#f2d3b3"/>
+    <path d="M3.2 16.2L16 10.2l12.8 6z" fill="#c96f53"/>
+    <path d="M13.4 12V5.2h5.2V12" fill="#f2d3b3"/>
+    <path d="M12.8 5.4L16 2.4l3.2 3z" fill="#c96f53"/>
+    <g fill="#ffd98a" stroke-width="0.9"><rect x="7.4" y="19.2" width="2.6" height="3.4" rx=".4"/><rect x="11.6" y="19.2" width="2.6" height="3.4" rx=".4"/><rect x="17.8" y="19.2" width="2.6" height="3.4" rx=".4"/><rect x="22" y="19.2" width="2.6" height="3.4" rx=".4"/><path d="M14.8 27.5v-3.6a1.2 1.2 0 0 1 2.4 0v3.6" fill="#8a5a3c"/></g>
+  </g></svg>`;
+window.__ready = true;
+</script>

@@ -5,7 +5,8 @@ set -e
 OUT=${1:-_site}
 rm -rf "$OUT"
 mkdir -p "$OUT/node_modules/three/build" "$OUT/node_modules/three/examples/jsm/controls" "$OUT/node_modules/three/examples/jsm/utils"
-cp index.html styles.css "$OUT/"
+cp index.html styles.css sw.js manifest.webmanifest "$OUT/"
+cp -R icons "$OUT/"
 cp -R src "$OUT/"
 cp -R campuses "$OUT/"
 rm -rf "$OUT"/campuses/*/raw

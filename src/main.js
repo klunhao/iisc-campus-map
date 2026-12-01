@@ -13,3 +13,10 @@ const { startCampusMap } = await import('./shell.js');
 const plugins = [];
 if (new URLSearchParams(location.search).has('changes')) try { plugins.push((await import('../dev/changes.js')).changesPlugin()); } catch { /* published copy: no dev tools */ }
 startCampusMap({ pack, plugins });
+// installable and offline (sw.js): on the published site and on this machine, not in other folders
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  const keep = () => navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({
+    keep: performance.getEntriesByType('resource').map((e) => e.name).filter((u) => u.startsWith(location.origin) && !u.includes('/dev/')) }));
+  const go = () => navigator.serviceWorker.register('sw.js').then(() => setTimeout(keep, 4000)).catch(() => {});
+  if (document.readyState === 'complete') go(); else addEventListener('load', go);
+}

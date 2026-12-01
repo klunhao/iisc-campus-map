@@ -1,6 +1,6 @@
 // Headless screenshot + console-error check for any page in this repo.
 //
-//   node tools/shot.mjs <page-path-with-query> [out.png] [--w=1400] [--h=900] [--wait=8000] [--mobile] [--eval="js"] [--now]
+//   node tools/shot.mjs <page-path-with-query> [out.png] [--w=1400] [--h=900] [--wait=8000] [--mobile] [--eval="js"] [--now] [--transparent]
 //   (3D at 3 pm at the campus unless the query has time=HH:MM; --now: the real time)
 //   e.g. node tools/shot.mjs "index.html?view=3d" .shots/3d.png
 //
@@ -69,6 +69,7 @@ const send = (method, params = {}) => new Promise(r => { const i = ++id; pending
 await send('Runtime.enable'); await send('Log.enable'); await send('Page.enable');
 await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: flags.mobile ? 2 : 1, mobile: !!flags.mobile });
 if (flags.mobile) await send('Emulation.setTouchEmulationEnabled', { enabled: true });
+if (flags.transparent) await send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });   // e.g. app icons
 if (flags.cpu) await send('Emulation.setCPUThrottlingRate', { rate: Number(flags.cpu) }); // e.g. --cpu=4 ≈ budget phone
 await send('Page.navigate', { url });
 const t0 = Date.now(); let ready = false;
