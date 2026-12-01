@@ -1,0 +1,18 @@
+{
+  "id": "iit-delhi",
+  "name": "Indian Institute of Technology Delhi",
+  "short": "IIT Delhi;IITD",
+  "city": "National Capital Territory of Delhi",
+  "country": "IN",
+  "osm": {
+    "way": 283148869
+  },
+  "center": {
+    "lat": 28.544866,
+    "lon": 77.189777
+  },
+  "hero": "w44408525",
+  "dropFromNames": [
+    "IIT Delhi;IITD"
+  ]
+}
