@@ -303,29 +303,40 @@ body.night .frame::after { box-shadow: 0 0 0 7px #0a1026; border-color: #2a3358;
 .dial.dragging .wheel { cursor: grabbing; }
 .wheel-disc { position: absolute; inset: 0; border-radius: 50%; background: var(--paper); rotate: var(--rot, 0deg); transition: rotate .18s ease-out;
   box-shadow: 0 0 0 1.5px var(--ink), 0 3px 12px rgb(0 0 0 / .3); }
-.dial.dragging .wheel-disc { transition: none; }
+.dial.dragging .wheel-disc, .wheel-disc.free { transition: none; }
 .wheel-band { position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(#0a1026, #bfe2ec);
   -webkit-mask: radial-gradient(circle, transparent 63px, #000 63.5px); mask: radial-gradient(circle, transparent 63px, #000 63.5px); }
 .wheel:focus-visible .wheel-disc { box-shadow: 0 0 0 1.5px var(--ink), 0 0 0 4px var(--lantern); }
 .wheel-deco i, .wheel-now { position: absolute; translate: -50% -50%; display: grid; place-items: center; font-style: normal; }
 .wheel-deco .upright { rotate: calc(var(--rot, 0deg) * -1); transition: rotate .18s ease-out; }
-.dial.dragging .wheel-deco .upright { transition: none; }
-.wheel-tick { width: 1.5px; height: 4px; background: var(--ink-soft); border-radius: 1px; }
-.wheel-tick.big { height: 7px; width: 2px; background: var(--ink); }
-.wheel-label { font: 600 10px/1 var(--sans); letter-spacing: .02em; color: var(--ink-soft); }
+.dial.dragging .wheel-deco .upright, .wheel-disc.free .upright { transition: none; }
+.wheel-tick { width: 1.5px; height: 4px; background: rgb(255 255 255 / .75); border-radius: 1px; box-shadow: 0 0 0 .5px rgb(0 0 0 / .3); }
+.wheel-tick.big { height: 7px; width: 2px; }
+/* the middle: the campus under the sky of the time shown */
+.wheel-scene { position: absolute; inset: 30px; border-radius: 50%; overflow: hidden; pointer-events: none; box-shadow: 0 0 0 1.5px var(--ink), inset 0 4px 10px rgb(0 0 0 / .18);
+  background: radial-gradient(90% 70% at 30% 72%, color-mix(in srgb, var(--sky, #bfe2ec) 72%, #fff3d6), var(--sky, #bfe2ec) 75%); transition: background .25s; }
+.scene-art { position: absolute; inset: 0; }
+.dial-wheel.left .scene-art { scale: -1 1; }
+.scene-star { fill: #f6e7b0; opacity: var(--stars, 0); transition: opacity .3s; }
+.scene-ground { fill: color-mix(in srgb, var(--ink) 55%, #6f8f5c); }
+.wheel-scene.dark .scene-ground { fill: #070b18; }
+.scene-lit { fill: #ffd27a; opacity: var(--stars, 0); transition: opacity .3s; }
+.scene-read { position: absolute; left: 0; top: 24px; width: 62px; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--ink); }
+.dial-wheel.left .scene-read { left: 62px; }
+.wheel-scene.dark .scene-read { color: #f3ead8; }
+.scene-time { font: 600 18px/1 var(--serif); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.scene-ampm { font: 600 9.5px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; opacity: .8; }
 .wheel-body svg { display: block; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .35)); }
 .wheel-star { color: #f6e7b0; filter: drop-shadow(0 0 2px rgb(255 236 170 / .7)); }
 .wheel-rise { width: 2px; height: 28px; background: #e8a33d; opacity: .9; border-radius: 1px; }
 .wheel-now { width: 18px; height: 18px; padding: 0; border: 0; background: none; cursor: pointer; }
 .wheel-now::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 1.5px var(--ink); }
 .wheel-now[hidden] { display: none; }
-.wheel-marker { position: absolute; left: -2px; top: 92px; width: 0; height: 0; translate: 0 -50%; border-style: solid; border-width: 7px 0 7px 10px; border-color: transparent transparent transparent var(--ink); pointer-events: none; }
-.wheel-pill { position: absolute; right: 14px; top: 0; translate: 0 -50%; padding: 5px 9px; border-radius: 999px; background: var(--ink); color: var(--paper); font: 600 12.5px/1 var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; box-shadow: 0 2px 6px rgb(0 0 0 / .25); }
+.wheel-marker { position: absolute; left: -3px; top: 92px; width: 0; height: 0; translate: 0 -50%; border-style: solid; border-width: 8px 0 8px 12px; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .3)); border-color: transparent transparent transparent var(--ink); pointer-events: none; }
 .dial-wheel.left { right: auto; left: 0; }
 .dial-wheel.left .wheel { left: -92px; clip-path: inset(-40px -200px -40px 92px); }
-.dial-wheel.left .wheel-marker { left: auto; right: -2px; border-width: 7px 10px 7px 0; border-color: transparent var(--ink) transparent transparent; }
-.dial-wheel.left .wheel-pill { right: auto; left: 14px; }
-@media (min-width: 641px) { .dial-wheel { display: none; } }
+.dial-wheel.left .wheel-marker { left: auto; right: -3px; border-width: 8px 12px 8px 0; border-color: transparent var(--ink) transparent transparent; }
+.dial-wheel.left @media (min-width: 641px) { .dial-wheel { display: none; } }
 @media (max-width: 640px) { .dial-watch { display: none; } }
 @media (prefers-reduced-motion: reduce) { .wheel, .wheel-disc, .wheel-deco .upright { animation: none; transition: none; } }
 /* the watch (desktop): a day-and-night window over a short day bar */

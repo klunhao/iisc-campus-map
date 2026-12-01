@@ -223,7 +223,8 @@ function showDay() {
 function setTimeOfDay(min) {
   state.time = min == null ? null : Math.max(0, Math.min(1439, Math.round(min)));
   state.world?.setTime(timeDate());
-  showTime(); syncUrl();
+  showTime();
+  clearTimeout(setTimeOfDay.url); setTimeOfDay.url = setTimeout(syncUrl, 400);   // once the dial rests (Safari allows 100 URL changes per 30 s)
 }
 showTime(); showDay();
 setInterval(() => { if (state.time == null) showTime(); }, 60000);

@@ -1,8 +1,10 @@
 // The clock (owner: ui): a round map button whose hands show the time the 3D view is drawn at, and
 // the dial it opens, one of two by screen (CSS picks):
-//   phones:  the wheel: half of a 24-hour disc showing from the screen's edge, painted with the
-//            day's sky, the sun at noon, the moon at midnight, stars along the night; the thumb
-//            turns it, and the time under the marker shows in a pill
+//   phones:  the wheel: half of a 24-hour disc showing from the screen's edge, its rim painted
+//            with the day's sky, the sun at noon, the moon at midnight, stars along the night; the
+//            thumb turns it (it follows the thumb exactly, keeps turning a little after a flick,
+//            and ticks each hour on phones that can buzz). In its middle, a small picture of
+//            the campus under the sky of the time shown, and the time
 //   desktop: the watch: a day-and-night window like a watch's, where a disc turns the sun up by
 //            day and the moon and stars at night, over a short day bar; drag either, or scroll
 //            (a mouse wheel steps 15 minutes, a trackpad glides)
@@ -44,7 +46,7 @@ function moonSvg(size = 24) {
 const star = (r) => { const p = `M0 ${-r} Q${r * 0.18} ${-r * 0.18} ${r} 0 Q${r * 0.18} ${r * 0.18} 0 ${r} Q${-r * 0.18} ${r * 0.18} ${-r} 0 Q${-r * 0.18} ${-r * 0.18} 0 ${-r} Z`; const s = svg('svg', { viewBox: `${-r} ${-r} ${2 * r} ${2 * r}`, width: 2 * r, height: 2 * r, 'aria-hidden': 'true' }); s.append(svg('path', { d: p, fill: 'currentColor' })); return s; };
 
 // the wheel (phones): radius, and where things sit on it (px from its middle)
-const R = 92, R_BAND = 78, R_LABEL = 50;
+const R = 92, R_BAND = 78;
 // the watch (desktop): its window and the turning disc behind it
 const W = 180, R_BODY = 60;
 // the campus's low skyline on the watch's horizon: trees, roofs and the Main Building's tower
@@ -71,9 +73,18 @@ export function createClock({ onTime, anchor }) {
   const wheelDeco = h('span', { class: 'wheel-deco', 'aria-hidden': 'true' });
   const wheelNow = h('button', { class: 'wheel-now', type: 'button', 'aria-label': 'Back to now', title: 'Back to now', onclick: backToNow });
   const wheel = h('div', { class: 'wheel-disc' }, band, wheelDeco, wheelNow);
-  const pill = h('span', { class: 'wheel-pill' });
-  const marker = h('span', { class: 'wheel-marker', 'aria-hidden': 'true' }, pill);
-  const wheelFace = slider('wheel', wheel, marker);
+  const marker = h('span', { class: 'wheel-marker', 'aria-hidden': 'true' });
+  // the middle: the campus under the sky of the time shown (it does not turn)
+  const SCENE = 124;
+  const art = svg('svg', { class: 'scene-art', viewBox: `0 0 ${SCENE} ${SCENE}`, width: SCENE, height: SCENE, 'aria-hidden': 'true' });
+  for (const [x, y, r] of [[30, 11, 1.3], [46, 16, 1.1], [16, 22, 1.2], [9, 62, 1.2], [21, 69, 1], [55, 64, 1.4]]) art.append(svg('path', { class: 'scene-star', d: `M${x} ${y - r * 2}Q${x} ${y} ${x + r * 2} ${y}Q${x} ${y} ${x} ${y + r * 2}Q${x} ${y} ${x - r * 2} ${y}Q${x} ${y} ${x} ${y - r * 2}Z` }));
+  art.append(
+    svg('path', { class: 'scene-ground', d: 'M0 84 Q8 80 14 83 Q20 78 26 82 L30 82 L30 76 L56 76 L56 82 Q62 80 70 84 L70 124 L0 124 Z' }),
+    svg('path', { class: 'scene-ground', d: 'M38 76 L38 67 L41 64 L41 61 L43 57 L45 61 L45 64 L48 67 L48 76 Z' }),
+    ...[[33, 79], [37, 79], [49, 79], [53, 79], [42, 68], [33, 72.5], [53, 72.5]].map(([x, y]) => svg('rect', { class: 'scene-lit', x, y, width: 2, height: 2.2, rx: 0.4 })));
+  const sTime = h('b', { class: 'scene-time' }), sAmpm = h('span', { class: 'scene-ampm' });
+  const scene = h('span', { class: 'wheel-scene' }, art, h('span', { class: 'scene-read' }, sTime, sAmpm));
+  const wheelFace = slider('wheel', wheel, scene, marker);
   const edge = h('div', { class: 'dial-wheel' }, wheelFace);
 
   // ---- the watch (desktop)
@@ -103,7 +114,7 @@ export function createClock({ onTime, anchor }) {
 
   // ---- state
   let minutes = 0, live = true, nowMin = null, day = [360, 1080], stops = [], marks = {};
-  let side = 1, wheelRot = 0, discRot = 0, dragging = null, glide = 0;
+  let side = 1, wheelRot = 0, discRot = 0, dragging = null, glide = 0, where = '';
   const isDay = (m) => m >= day[0] && m < day[1];
   const snap = (m) => wrap(Math.round(m / 5) * 5);
   const step = (d) => onTime(wrap(Math.round(minutes / 15) * 15 + d));
@@ -124,8 +135,7 @@ export function createClock({ onTime, anchor }) {
     }
     const glyphs = [];
     const add = (m, r, kids, cls, title) => { const el = h('i', { class: cls, title: title || null }, kids); placeOn(el, m, r); glyphs.push(el); return el; };
-    for (let hr = 0; hr < 24; hr++) { const t = add(hr * 60, R_BAND - 15, null, hr % 6 ? 'wheel-tick' : 'wheel-tick big'); t.style.rotate = `${onWheel(hr * 60)}deg`; }
-    for (const [m, t] of [[0, '12a'], [360, '6a'], [720, '12p'], [1080, '6p']]) upright(add(m, R_LABEL, t, 'wheel-label'));
+    for (let hr = 0; hr < 24; hr++) if (hr % 12) { const t = add(hr * 60, R - 4, null, hr % 6 ? 'wheel-tick' : 'wheel-tick big'); t.style.rotate = `${onWheel(hr * 60)}deg`; }
     upright(add(720, R_BAND, sunSvg(26), 'wheel-body'));
     upright(add(0, R_BAND, moonSvg(24), 'wheel-body'));
     const night = [[day[1] + 40, day[0] + 1440 - 40]];
@@ -159,28 +169,60 @@ export function createClock({ onTime, anchor }) {
     return A.map((v, k) => Math.round(v + (B[k] - v) * t));
   }
 
-  // ---- input. Wheel: the thumb turns it (the angle round its middle). Watch: a sideways drag
-  // turns the window (its width is half a day); the day bar takes the spot under the pointer.
-  // Both: a mouse wheel steps 15 minutes, a trackpad glides; arrow keys step.
-  const angleAt = (ev) => { const r = wheel.getBoundingClientRect(); return Math.atan2(ev.clientX - (r.left + R), -(ev.clientY - (r.top + R))) * 180 / Math.PI; };
+  // ---- input. Wheel: the thumb turns it. The angle is measured round the wheel's middle (from
+  // its box, which does not turn) and only the change since the last move is applied, so the
+  // wheel stays under the thumb; the value snaps to 5 minutes but the wheel does not. A flick
+  // keeps it turning, slowing down. Watch: a sideways drag turns the window (its width is half
+  // a day); the day bar takes the spot under the pointer. Both: a mouse wheel steps 15 minutes,
+  // a trackpad glides; arrow keys step. The map is told at most once a frame.
+  let pending = null, frame = 0, spin = 0;
+  const emit = (m) => { pending = m; if (!frame) frame = requestAnimationFrame(() => { frame = 0; if (pending != null) { const v = pending; pending = null; if (v !== minutes || !live) onTime(v); } }); };
+  const angleAt = (ev) => { const r = wheelFace.getBoundingClientRect(); return Math.atan2(ev.clientX - (r.left + r.width / 2), -(ev.clientY - (r.top + r.height / 2))) * 180 / Math.PI; };
   const alongBar = (ev) => { const r = dayBar.getBoundingClientRect(); return snap(Math.max(0, Math.min(1439, ((ev.clientX - r.left) / r.width) * 1440))); };
+  const hourOf = (rot) => Math.floor(((rot - markerAngle()) * 4 * side) / 60);
+  function turnTo(rot, speed = 0) {                              // the wheel to an angle, the value after it
+    const before = hourOf(wheelRot);
+    wheelRot = rot;
+    wheel.style.setProperty('--rot', `${rot}deg`);
+    if (hourOf(rot) !== before && Math.abs(speed) < 0.6 && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(4);
+    emit(minutesFor(rot));
+  }
+  function settle() { wheel.classList.remove('free'); setTime(pending ?? minutes, live, where); }
   function press(el, ev, kind) {
     if (ev.target.closest('button')) return;
-    dragging = { kind, x: ev.clientX, from: minutes, a: kind === 'wheel' ? angleAt(ev) : 0, rot: wheelRot };
+    cancelAnimationFrame(spin); spin = 0;
+    dragging = { kind, x: ev.clientX, from: minutes, a: kind === 'wheel' ? angleAt(ev) : 0, v: 0, t: performance.now() };
     try { el.setPointerCapture(ev.pointerId); } catch {}
     panel.classList.add('dragging'); ev.preventDefault();
-    if (kind === 'bar') onTime(alongBar(ev));
+    if (kind === 'wheel') wheel.classList.add('free');
+    if (kind === 'bar') emit(alongBar(ev));
   }
   function drag(ev) {
     if (!dragging) return;
     if (dragging.kind === 'wheel') {
-      const a = angleAt(ev); let d = a - dragging.a; d = ((d + 540) % 360) - 180;
-      dragging.a = a; dragging.rot += d;
-      onTime(minutesFor(dragging.rot));
-    } else if (dragging.kind === 'bar') onTime(alongBar(ev));
-    else onTime(snap(dragging.from + (ev.clientX - dragging.x) * (720 / W)));
+      const a = angleAt(ev), now = performance.now();
+      const d = ((a - dragging.a + 540) % 360) - 180, dt = Math.max(1, now - dragging.t);
+      dragging.a = a; dragging.t = now;
+      dragging.v = dragging.v * 0.6 + (d / dt) * 0.4;             // degrees per ms, smoothed
+      turnTo(wheelRot + d, dragging.v);
+    } else if (dragging.kind === 'bar') emit(alongBar(ev));
+    else emit(snap(dragging.from + (ev.clientX - dragging.x) * (720 / W)));
   }
-  const release = () => { dragging = null; panel.classList.remove('dragging'); };
+  function release() {
+    if (!dragging) return;
+    const g = dragging; dragging = null; panel.classList.remove('dragging');
+    if (g.kind !== 'wheel') return;
+    let v = performance.now() - g.t < 80 ? g.v : 0;
+    if (Math.abs(v) < 0.08 || matchMedia('(prefers-reduced-motion: reduce)').matches) return settle();
+    let last = performance.now();
+    const go = (now) => {
+      const dt = Math.min(40, now - last); last = now;
+      v *= Math.pow(0.94, dt / 16);
+      turnTo(wheelRot + v * dt, v);
+      if (Math.abs(v) > 0.01) spin = requestAnimationFrame(go); else { spin = 0; settle(); }
+    };
+    spin = requestAnimationFrame(go);
+  }
   wheelFace.addEventListener('pointerdown', (ev) => press(wheelFace, ev, 'wheel'));
   watchFace.addEventListener('pointerdown', (ev) => press(watchFace, ev, dayBar.contains(ev.target) ? 'bar' : 'turn'));
   for (const el of [wheelFace, watchFace]) {
@@ -192,7 +234,7 @@ export function createClock({ onTime, anchor }) {
       const notch = ev.deltaMode !== 0 || (Math.abs(d) >= 50 && Number.isInteger(d));
       if (notch) { if (d) step(Math.sign(d) * 15); return; }
       glide += d * 0.8;                                         // trackpad: about a minute per pixel
-      if (Math.abs(glide) >= 5) { const m = Math.trunc(glide / 5) * 5; glide -= m; onTime(wrap(Math.round(minutes / 5) * 5 + m)); }
+      if (Math.abs(glide) >= 5) { const m = Math.trunc(glide / 5) * 5; glide -= m; emit(wrap(Math.round((pending ?? minutes) / 5) * 5 + m)); }
     }, { passive: false });
     el.addEventListener('keydown', (ev) => {
       const d = { ArrowDown: 15, ArrowRight: 15, ArrowUp: -15, ArrowLeft: -15, PageDown: 60, PageUp: -60 }[ev.key];
@@ -213,21 +255,23 @@ export function createClock({ onTime, anchor }) {
   }
   addEventListener('resize', () => { if (!panel.hidden) fit(); });
 
-  function setTime(min, isLive, where = '') {
-    minutes = min; live = !!isLive;
-    // the wheel: turn the nearest way round, unless a thumb is turning it (then follow the thumb)
-    wheelRot = dragging?.kind === 'wheel' ? nearest(rotFor(min), dragging.rot) : nearest(rotFor(min), wheelRot);
-    wheel.style.setProperty('--rot', `${wheelRot}deg`);
-    pill.textContent = label(min);
+  function setTime(min, isLive, at = '') {
+    minutes = min; live = !!isLive; where = at;
+    // the wheel: while a thumb or a flick turns it, it stays where they put it; else the nearest way round
+    if (!(dragging?.kind === 'wheel' || spin)) { wheelRot = nearest(rotFor(min), wheelRot); wheel.style.setProperty('--rot', `${wheelRot}deg`); }
+    const [hm, ap] = label(min).split(' ');
+    sTime.textContent = hm; sAmpm.textContent = ap;
     // the watch
     discRot = nearest(turn(min), discRot);
     disc.style.transform = `rotate(${discRot}deg)`;
     const sky = skyAt(min);
     if (sky) {
       const lum = sky[0] * 0.3 + sky[1] * 0.59 + sky[2] * 0.11;
-      win.style.setProperty('--sky', `rgb(${sky})`);
-      win.style.setProperty('--stars', String(Math.max(0, Math.min(1, (150 - lum) / 90))));
-      win.classList.toggle('dark', lum < 110);
+      for (const el of [win, scene]) {
+        el.style.setProperty('--sky', `rgb(${sky})`);
+        el.style.setProperty('--stars', String(Math.max(0, Math.min(1, (150 - lum) / 90))));
+        el.classList.toggle('dark', lum < 110);
+      }
     }
     barThumb.style.left = pct(min);
     wTime.textContent = label(min);
