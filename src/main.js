@@ -22,4 +22,26 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     keep: performance.getEntriesByType('resource').map((e) => e.name).filter((u) => u.startsWith(location.origin) && !u.includes('/dev/')) }));
   const go = () => navigator.serviceWorker.register('sw.js').then(() => setTimeout(keep, 4000)).catch(() => {});
   if (document.readyState === 'complete') go(); else addEventListener('load', go);
+
+  // a new version published while the app stays open (an installed app can live for days): check
+  // version.json (written by tools/site.sh) when it comes back to the screen, and offer a reload
+  const version = () => fetch('version.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => j?.v || null).catch(() => null);
+  let booted = null, offered = false, last = 0;
+  version().then((v) => { booted = v; });
+  const check = async () => {
+    if (!booted || offered || document.hidden || Date.now() - last < 60000) return;
+    last = Date.now();
+    const v = await version();
+    if (!v || v === booted) return;
+    offered = true;
+    const bar = document.createElement('div');
+    bar.className = 'install-bar update-bar paper'; bar.setAttribute('role', 'status');
+    const text = document.createElement('span'); text.textContent = 'The map has been updated.';
+    const go = document.createElement('button'); go.className = 'btn primary'; go.type = 'button'; go.textContent = 'Reload';
+    go.onclick = () => location.reload();
+    bar.append(text, go);
+    (document.getElementById('ui') || document.body).append(bar);
+  };
+  document.addEventListener('visibilitychange', check);
+  setInterval(check, 30 * 60000);
 }

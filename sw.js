@@ -1,8 +1,9 @@
 // The map's service worker: makes it an installable app that opens offline.
-// Network first, so a new version shows as soon as it is published; every file of this site the
+// Network first, past the browser's own cache (GitHub Pages lets it keep files for 10 minutes), so
+// a new version shows as soon as it is published; every file of this site the
 // page has loaded is kept, and used when there is no network. Other sites (photos, the feedback
 // form) are left alone. Bump VERSION to drop the old copies.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `campus-map-${VERSION}`;
 const SHELL = ['./', 'index.html', 'styles.css', 'manifest.webmanifest', 'icons/icon-192.png'];
 
@@ -27,7 +28,8 @@ self.addEventListener('fetch', (ev) => {
   ev.respondWith((async () => {
     const cache = await caches.open(CACHE);
     try {
-      const res = await fetch(req);
+      // revalidate: an unchanged file costs a 304
+      const res = page ? await fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : await fetch(req, { cache: 'no-cache' });
       if (res.ok && res.type === 'basic') cache.put(page ? 'index.html' : req, res.clone());
       return res;
     } catch (err) {
