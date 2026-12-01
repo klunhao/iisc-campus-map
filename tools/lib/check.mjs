@@ -11,15 +11,19 @@ const MAX_HEIGHT = 330;              // metres: taller than any campus building,
 const badNum = (v) => typeof v !== 'number' || !Number.isFinite(v);
 
 // -> list of problems (empty = fine)
+// the first thing wrong with a ring, or null
+export function ringProblem(r, wantCCW) {
+  if (!Array.isArray(r) || r.length < 3) return `ring with ${r?.length} points`;
+  if (r.some(p => badNum(p[0]) || badNum(p[1]))) return 'NaN coordinate';
+  const a = area(r); if (wantCCW ? a <= 0 : a >= 0) return 'wrong winding';
+  for (let i = 0; i < r.length; i++) if (same(r[i], r[(i + 1) % r.length])) return 'duplicate node';
+  if (selfIntersects(r)) return 'self-intersection';
+  return null;
+}
+
 export function sanity(out) {
   const problems = [];
-  const checkRing = (r, what, wantCCW) => {
-    if (!Array.isArray(r) || r.length < 3) { problems.push(`${what}: ring with ${r?.length} points`); return; }
-    if (r.some(p => badNum(p[0]) || badNum(p[1]))) problems.push(`${what}: NaN coordinate`);
-    const a = area(r); if (wantCCW ? a <= 0 : a >= 0) problems.push(`${what}: wrong winding`);
-    for (let i = 0; i < r.length; i++) if (same(r[i], r[(i + 1) % r.length])) { problems.push(`${what}: duplicate node`); break; }
-    if (selfIntersects(r)) problems.push(`${what}: self-intersection`);
-  };
+  const checkRing = (r, what, wantCCW) => { const p = ringProblem(r, wantCCW); if (p) problems.push(`${what}: ${p}`); };
   const ids = new Set();
   for (const b of out.buildings) {
     if (ids.has(b.id)) problems.push(`duplicate building id ${b.id}`); ids.add(b.id);
@@ -100,9 +104,9 @@ function todoList(id, out, config, preset, cov, problems, invalid) {
   const size = `${cov.buildings.total} buildings, ${cov.campus.areaHa} ha, ${cov.roads.count} roads`;
   if (!preset) T.push({ code: 'DETAIL_MISSING', id: null, what: `style.json detail.preset is not set; this campus (${size}) fits "${cov.detail}"`, fix: { file: sty, at: 'detail.preset', value: cov.detail } });
   else if (DETAILS.indexOf(preset) > DETAILS.indexOf(cov.detail)) T.push({ code: 'DETAIL_HEAVY', id: null, what: `style.json detail.preset is "${preset}" but this campus (${size}) fits "${cov.detail}"`, fix: { file: sty, at: 'detail.preset', value: cov.detail } });
-  for (const b of out.buildings.filter(b => b.name && b.kind === 'other').sort(bySize)) T.push({ code: 'KIND_UNKNOWN', id: b.id, what: `${b.id}${named(b)} (${footprint(b)} m2, building=${b.tags?.building || '?'}): no rule knows what it is`, fix: { file: ovr, at: `buildings.${b.id}`, fields: { kind: `one of ${KINDS.join(', ')}`, use: `one of ${USES.join(', ')}` } } });
   let ovrB = {}; try { ovrB = JSON.parse(fs.readFileSync(ovr.replace(/^campuses\//, `${ROOT}/campuses/`), 'utf8')).buildings || {}; } catch {}
-  // an override that sets `use`, "other" included, is an answer: only unanswered ones are to-dos
+  // an override that sets `kind` or `use`, "other" included, is an answer: only unanswered ones are to-dos
+  for (const b of out.buildings.filter(b => b.name && b.kind === 'other' && !ovrB[b.id]?.kind).sort(bySize)) T.push({ code: 'KIND_UNKNOWN', id: b.id, what: `${b.id}${named(b)} (${footprint(b)} m2, building=${b.tags?.building || '?'}): no rule knows what it is`, fix: { file: ovr, at: `buildings.${b.id}`, fields: { kind: `one of ${KINDS.join(', ')}`, use: `one of ${USES.join(', ')}` } } });
   for (const b of out.buildings.filter(b => b.name && b.use === 'other' && !/^(other|utility)$/.test(b.kind) && !ovrB[b.id]?.use).sort(bySize)) T.push({ code: 'USE_UNKNOWN', id: b.id, what: `${b.id}${named(b)} (${footprint(b)} m2, kind ${b.kind}): use is "other"`, fix: { file: ovr, at: `buildings.${b.id}`, fields: { use: `one of ${USES.join(', ')}` } } });
   for (const b of out.buildings.filter(b => !b.name && !b.partOf && footprint(b) >= BIG_UNNAMED).sort(bySize)) T.push({ code: 'NAME_MISSING', id: b.id, what: `${b.id} (${footprint(b)} m2, kind ${b.kind}, ${b.centroid.map(Math.round).join(', ')} m east, north of the centre): no name`, fix: { file: ovr, at: `buildings.${b.id}`, fields: { name: 'its name on the official campus map', source: 'where the name is from' } } });
   for (const b of out.buildings.filter(b => b.heightSource === 'estimate' && footprint(b) >= BIG_ESTIMATED).sort(bySize)) T.push({ code: 'HEIGHT_ESTIMATED', id: b.id, what: `${b.id}${named(b)} (${footprint(b)} m2): height ${b.height} m (${b.levels} storeys) is a guess from its size and kind`, fix: { file: ovr, at: `buildings.${b.id}`, fields: { levels: 'storeys above ground, counted from a photo (a number from 0.5 to 80)', source: 'the photo or page it was counted from' } } });

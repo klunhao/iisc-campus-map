@@ -85,14 +85,15 @@ export async function create(id, ref, { force = false } = {}) {
       country ||= level(2)?.['ISO3166-1'] || level(2)?.['ISO3166-1:alpha2'] || null;
     } catch (err) { log(`  could not look up the town and country (${err.message}): add "city" and "country" to config.json by hand`); }
   }
-  const name = t['name:en'] || t.name || id, short = t.short_name || null;
+  // short_name can hold several ("IIT Delhi;IITD"): the first is the short name, all are dropped from place names
+  const name = t['name:en'] || t.name || id, shorts = (t.short_name || '').split(';').map(x => x.trim()).filter(Boolean), short = shorts[0] || null;
   const config = { id, name };
   if (short) config.short = short;
   if (city) config.city = city;
   if (country) config.country = country;
   config.osm = { [ref.type]: ref.id };
   config.center = c;
-  if (short) config.dropFromNames = [short];
+  if (shorts.length) config.dropFromNames = shorts;
   // how much the engine draws, from the size of the outline (a campus fills about 0.6 of its
   // bounding box); `check` says so when the built numbers ask for less
   const m = metres(e.bounds);

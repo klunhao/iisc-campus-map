@@ -10,7 +10,7 @@ import { loadPack, loadHooks, campusRef, readJSON } from './pack.mjs';
 import { onNote, round, r1, same, dist, closed, open, area, ccw, cw, polyArea, centroid, bboxOf, bboxHit, inside, insidePoly, segDist, segX, cleanRing, dpRing, fixRing, fixPoly, joinWays, coveredShare, unionRings, lineLen, pointAlong, labelPoint, cleanLine, clipRingRect } from './geom.mjs';
 import { roadOf, mergeRoads, dpKeep, sharedNodes, components, cutLine } from './roads.mjs';
 import { buildingKind, shortOf, makeLabelText, heightFromLevels, tagHeight, baseLevels, AREA_KIND, pick, TAG_KEEP, STYLE_TAGS, TREE_TAGS, useOf } from './classify.mjs';
-import { sanity, SIZE_BUDGET_KB } from './check.mjs';
+import { sanity, ringProblem, SIZE_BUDGET_KB } from './check.mjs';
 
 // node kinds that are street hardware, not places anyone looks for
 const NOT_A_PLACE = /^(surveillance|manhole|street_lamp|stop|give_way|traffic_signals|turning_circle|turning_loop|mini_roundabout|speed_camera|passing_place)$/;
@@ -32,6 +32,10 @@ export async function build(id, opts = {}) {
   // what only this campus knows (data.mjs), next to the general rules
   const words = hooks.words || {}, LB = hooks.labels || {};
   const labelText = makeLabelText(config.dropFromNames);
+  // A name that is only a building number ("10", "50A", "NW15") reads as a stray digit on the map:
+  // the label uses the alt_name when it is a real name, else "Building 10". The name stays as it is.
+  const NUMBER_ONLY = /^[A-Z]{0,3}-?\d{1,4}[A-Z]?$/;
+  const buildingLabel = (name, t = {}) => !NUMBER_ONLY.test(name) ? labelText(name) : t.alt_name && !NUMBER_ONLY.test(t.alt_name) ? labelText(t.alt_name.split(';')[0]) : `Building ${name}`;
   const styleTags = config.osm.styleTags !== false;
   const tagKeep = [...TAG_KEEP, ...(styleTags ? STYLE_TAGS : []), ...(config.osm.keepTags || [])];
 
@@ -158,7 +162,7 @@ export async function build(id, opts = {}) {
     const others = [...new Set(ps.filter(p => !/^(college|research|educational_institution)$/.test(p.kind)).map(p => p.name))].filter(n => n !== b.name);
     if (others.length) b.places = others;
     const s = shortOf(t, b.name, hooks.shorts); if (s) b.short = s;
-    if (b.name) b.label = labelText(b.name);
+    if (b.name) b.label = buildingLabel(b.name, t);
   }
   // unnamed "yes" buildings inside a residential landuse are quarters
   const resAreas = out.areas.filter(a => a.kind === 'residential');
@@ -379,7 +383,7 @@ export async function build(id, opts = {}) {
       const priority = hero ? 1 : (b.kind === 'academic' || b.kind === 'hall' || b.kind === 'admin') && n.area > 1500 ? 2 : n.area > 2500 ? 2 : 3;
       const at = n.g.length > 1 && n.g.length < 4 && dist(n.g[0].centroid, n.g[1].centroid) < 120 ? [round(n.g.reduce((s, x) => s + x.centroid[0], 0) / n.g.length), round(n.g.reduce((s, x) => s + x.centroid[1], 0) / n.g.length)] : labelPoint(b.footprint, b.holes);
       if (priority === 3 && (n.area < 700 || b.nameSource === 'poi') && !/hall|amenity/.test(b.kind)) return; // small ones stay searchable via buildings[].name
-      const l = { text: labelText(n.name), at, kind: 'building', priority, id: b.id }; if (b.short && b.short !== l.text) l.short = b.short; L.push(l);
+      const l = { text: b.name === n.name && b.label ? b.label : buildingLabel(n.name), at, kind: 'building', priority, id: b.id }; if (b.short && b.short !== l.text) l.short = b.short; L.push(l);
     });
     const areaSeen = new Set();
     for (const a of out.areas.slice().sort((p, q) => Math.abs(area(q.ring)) - Math.abs(area(p.ring)))) {
@@ -447,6 +451,11 @@ export async function build(id, opts = {}) {
   };
 
   // ---------- sanity checks ----------
+  // An OSM area can come out of the clip and rounding self-intersecting or with a doubled node; it
+  // is only ground colour, so it is dropped (named in the report) rather than failing the pack.
+  for (const list of [out.areas, out.context.areas]) {
+    for (let i = list.length - 1; i >= 0; i--) { const why = ringProblem(list[i].ring, true); if (why) { warn(`area ${list[i].id} dropped: ${why} (repair it in OpenStreetMap)`); list.splice(i, 1); } }
+  }
   const problems = sanity(out);
   const json = JSON.stringify(out);
 
