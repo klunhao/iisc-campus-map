@@ -43,7 +43,7 @@ import { createPhotos } from './photos.js';
 import { pack, loadPack, mergeInto } from './pack.js';
 import { topicsFor, feedbackLink } from './feedback.js';
 import { createPinPick } from './ui/pinpick.js';
-import { campusClock } from './daylight.js';
+import { campusClock, sunAt, lookAt } from './daylight.js';
 import { mapOverlay } from './map2d/overlay.js';
 import { detectDevice, isTier, tierRank } from './world3d/tier.js';
 import { startPlacement } from './world3d/nature/place-async.js';
@@ -195,22 +195,36 @@ mark('data');
 window.campus = data;
 const locate = makeLocator(data);
 const index = buildIndex(data);
-// ---- time of day (3D): now by default; ?time=HH:MM or the help's slider picks a time at the campus
+// ---- time of day (3D): now by default; ?time=HH:MM or the clock (its button and panel) picks a time at the campus
 const clock = campusClock({ timezone: pack.config.timezone, lon: data.meta?.origin?.lon || 0 });
 const parseHM = (s) => { const m = /^(\d{1,2}):(\d{2})$/.exec(s || ''); return m && +m[1] < 24 && +m[2] < 60 ? +m[1] * 60 + +m[2] : null; };
 state.time = parseHM(q.get('time'));                         // minutes at the campus, or null = now
 const timeDate = () => (state.time == null ? null : clock.dateAt(state.time));
 function showTime() {
   const now = new Date();
-  const min = state.time ?? clock.wallMinutes(now);
-  ui.setTime(min, state.time == null ? `Now, ${clock.label(min)}${clock.sameAsViewer(now) ? '' : ' at the campus'}` : `${clock.label(min)} at the campus`, state.time == null);
+  ui.setTime(state.time ?? clock.wallMinutes(now), state.time == null, clock.sameAsViewer(now) ? '' : 'at the campus');
+}
+// the clock's day strip (the sky every half hour) and its Sunrise / Noon / Sunset / Night, for today at the campus
+function showDay() {
+  const o = data.meta?.origin || { lat: 0, lon: 0 }, alt = (m) => sunAt(clock.dateAt(m), o.lat, o.lon).alt * 180 / Math.PI;
+  const stops = [];
+  for (let m = 0; m <= 1440; m += 30) stops.push(lookAt(alt(m % 1440) * Math.PI / 180, palette).sky.mid);
+  let sunrise = null, sunset = null, noon = 0, top = -90;
+  for (let m = 0; m < 1440; m += 5) {
+    const a = alt(m), b = alt(m + 5);
+    if (a < -0.83 && b >= -0.83 && sunrise == null) sunrise = m + 5;
+    if (a >= -0.83 && b < -0.83) sunset = m;
+    if (a > top) { top = a; noon = m; }
+  }
+  const r5 = (m) => (m == null ? null : Math.round(m / 5) * 5 % 1440);
+  ui.setDay({ stops, marks: { sunrise: r5(sunrise), noon: r5(noon), sunset: r5(sunset), night: sunset == null ? null : r5(Math.min(sunset + 150, 1435)) } });
 }
 function setTimeOfDay(min) {
   state.time = min == null ? null : Math.max(0, Math.min(1439, Math.round(min)));
   state.world?.setTime(timeDate());
   showTime(); syncUrl();
 }
-showTime();
+showTime(); showDay();
 setInterval(() => { if (state.time == null) showTime(); }, 60000);
 ui.setIndex(index);
 ui.setKey(data, index).setColour(state.key.colour);
@@ -377,6 +391,7 @@ function buildWorld() {
         }, 0);
       });
     });
+    world.on('time', ({ night }) => { state.night = night > 0.5; document.body.classList.toggle('night', state.night && state.view === '3d'); });
     world.on('tier', (t) => { ui.setDetail(detail, t); state.labels?.refresh(); ensureLife(); });
     // names over the 3D world; a tap on a name selects it like a tap on the building
     const labels = only ? null : createLabels3D(world, data, el3d);
@@ -416,6 +431,7 @@ async function showView(v, { cam = null, first = false } = {}) {
   ui.setView(v);
   if (!some('hidesCard')) ui.showCard(state.sel);    // first, so a selection is framed beside it
   el3d.hidden = v !== '3d'; el2d.hidden = v !== '2d';
+  document.body.classList.toggle('night', !!state.night && v === '3d');
   const built = v === '3d' ? state.world : state.map;
   if (!built) {
     ui.setLoading(v === '3d' ? (first ? 'Drawing the campus' : 'Building the 3D campus') : 'Drawing the map', { cover: first });

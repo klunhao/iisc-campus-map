@@ -35,12 +35,12 @@ export function sunAt(date, lat, lon) {
 // ---------------------------------------------------------------- the look
 const KEYS = {
   night: {
-    sky: { top: '#101a3a', mid: '#1d2a55', horizon: '#38446f', sun: '#cfd8ff', cloud: '#3d4a76', cloudShade: '#222b4e', cloudWarm: '#3d4a76' },
-    light: { sun: '#b9c7ff', sunI: 0.55, skyFill: '#5f6fae', groundFill: '#2f3452', hemiI: 0.95, shadow: 0.35 },
+    sky: { top: '#03060f', mid: '#0a1026', horizon: '#18203c', sun: '#cfd8ff', cloud: '#1c2442', cloudShade: '#0c1024', cloudWarm: '#2a2a44' },
+    light: { sun: '#9fb2ff', sunI: 0.42, skyFill: '#3a4a8c', groundFill: '#141828', hemiI: 0.62, shadow: 0.5 },
   },
   blue: {
-    sky: { top: '#2d3f78', mid: '#6d70a6', horizon: '#e39a8d', sun: '#ffb38c', cloud: '#9188b3', cloudShade: '#4f4c7a', cloudWarm: '#dc8f8c' },
-    light: { sun: '#ff9f7a', sunI: 0.45, skyFill: '#8088c2', groundFill: '#5e5a78', hemiI: 1.08, shadow: 0.4 },
+    sky: { top: '#1a2758', mid: '#4d5291', horizon: '#d98a7e', sun: '#ffb38c', cloud: '#7d74a3', cloudShade: '#3b3966', cloudWarm: '#d3827f' },
+    light: { sun: '#ff9f7a', sunI: 0.45, skyFill: '#6670b0', groundFill: '#454160', hemiI: 0.95, shadow: 0.45 },
   },
   golden: {
     sky: { top: '#7db2da', mid: '#f1caa3', horizon: '#ffbd88', sun: '#ffdba3', cloud: '#ffe4c6', cloudShade: '#c99da8', cloudWarm: '#ffb38c' },
@@ -74,7 +74,7 @@ export function lookAt(alt, palette) {
   return {
     ...k,
     night: 1 - ss(-9, -2, deg),
-    lit: 0.55 * (1 - ss(-4, 4, deg)),
+    lit: 0.5 * (1 - ss(-4, 4, deg)) + 0.25 * (1 - ss(-12, -4, deg)),      // more come on as it gets dark
     glow: 1 - ss(-3, 3, deg),
   };
 }

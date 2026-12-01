@@ -61,7 +61,8 @@ import { sunAt, lookAt } from '../daylight.js';
 
 const SKY_R = 9000, CAM_FAR = 14000;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const KEYS_NIGHT_EDGE = '#1d2a55';            // the paper's edge fade at night
+const KEYS_NIGHT_EDGE = '#0a1026';            // the paper's edge fade at night
+const NIGHT_INK = '#05070f';                  // the 3D edge lines at night
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 export async function createWorld(container, data, opts = {}) {
@@ -180,7 +181,7 @@ export async function createWorld(container, data, opts = {}) {
   const capTier = (t, cap) => (forced ? t : TIER_NAMES[Math.min(tierRank(t), tierRank(cap))]);
   const asked = isTier(opts.tier) ? opts.tier : isTier(q.get('q')) ? q.get('q') : phone ? 'low' : 'high';
   const tier0 = capTier(asked, opts.auto ? detailCaps.start : detailCaps.max);
-  const listeners = { select: [], tier: [] }; const frameFns = [];
+  const listeners = { select: [], tier: [], time: [] }; const frameFns = [];
   const ctx = {
     THREE, palette, skipIds: new Set(), quality: tier0, data,
     to3: (x, y, h = 0) => new THREE.Vector3(x, h, -y),
@@ -503,7 +504,7 @@ export async function createWorld(container, data, opts = {}) {
   function tintGrain() {
     if (!paperEl) return;
     const p = new THREE.Color(palette.paper).lerp(new THREE.Color(KEYS_NIGHT_EDGE), dl.night || 0), rgb = `${Math.round(p.r * 255)},${Math.round(p.g * 255)},${Math.round(p.b * 255)}`;
-    paperEl.style.cssText = 'position:absolute;inset:0;pointer-events:none;' +
+    paperEl.style.cssText = `position:absolute;inset:0;pointer-events:none;opacity:${1 - 0.75 * (dl.night || 0)};` +
       `background:url(${paperEl.dataset.grain}) repeat,radial-gradient(ellipse farthest-corner at 50% 50%,rgba(${rgb},0) 62%,rgba(${rgb},0.042) 75%,rgba(${rgb},0.13) 87%,rgba(${rgb},0.22) 100%)`;
   }
 
@@ -747,12 +748,12 @@ export async function createWorld(container, data, opts = {}) {
       return m;
     };
     // a warm pool of light on the ground under each lamp, and the lamp's own soft halo
-    const pool = mk(`void main(){ vUv = position.xy; gl_Position = projectionMatrix * viewMatrix * vec4(iAt.x + position.x * 11.0, 0.32, -iAt.y + position.y * 11.0, 1.0); }`,
-      `void main(){ float r = length(vUv); float a = pow(1.0 - smoothstep(0.0, 1.0, r), 2.0); gl_FragColor = vec4(uCol * a * 0.6 * uGlow, 1.0);
+    const pool = mk(`void main(){ vUv = position.xy; gl_Position = projectionMatrix * viewMatrix * vec4(iAt.x + position.x * 15.0, 0.9, -iAt.y + position.y * 15.0, 1.0); }`,
+      `void main(){ float r = length(vUv); float a = pow(1.0 - smoothstep(0.0, 1.0, r), 2.0); gl_FragColor = vec4(uCol * a * 0.85 * uGlow, 1.0);
         #include <colorspace_fragment>
       }`);
     pool.renderOrder = -60;
-    const halo = mk(`void main(){ vUv = position.xy; vec4 c = viewMatrix * vec4(iAt.x, iAt.z, -iAt.y, 1.0); c.xy += position.xy * 2.6; gl_Position = projectionMatrix * c; }`,
+    const halo = mk(`void main(){ vUv = position.xy; vec4 c = viewMatrix * vec4(iAt.x, iAt.z, -iAt.y, 1.0); c.xy += position.xy * 3.2; gl_Position = projectionMatrix * c; }`,
       `void main(){ float r = length(vUv); float a = pow(1.0 - smoothstep(0.0, 1.0, r), 3.0); gl_FragColor = vec4(mix(uCol, vec3(1.0, 0.97, 0.88), a) * a * uGlow, 1.0);
         #include <colorspace_fragment>
       }`);
@@ -760,6 +761,46 @@ export async function createWorld(container, data, opts = {}) {
     const grp = new THREE.Group(); grp.name = 'lamp-glow'; grp.add(pool, halo);
     grp.userData.set = (v) => { for (const m of [pool, halo]) { m.material.uniforms.uGlow.value = v; m.visible = v > 0.01; } };
     return grp;
+  }
+  // street light: every road a soft warm ribbon after dark, campus roads in lamp white, the city's
+  // in sodium orange. Max blending lifts a dark road up to the light's colour and never past it,
+  // so overlaps at the joints don't show. One draw; built the first time it gets dark.
+  let streetGlow = null;
+  function streetGlowFrom() {
+    const pos = [], att = [];
+    const CAMPUS = { service: [4, 0.34], residential: [4, 0.36], unclassified: [4, 0.36], tertiary: [5, 0.38], living_street: [3, 0.3], track: [2, 0.16], footway: [1.5, 0.2], path: [1.5, 0.16], pedestrian: [3, 0.24], cycleway: [1.5, 0.16] };
+    const CITY = { trunk: [8, 0.36], primary: [8, 0.36], secondary: [7, 0.32], tertiary: [6, 0.28], residential: [3, 0.15] };
+    const add = (line, w, k, warm) => {
+      for (let i = 1; i < line.length; i++) {
+        const [x0, y0] = line[i - 1], [x1, y1] = line[i];
+        const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy); if (L < 0.5) continue;
+        const nx = -dy / L * w / 2, ny = dx / L * w / 2, ex = dx / L * w * 0.3, ey = dy / L * w * 0.3;
+        const p = [[x0 - ex + nx, y0 - ey + ny, 1], [x0 - ex - nx, y0 - ey - ny, -1], [x1 + ex - nx, y1 + ey - ny, -1], [x1 + ex + nx, y1 + ey + ny, 1]];
+        for (const j of [0, 1, 2, 0, 2, 3]) { pos.push(p[j][0], 1.0, -p[j][1]); att.push(p[j][2], k, warm); }
+      }
+    };
+    for (const r of data.roads || []) { const s = CAMPUS[r.kind]; if (s && r.line?.length > 1) add(r.line, (r.width || 4) + s[0], s[1], 0); }
+    for (const r of data.context?.roads || []) { const s = CITY[String(r.kind).replace(/_link$/, '')]; if (s && r.line?.length > 1) add(r.line, (r.width || 6) + s[0], s[1], 1); }
+    if (!pos.length) return null;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
+    g.setAttribute('aGlow', new THREE.BufferAttribute(new Float32Array(att), 3));
+    const m = new THREE.Mesh(g, new THREE.ShaderMaterial({
+      uniforms: { uGlow: { value: 0 }, uLamp: { value: new THREE.Color('#ffd9a0') }, uSodium: { value: new THREE.Color('#ff9a48') } },
+      vertexShader: `attribute vec3 aGlow; varying vec3 vG; void main() { vG = aGlow; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `uniform float uGlow; uniform vec3 uLamp, uSodium; varying vec3 vG;
+        void main() { float a = 1.0 - smoothstep(0.35, 1.0, abs(vG.x)); gl_FragColor = vec4(mix(uLamp, uSodium, vG.z) * vG.y * a * uGlow, 1.0);
+          #include <colorspace_fragment>
+        }`,
+      transparent: true, depthWrite: false, fog: false,
+      blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
+    }));
+    m.name = 'street-glow'; m.frustumCulled = false; m.matrixAutoUpdate = false; m.userData.shadow = false; m.renderOrder = -55;
+    return m;
+  }
+  function setStreetGlow(v) {
+    if (v > 0.01 && !streetGlow) { streetGlow = streetGlowFrom(); if (streetGlow) scene.add(streetGlow); }
+    if (streetGlow) { streetGlow.material.uniforms.uGlow.value = v; streetGlow.visible = v > 0.01; }
   }
   function applyTime(date) {
     const { alt, az } = sunAt(date, origin.lat, origin.lon);
@@ -782,12 +823,17 @@ export async function createWorld(container, data, opts = {}) {
     cu.uHaze.value.set(L.sky.horizon);
     scene.fog.color.set(L.sky.horizon);
     scene.background.set(palette.paper).lerp(new THREE.Color(L.sky.horizon), 1 - dayish);
-    if (post) post.mat.uniforms.uPaper.value.set(palette.paper).lerp(new THREE.Color(KEYS_NIGHT_EDGE), L.night);
+    if (post) {
+      post.mat.uniforms.uPaper.value.set(palette.paper).lerp(new THREE.Color(KEYS_NIGHT_EDGE), L.night);
+      post.mat.uniforms.uInk.value.set(palette.outlineSoft).lerp(new THREE.Color(NIGHT_INK), Math.max(L.night, L.glow * 0.6));
+    }
     dl.night = L.night; dl.glow = L.glow; dl.lit = L.lit; dl.alt = alt; tintGrain();
+    for (const fn of listeners.time || []) { try { fn({ night: L.night, glow: L.glow, alt }); } catch (err) { console.error(err); } }
     // lit windows (the buildings' shader) and the lamps
     if (!bldU) scene.traverse((o) => { if (!bldU && o.userData?.uniforms?.uLit) bldU = o.userData.uniforms; });
     if (bldU) bldU.uLit.value = L.lit;
     lampGlow?.userData.set(L.glow);
+    setStreetGlow(L.glow);
     shadowKey = ''; pace.touch();
   }
   // setTime(date | null): show that moment; null follows the clock (checked once a minute)
@@ -1012,7 +1058,7 @@ export async function createWorld(container, data, opts = {}) {
     },
     // addAsync(o): add() once o's shaders are built (for parts added after the first frame)
     addAsync: (o) => { castFlags(o); return precompile(o).then(() => world.add(o)); },
-    on: (ev, fn) => (listeners[ev] ||= []).push(fn),
+    on: (ev, fn) => { (listeners[ev] ||= []).push(fn); if (ev === 'time') fn({ night: dl.night || 0, glow: dl.glow || 0, alt: dl.alt || 0 }); },
     onFrame: (fn) => frameFns.push(fn),
     flyTo,
     preset: (name, o = {}) => { const s = preset(name); flyTo(s.x, s.y, { dist: s.dist, azimuth: s.az, polar: s.pol, ...o }); },

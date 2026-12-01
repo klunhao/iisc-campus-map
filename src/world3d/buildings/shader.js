@@ -255,7 +255,10 @@ const FRAG_BODY = /* glsl */`
         // lit windows glow after dark: near, where the pixel shows the lit colour; far, the window bands
         if (uLit > 0.001) {
           float nearGlow = bLw * (1.0 - smoothstep(0.03, 0.09, distance(near, uLitCol)));
-          float farGlow = uLit * cov * inRow * 0.5;                  // far off: the wall's average window light
+          // far off: a plain grid of windows (one per bay and floor), lit by the same draw as up close,
+          // box-filtered so it fades to the wall's average light where a window is under a pixel
+          float lw = step(bHash(vec2(bi + fi * 13.0, wall)), uLit);
+          float farGlow = lw * inRow * bBox(fv, fh * 0.3, fh * 0.78, px) * bBox(fu, bwd * 0.22, bwd * 0.78, px);
           bGlow = mix(farGlow, nearGlow, bVis(0.9, px));
         }
         base = mix(far, near, bVis(0.9, px));
@@ -326,7 +329,7 @@ export function makeBuildingMaterial(THREE, ctx, uniforms) {
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\n' + FRAG_DECL)
       .replace('#include <color_fragment>', '#include <color_fragment>\n' + FRAG_BODY)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uLitCol * bGlow * 0.8;');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uLitCol * bGlow * 1.25;');
   };
   mat.customProgramCacheKey = () => 'bld-v3';
   return mat;

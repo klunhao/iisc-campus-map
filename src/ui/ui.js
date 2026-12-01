@@ -18,7 +18,8 @@
 //                                         in what is left
 //   ui.setCompass(rad)                    camera azimuth: the needle turns so it points north
 //   ui.setView(v)  ui.setDetail(level, now?)  ui.hintHome(on)  ui.setIndex(index)  ui.setAttribution(text)
-//   ui.setTime(minutes, text, live)  the time-of-day row (handlers.time(minutes | null))
+//   ui.setTime(minutes, live, where)  the clock button and panel (handlers.time(minutes | null));
+//   ui.setDay({ stops, marks })       its day strip colours and Sunrise / Noon / Sunset / Night
 //   ui.setMadeOf({ buildings, known, manual, gapFill })  "How this map is made" in the help, from the data
 //   ui.setLoading(text, { cover })  ui.toast(text, ms)  ui.disable3d(reason)  ui.focusSearch()
 //   ui.setQuery(text)  ui.closePopups() -> true when one was open  ui.isTyping()
@@ -27,6 +28,7 @@
 //                                         handlers group(use) markers(list) colourBy(mode) for it
 import { search, shortName } from './search.js';
 import { h, ICON, compassSvg, homeSvg, glyphSvg, glyphFor, markMatch } from './dom.js';
+import { createClock } from './clock.js';
 import { createCard } from './card.js';
 import { createContribute } from './contribute.js';
 import { createKey } from './key.js';
@@ -265,16 +267,9 @@ export function createUI(root, { palette, handlers }) {
   const detailNow = h('span', { class: 'detail-now', 'aria-live': 'polite' });
   const detailRow = h('div', { class: 'detail' }, h('span', { class: 'detail-label', id: 'detail-label' }, 'Detail'),
     h('div', { class: 'segs', role: 'group', 'aria-labelledby': 'detail-label' }, detailBtns), detailNow);
-  // time of day (3D): a slider over the campus's day, and Now
-  const timeText = h('span', { class: 'time-now' });
-  const timeRange = h('input', { type: 'range', min: '0', max: '1439', step: '5', 'aria-label': 'Time of day at the campus', class: 'time-range',
-    oninput: (ev) => handlers.time?.(Number(ev.target.value)) });
-  const timeLive = h('button', { class: 'seg', type: 'button', onclick: () => handlers.time?.(null) }, 'Now');
-  const timeRow = h('div', { class: 'time-row' }, h('span', { class: 'detail-label' }, 'Time'), timeRange, timeLive, timeText);
-  function setTime(min, text, live) {
-    if (document.activeElement !== timeRange) timeRange.value = String(min);
-    timeText.textContent = text; timeLive.setAttribute('aria-pressed', String(!!live));
-  }
+  // the clock (3D): time of day and detail, its own round button (clock.js)
+  const clock = createClock({ onTime: (m) => handlers.time?.(m), detailRow, touch });
+  controls.insertBefore(clock.button, compassBtn);
   function setDetail(lv, now) {
     for (const b of detailBtns) b.setAttribute('aria-pressed', String(b.dataset.level === lv));
     detailNow.textContent = lv === 'auto' && now ? `now ${LEVEL[now] || now}` : '';
@@ -292,8 +287,7 @@ export function createUI(root, { palette, handlers }) {
     h('p', {}, `${touch ? 'Tap' : 'Click'} a building or a name to see what it is.`),
     walkHelp,
     h('p', {}, h('span', { class: 'help-ico', html: keyBtn.innerHTML }), ` ${C.text?.keyHelp || 'The map key: what the colours mean, and every department, residence and place to eat by group.'}`),
-    detailRow,
-    handlers.time ? timeRow : null,
+    h('p', {}, h('span', { class: 'help-ico', html: clock.button.innerHTML }), ' The time of day in 3D (the sky, lit windows, street lamps) and the detail level.'),
     touch ? null : h('p', { class: 'keys' }, [['/', 'search'], ['Esc', 'back'], ['N', 'north up'], ['H', 'whole campus']].map(([k, t]) => h('span', {}, h('kbd', {}, k), ` ${t}`))),
     madeOf,
     handlers.feedback ? h('p', { class: 'feedback' }, 'Seen something wrong? ',
@@ -301,8 +295,9 @@ export function createUI(root, { palette, handlers }) {
     h('p', { class: 'credit' }, 'Drawn in code from open map data. ', credit, C.photos ? '. Photos from Wikimedia Commons, credited on each.' : '.'));
   let key = null;
   keyBtn.addEventListener('click', () => { if (!key) return; key.toggle(); keyBtn.setAttribute('aria-expanded', String(key.isOpen)); root.classList.toggle('has-key', key.isOpen); if (key.isOpen) setHelp(false); });
-  const setHelp = (open) => { help.hidden = !open; helpBtn.setAttribute('aria-expanded', String(open)); root.classList.toggle('has-help', open); };
+  const setHelp = (open) => { if (open) clock.open(false); help.hidden = !open; helpBtn.setAttribute('aria-expanded', String(open)); root.classList.toggle('has-help', open); };
   helpBtn.addEventListener('click', (ev) => { ev.stopPropagation(); setHelp(help.hidden); });
+  clock.button.addEventListener('click', () => { if (clock.isOpen) setHelp(false); });
   document.addEventListener('pointerdown', (ev) => { if (!help.hidden && !help.contains(ev.target) && !helpBtn.contains(ev.target)) setHelp(false); });
 
   // ---------------------------------------------------------------- caption, frame, loader, toast
@@ -335,7 +330,7 @@ export function createUI(root, { palette, handlers }) {
       onclick: () => { sticker.remove(); try { localStorage.setItem(STICKER_KEY, 'off'); } catch {} } })) : null;
 
   const top = h('div', { class: 'top' }, searchEl, switchEl);
-  root.append(frameEl, top, card.el, help, controls, attribution, ...(contribute ? [contribute.el] : []), ...(sticker ? [sticker] : []), toastEl, loader);
+  root.append(frameEl, top, card.el, help, clock.panel, controls, attribution, ...(contribute ? [contribute.el] : []), ...(sticker ? [sticker] : []), toastEl, loader);
 
   import('../world3d/buildings/style.js').then((m) => {
     styleOf = m.styleOf;
@@ -378,7 +373,8 @@ export function createUI(root, { palette, handlers }) {
       return { l, t, r: rr, b };
     },
     setAttribution(text) { if (text) credit.textContent = text; },
-    setTime,
+    setTime: clock.setTime,
+    setDay: clock.setDay,
     setMadeOf({ buildings = 0, known = 0, manual = 0, gapFill = 0 } = {}) {
       if (!buildings) return;
       const pct = (n) => `${Math.round((100 * n) / buildings)}%`;
@@ -407,7 +403,8 @@ export function createUI(root, { palette, handlers }) {
       compassBtn.disabled = v !== '3d';
       compassBtn.title = v === '3d' ? (touch ? 'North up' : 'North up (N)') : 'North is up';
       for (const b of only3dBtns) b.hidden = v !== '3d' || !can3d;
-      detailRow.hidden = !can3d;
+      clock.button.hidden = v !== '3d' || !can3d;
+      if (clock.button.hidden) clock.open(false);
       if (v !== '3d') setCompass(0);
       card.refresh();
     },
@@ -424,12 +421,13 @@ export function createUI(root, { palette, handlers }) {
       clearTimeout(toastTimer);
       if (ms) toastTimer = setTimeout(() => { toastEl.hidden = true; }, ms);
     },
-    disable3d(reason) { can3d = false; b3.disabled = true; b3.title = reason; detailRow.hidden = true; for (const b of only3dBtns) b.hidden = true; howTo.textContent = howText(false); card.refresh(); },
+    disable3d(reason) { can3d = false; b3.disabled = true; b3.title = reason; clock.button.hidden = true; clock.open(false); for (const b of only3dBtns) b.hidden = true; howTo.textContent = howText(false); card.refresh(); },
     focusSearch() { input.focus(); input.select(); },
     setQuery(text) { input.value = text || ''; shown = input.value; clearBtn.hidden = !input.value; },
     closePopups() {
       let was = false;
       if (!help.hidden) { setHelp(false); was = true; }
+      if (clock.isOpen) { clock.open(false); was = true; }
       if (key?.isOpen) { key.close(); was = true; }
       if (contribute?.isOpen) { contribute.close(); was = true; }
       if (!list.hidden) { closeResults(); input.blur(); was = true; }
