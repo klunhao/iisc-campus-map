@@ -87,7 +87,7 @@ export function createUI(root, { palette, handlers }) {
 
   // ---------------------------------------------------------------- search
   const input = h('input', {
-    type: 'search', class: 'search-input', placeholder: 'Search the campus', autocomplete: 'off', spellcheck: 'false',
+    type: 'search', class: 'search-input', placeholder: C.short ? `Search ${C.short}` : 'Search the campus', autocomplete: 'off', spellcheck: 'false',
     enterkeyhint: 'search', role: 'combobox', 'aria-expanded': 'false', 'aria-controls': 'results', 'aria-autocomplete': 'list',
     'aria-label': 'Search buildings, departments and places',
   });
@@ -259,21 +259,58 @@ export function createUI(root, { palette, handlers }) {
     if (on) hintTimer = setTimeout(() => { homeHint.hidden = true; }, 4500);
   }
 
-  // ---------------------------------------------------------------- help: how to, detail (the map key has its own panel, key.js)
+  // ---------------------------------------------------------------- help: how to, settings (the map key has its own panel, key.js)
+  // the clock (3D): time of day and the detail level, its own round button and day bar (clock.js).
   // Detail: Auto picks a tier for this device and steps down if frames are slow; Low / Medium /
-  // High stick in this browser. The note says what Auto chose.
-  const LEVEL = { auto: 'Auto', low: 'Low', medium: 'Medium', high: 'High' };
-  const detailBtns = Object.keys(LEVEL).map((lv) => h('button', { type: 'button', class: 'seg', 'aria-pressed': lv === 'auto' ? 'true' : 'false', 'data-level': lv, onclick: () => { setDetail(lv); handlers.detail?.(lv); } }, LEVEL[lv]));
-  const detailNow = h('span', { class: 'detail-now', 'aria-live': 'polite' });
-  const detailRow = h('div', { class: 'detail' }, h('span', { class: 'detail-label', id: 'detail-label' }, 'Detail'),
-    h('div', { class: 'segs', role: 'group', 'aria-labelledby': 'detail-label' }, detailBtns), detailNow);
-  // the clock (3D): time of day and detail, its own round button (clock.js)
-  const clock = createClock({ onTime: (m) => handlers.time?.(m), detailRow, touch });
+  // High stick in this browser.
+  const clock = createClock({ onTime: (m) => handlers.time?.(m), onDetail: (lv) => { setDetail(lv); handlers.detail?.(lv); }, touch });
   controls.insertBefore(clock.button, compassBtn);
-  function setDetail(lv, now) {
-    for (const b of detailBtns) b.setAttribute('aria-pressed', String(b.dataset.level === lv));
-    detailNow.textContent = lv === 'auto' && now ? `now ${LEVEL[now] || now}` : '';
+  function setDetail(lv, now) { clock.setDetail(lv, now); }
+
+  // settings: which side the round buttons sit on (left-handed: left), kept in this browser
+  const HAND_KEY = 'campus-map.hand';
+  let hand = 'right';
+  try { if (localStorage.getItem(HAND_KEY) === 'left') hand = 'left'; } catch {}
+  const handBtns = ['left', 'right'].map((v) => h('button', { type: 'button', class: 'seg', 'data-hand': v, onclick: () => setHand(v) }, v === 'left' ? 'Left' : 'Right'));
+  function setHand(v) {
+    hand = v; document.body.classList.toggle('lefty', v === 'left');
+    for (const b of handBtns) b.setAttribute('aria-pressed', String(b.dataset.hand === v));
+    try { localStorage.setItem(HAND_KEY, v); } catch {}
   }
+  setHand(hand);
+  const prefs = h('div', { class: 'prefs' }, h('span', { class: 'detail-label', id: 'hand-label' }, 'Buttons on the'),
+    h('div', { class: 'segs', role: 'group', 'aria-labelledby': 'hand-label' }, handBtns));
+
+  // install as an app: Chrome's offer (main.js keeps it) behind our button; on iPhone and iPad,
+  // Safari has no offer, so say how. Once per browser, a small bar says it can be installed.
+  const INSTALL_KEY = 'campus-map.install';
+  const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const installBtn = h('button', { class: 'btn primary install', type: 'button', hidden: true, onclick: () => install() }, 'Install the map as an app');
+  const iosTip = 'To install: tap Share, then Add to Home Screen.';
+  const installTip = h('p', { class: 'install-tip', hidden: true }, iosTip);
+  const bar = h('div', { class: 'install-bar paper', role: 'status', hidden: true },
+    h('span', {}, ios ? `Keep the map on your home screen. ${iosTip}` : 'Keep the map on your home screen, it opens offline too.'),
+    ios ? null : h('button', { class: 'btn primary', type: 'button', onclick: () => install() }, 'Install'),
+    h('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Not now', html: ICON.close, onclick: () => hideBar(true) }));
+  function hideBar(forGood) { bar.hidden = true; if (forGood) try { localStorage.setItem(INSTALL_KEY, 'off'); } catch {} }
+  async function install() {
+    const p = window.__installPrompt; if (!p) return;
+    window.__installPrompt = null;
+    p.prompt();
+    try { await p.userChoice; } catch {}
+    hideBar(true); refreshInstall();
+  }
+  function refreshInstall() {
+    const can = !standalone() && (!!window.__installPrompt || ios);
+    installBtn.hidden = !can || ios; installTip.hidden = !(can && ios);
+    let off = false; try { off = localStorage.getItem(INSTALL_KEY) === 'off'; } catch {}
+    if (!can) bar.hidden = true;
+    else if (!off && bar.hidden && !bar.dataset.shown) { bar.dataset.shown = '1'; setTimeout(() => { if (!standalone()) bar.hidden = false; }, 6000); }
+  }
+  addEventListener('campus-install', refreshInstall);
+  addEventListener('appinstalled', () => { window.__installPrompt = null; hideBar(true); refreshInstall(); });
+  refreshInstall();
   const credit = h('span', {}, '© OpenStreetMap contributors (ODbL)');
   // "How this map is made": filled from the data (setMadeOf), hidden until then
   const madeOf = h('details', { class: 'made', hidden: true });
@@ -287,7 +324,8 @@ export function createUI(root, { palette, handlers }) {
     h('p', {}, `${touch ? 'Tap' : 'Click'} a building or a name to see what it is.`),
     walkHelp,
     h('p', {}, h('span', { class: 'help-ico', html: keyBtn.innerHTML }), ` ${C.text?.keyHelp || 'The map key: what the colours mean, and every department, residence and place to eat by group.'}`),
-    h('p', {}, h('span', { class: 'help-ico', html: clock.button.innerHTML }), ' The time of day in 3D (the sky, lit windows, street lamps) and the detail level.'),
+    h('p', {}, h('span', { class: 'help-ico', html: clock.button.innerHTML }), ' The time of day in 3D: drag along the day to see the campus at dawn, dusk or night. Detail sits under it.'),
+    prefs, installBtn, installTip,
     touch ? null : h('p', { class: 'keys' }, [['/', 'search'], ['Esc', 'back'], ['N', 'north up'], ['H', 'whole campus']].map(([k, t]) => h('span', {}, h('kbd', {}, k), ` ${t}`))),
     madeOf,
     handlers.feedback ? h('p', { class: 'feedback' }, 'Seen something wrong? ',
@@ -302,11 +340,9 @@ export function createUI(root, { palette, handlers }) {
 
   // ---------------------------------------------------------------- caption, frame, loader, toast
   // the caption: the campus's name and city (the pack's config.json), the data credit
-  const attribution = h('p', { class: 'attribution cartouche' },
-    C.name ? h('span', { class: 'cart-title' }, C.name) : null,
-    h('span', { class: 'cart-sub' }, C.city ? [h('span', { class: 'cart-city' }, C.city), h('span', { class: 'cart-dot' }, ' · ')] : null,
-      h('a', { href: 'https://www.openstreetmap.org/copyright', target: '_blank', rel: 'noopener' }, '© OpenStreetMap contributors'),
-      handlers.feedback ? [h('span', { class: 'cart-dot' }, ' · '), h('button', { class: 'linkish cart-help', type: 'button', 'data-contribute': '', onclick: () => openContribute(null) }, 'Contribute')] : null));
+  // the map data's credit, which its licence (ODbL) asks to keep in sight: one faint line
+  const attribution = h('p', { class: 'attribution' },
+    h('a', { href: 'https://www.openstreetmap.org/copyright', target: '_blank', rel: 'noopener' }, '© OpenStreetMap contributors'));
   const frameEl = h('div', { class: 'frame', 'aria-hidden': 'true' });
   const loaderText = h('p', { class: 'loader-text' }, 'Drawing the campus');
   const loader = h('div', { class: 'loader', role: 'status' },
@@ -330,7 +366,7 @@ export function createUI(root, { palette, handlers }) {
       onclick: () => { sticker.remove(); try { localStorage.setItem(STICKER_KEY, 'off'); } catch {} } })) : null;
 
   const top = h('div', { class: 'top' }, searchEl, switchEl);
-  root.append(frameEl, top, card.el, help, clock.panel, controls, attribution, ...(contribute ? [contribute.el] : []), ...(sticker ? [sticker] : []), toastEl, loader);
+  root.append(frameEl, top, card.el, help, clock.panel, bar, controls, attribution, ...(contribute ? [contribute.el] : []), ...(sticker ? [sticker] : []), toastEl, loader);
 
   import('../world3d/buildings/style.js').then((m) => {
     styleOf = m.styleOf;

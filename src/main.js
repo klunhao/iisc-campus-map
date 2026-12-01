@@ -8,6 +8,9 @@ const pack = `campuses/${/^[a-z0-9-]+$/.test(id || '') ? id : DEFAULT_PACK}/`;
 const pre = document.createElement('link');
 pre.rel = 'preload'; pre.as = 'fetch'; pre.crossOrigin = 'anonymous'; pre.href = `${pack}campus.json`;
 document.head.append(pre);
+// Chrome's install offer can come before the map has loaded: keep it for the map's own Install
+// button (ui.js) instead of Chrome's small bar
+addEventListener('beforeinstallprompt', (ev) => { ev.preventDefault(); window.__installPrompt = ev; dispatchEvent(new Event('campus-install')); });
 const { startCampusMap } = await import('./shell.js');
 // dev only (dev/ is not published): ?changes=1 marks what changed in the data since the last commit
 const plugins = [];
