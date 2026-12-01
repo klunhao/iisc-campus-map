@@ -1,0 +1,9 @@
+{
+  "detail": {
+    "preset": "balanced"
+  },
+  "labels": {
+    "landmarks": ["r6737536"],
+    "outerRoads": ["Julianalaan", "Huismansingel"]
+  }
+}
