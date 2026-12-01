@@ -260,12 +260,21 @@ export function createUI(root, { palette, handlers }) {
   }
 
   // ---------------------------------------------------------------- help: how to, settings (the map key has its own panel, key.js)
-  // the clock (3D): time of day and the detail level, its own round button and day bar (clock.js).
-  // Detail: Auto picks a tier for this device and steps down if frames are slow; Low / Medium /
-  // High stick in this browser.
-  const clock = createClock({ onTime: (m) => handlers.time?.(m), onDetail: (lv) => { setDetail(lv); handlers.detail?.(lv); }, touch });
+  // the clock (3D): its round button and the day dial along the screen's edge (clock.js)
+  const clock = createClock({ onTime: (m) => handlers.time?.(m), anchor: () => controls });
   controls.insertBefore(clock.button, compassBtn);
-  function setDetail(lv, now) { clock.setDetail(lv, now); }
+
+  // settings: detail. Auto picks a tier for this device and steps down if frames are slow;
+  // Low / Medium / High stick in this browser.
+  const LEVELS = ['auto', 'low', 'medium', 'high'], LEVEL_NAME = { auto: 'Auto', low: 'Low', medium: 'Medium', high: 'High' };
+  const detailBtns = LEVELS.map((v) => h('button', { type: 'button', class: 'seg', 'data-level': v, onclick: () => { setDetail(v); handlers.detail?.(v); } }, LEVEL_NAME[v]));
+  function setDetail(lv, now) {
+    for (const b of detailBtns) {
+      b.setAttribute('aria-pressed', String(b.dataset.level === lv));
+      if (b.dataset.level === 'auto') b.textContent = lv === 'auto' && now && LEVEL_NAME[now] ? `Auto (${LEVEL_NAME[now]})` : 'Auto';
+    }
+  }
+  setDetail('auto');
 
   // settings: which side the round buttons sit on (left-handed: left), kept in this browser
   const HAND_KEY = 'campus-map.hand';
@@ -278,7 +287,10 @@ export function createUI(root, { palette, handlers }) {
     try { localStorage.setItem(HAND_KEY, v); } catch {}
   }
   setHand(hand);
-  const prefs = h('div', { class: 'prefs' }, h('span', { class: 'detail-label', id: 'hand-label' }, 'Buttons on the'),
+  const prefs = h('div', { class: 'prefs' },
+    h('span', { class: 'detail-label', id: 'detail-label' }, 'Detail (3D)'),
+    h('div', { class: 'segs', role: 'group', 'aria-labelledby': 'detail-label' }, detailBtns),
+    h('span', { class: 'detail-label', id: 'hand-label' }, 'Buttons on the'),
     h('div', { class: 'segs', role: 'group', 'aria-labelledby': 'hand-label' }, handBtns));
 
   // install as an app: Chrome's offer (main.js keeps it) behind our button; on iPhone and iPad,
@@ -324,7 +336,7 @@ export function createUI(root, { palette, handlers }) {
     h('p', {}, `${touch ? 'Tap' : 'Click'} a building or a name to see what it is.`),
     walkHelp,
     h('p', {}, h('span', { class: 'help-ico', html: keyBtn.innerHTML }), ` ${C.text?.keyHelp || 'The map key: what the colours mean, and every department, residence and place to eat by group.'}`),
-    h('p', {}, h('span', { class: 'help-ico', html: clock.button.innerHTML }), ' The time of day in 3D: drag along the day to see the campus at dawn, dusk or night. Detail sits under it.'),
+    h('p', {}, h('span', { class: 'help-ico', html: clock.button.innerHTML }), ' The time of day in 3D: drag the sun or moon along the line by the edge to see the campus at dawn, dusk or night. Tap the dot to come back to now.'),
     prefs, installBtn, installTip,
     touch ? null : h('p', { class: 'keys' }, [['/', 'search'], ['Esc', 'back'], ['N', 'north up'], ['H', 'whole campus']].map(([k, t]) => h('span', {}, h('kbd', {}, k), ` ${t}`))),
     madeOf,
@@ -361,7 +373,7 @@ export function createUI(root, { palette, handlers }) {
   try { stickerOff = localStorage.getItem(STICKER_KEY) === 'off'; } catch {}
   const sticker = contribute && !stickerOff ? h('div', { class: 'contrib-sticker' },
     h('button', { class: 'sticker-go', type: 'button', 'data-contribute': '', onclick: () => openContribute(null) },
-      h('span', { class: 'sticker-ico', html: ICON.pencil }), h('span', {}, h('b', {}, 'Know the campus?'), ' Help map it')),
+      h('span', { class: 'sticker-ico', html: ICON.pencil }), h('span', {}, 'Help map the campus')),
     h('button', { class: 'sticker-x', type: 'button', 'aria-label': 'Hide this', title: 'Hide this', html: ICON.close,
       onclick: () => { sticker.remove(); try { localStorage.setItem(STICKER_KEY, 'off'); } catch {} } })) : null;
 
@@ -410,6 +422,7 @@ export function createUI(root, { palette, handlers }) {
     },
     setAttribution(text) { if (text) credit.textContent = text; },
     setTime: clock.setTime,
+    setNow: clock.setNow,
     setDay: clock.setDay,
     setMadeOf({ buildings = 0, known = 0, manual = 0, gapFill = 0 } = {}) {
       if (!buildings) return;

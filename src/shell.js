@@ -202,6 +202,7 @@ state.time = parseHM(q.get('time'));                         // minutes at the c
 const timeDate = () => (state.time == null ? null : clock.dateAt(state.time));
 function showTime() {
   const now = new Date();
+  ui.setNow(clock.wallMinutes(now));
   ui.setTime(state.time ?? clock.wallMinutes(now), state.time == null, clock.sameAsViewer(now) ? '' : 'at the campus');
 }
 // the clock's day strip (the sky every half hour) and its Sunrise / Noon / Sunset / Night, for today at the campus
