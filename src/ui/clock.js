@@ -1,41 +1,54 @@
 // The clock (owner: ui): a round map button whose hands show the time the 3D view is drawn at, and
-// the dial it opens: a thin line of the campus's day hugging the side of the screen, midnight at
-// the top, painted in its own sky colours, with stars along the night and a half sun on the
-// horizon at sunrise and sunset. The thumb is the sun by day and the moon by night; drag it (or
-// scroll, or the arrow keys) and the map changes as you go. A small pill says the time; the notch
-// marks the time now, and tapping it goes back to now.
+// the dial it opens, one of two by screen (CSS picks):
+//   phones:  the wheel: half of a 24-hour disc showing from the screen's edge, painted with the
+//            day's sky, the sun at noon, the moon at midnight, stars along the night; the thumb
+//            turns it, and the time under the marker shows in a pill
+//   desktop: the watch: a day-and-night window like a watch's, where a disc turns the sun up by
+//            day and the moon and stars at night, over a short day bar; drag either, or scroll
+//            (a mouse wheel steps 15 minutes, a trackpad glides)
+// When the time is not now, a dot (wheel) or "Back to now" (watch) goes back.
 //
 //   const c = createClock({ onTime, anchor })
 //   c.button, c.panel                 to place in the page
 //   c.setTime(minutes, live, where)   minutes at the campus; live: following the clock; where: '' or 'at the campus'
+//   c.setNow(minutes)                 where now is (the shell knows the campus clock)
 //   c.setDay({ stops, marks })        stops: sky colours from midnight to midnight (even steps);
 //                                     marks: { sunrise, sunset } in minutes (either may be null)
 //   c.open(on?)  c.isOpen
 //   onTime(minutes | null)            null: back to now
-//   anchor()                          -> the element the dial ends above (the round buttons)
+//   anchor()                          -> the round buttons' column (the wheel sits above it)
 import { h } from './dom.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const svg = (n, a = {}) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
 const label = (min) => { const hr = Math.floor(min / 60), mn = min % 60; return `${(hr + 11) % 12 + 1}:${String(mn).padStart(2, '0')} ${hr < 12 ? 'am' : 'pm'}`; };
 const pct = (min) => `${(min / 1440 * 100).toFixed(2)}%`;
+const wrap = (m) => ((m % 1440) + 1440) % 1440;
+const nearest = (a, prev) => { while (a - prev > 180) a -= 360; while (a - prev < -180) a += 360; return a; };
+const hexRgb = (s) => { const n = parseInt(String(s).slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 
-// a sun (disc and rays) and a crescent moon, 24 px
-function sunSvg() {
-  const s = svg('svg', { viewBox: '-12 -12 24 24', width: 24, height: 24, class: 'dial-sun', 'aria-hidden': 'true' });
+// a sun (disc and rays), a crescent moon, a four-point star
+function sunSvg(size = 24) {
+  const s = svg('svg', { viewBox: '-12 -12 24 24', width: size, height: size, class: 'dial-sun', 'aria-hidden': 'true' });
   const rays = svg('g', { stroke: '#e8a33d', 'stroke-width': 1.6, 'stroke-linecap': 'round' });
   for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; rays.append(svg('line', { x1: Math.sin(a) * 7.6, y1: Math.cos(a) * 7.6, x2: Math.sin(a) * 10.4, y2: Math.cos(a) * 10.4 })); }
   s.append(rays, svg('circle', { r: 5.6, fill: '#ffd36b', stroke: '#c9822b', 'stroke-width': 1.2 }));
   return s;
 }
-function moonSvg() {
-  const s = svg('svg', { viewBox: '-12 -12 24 24', width: 24, height: 24, class: 'dial-moon', 'aria-hidden': 'true' });
+function moonSvg(size = 24) {
+  const s = svg('svg', { viewBox: '-12 -12 24 24', width: size, height: size, class: 'dial-moon', 'aria-hidden': 'true' });
   s.append(svg('circle', { r: 9, fill: '#0e1530', opacity: 0.35 }),
     svg('path', { d: 'M3.2 -7.4 A7.8 7.8 0 1 0 6.9 4.6 A6 6 0 1 1 3.2 -7.4 Z', fill: '#f4ecd0', stroke: '#b9ae8a', 'stroke-width': 0.9 }));
   return s;
 }
 const star = (r) => { const p = `M0 ${-r} Q${r * 0.18} ${-r * 0.18} ${r} 0 Q${r * 0.18} ${r * 0.18} 0 ${r} Q${-r * 0.18} ${r * 0.18} ${-r} 0 Q${-r * 0.18} ${-r * 0.18} 0 ${-r} Z`; const s = svg('svg', { viewBox: `${-r} ${-r} ${2 * r} ${2 * r}`, width: 2 * r, height: 2 * r, 'aria-hidden': 'true' }); s.append(svg('path', { d: p, fill: 'currentColor' })); return s; };
-const horizon = () => { const s = svg('svg', { viewBox: '-8 -6 16 8', width: 16, height: 8, 'aria-hidden': 'true' }); s.append(svg('path', { d: 'M-4.5 1 A4.5 4.5 0 0 1 4.5 1 Z', fill: '#ffc977', stroke: '#c9822b', 'stroke-width': 0.9 }), svg('line', { x1: -7.5, y1: 1.2, x2: 7.5, y2: 1.2, stroke: 'currentColor', 'stroke-width': 1.1, 'stroke-linecap': 'round' })); return s; };
+
+// the wheel (phones): radius, and where things sit on it (px from its middle)
+const R = 92, R_BAND = 78, R_LABEL = 50;
+// the watch (desktop): its window and the turning disc behind it
+const W = 180, R_BODY = 60;
+// the campus's low skyline on the watch's horizon: trees, roofs and the Main Building's tower
+const SKYLINE = 'M0 10 L0 6 Q6 2 12 5 Q18 1 24 5 L30 5 L30 3 L44 3 L44 5 Q52 0 60 5 L70 5 L70 2 L78 2 L78 5 L84 5 L84 -2 L86 -5 L88 -2 L88 5 L94 5 L94 2 L104 2 L104 5 Q112 1 120 5 Q128 2 136 5 L142 5 L142 3 L154 3 L154 5 Q162 1 170 5 Q176 3 180 6 L180 10 Z';
 
 export function createClock({ onTime, anchor }) {
   // ---- the button: a small clock face, its hands at the time shown
@@ -48,75 +61,211 @@ export function createClock({ onTime, anchor }) {
   const button = h('button', { class: 'ctl clock-btn paper', type: 'button', 'aria-label': 'Time of day', title: 'Time of day', 'aria-expanded': 'false', 'aria-controls': 'clock' });
   button.append(face);
 
-  // ---- the dial
-  const line = h('span', { class: 'dial-line' });
-  const deco = h('span', { class: 'dial-deco', 'aria-hidden': 'true' });
-  const ticks = h('span', { class: 'dial-ticks', 'aria-hidden': 'true' }, [[360, '6a'], [720, '12p'], [1080, '6p']].map(([m, t]) => h('i', { style: `top:${pct(m)}` }, t)));
-  const nowMark = h('button', { class: 'dial-now', type: 'button', 'aria-label': 'Back to now', title: 'Back to now', onclick: (ev) => { ev.stopPropagation(); onTime(null); } });
-  const pill = h('span', { class: 'dial-pill' });
-  const sun = sunSvg(), moon = moonSvg();
-  const thumb = h('span', { class: 'dial-thumb' }, sun, moon, pill);
-  const track = h('div', { class: 'dial-track', role: 'slider', tabindex: '0', 'aria-label': 'Time of day at the campus', 'aria-valuemin': '0', 'aria-valuemax': '1439', 'aria-orientation': 'vertical' },
-    line, deco, ticks, nowMark, thumb);
-  const panel = h('div', { class: 'dial', id: 'clock', role: 'dialog', 'aria-label': 'Time of day', hidden: true }, track);
+  const slider = (cls, ...kids) => h('div', { class: cls, role: 'slider', tabindex: '0', 'aria-label': 'Time of day at the campus', 'aria-valuemin': '0', 'aria-valuemax': '1439' }, ...kids);
+  const backToNow = (ev) => { ev.stopPropagation(); onTime(null); };
 
-  let minutes = 0, live = true, dragging = false, day = [360, 1080];
-  const isDay = (m) => m >= day[0] && m < day[1];
-  const fromY = (y) => { const r = track.getBoundingClientRect(); return Math.round(Math.max(0, Math.min(1439, ((y - r.top) / r.height) * 1440)) / 5) * 5 % 1440; };
-  const step = (d) => onTime(((Math.round(minutes / 15) * 15 + d) % 1440 + 1440) % 1440);
-  track.addEventListener('pointerdown', (ev) => { if (ev.target === nowMark) return; dragging = true; track.setPointerCapture(ev.pointerId); onTime(fromY(ev.clientY)); ev.preventDefault(); });
-  track.addEventListener('pointermove', (ev) => { if (dragging) onTime(fromY(ev.clientY)); });
-  const stop = () => { dragging = false; panel.classList.remove('dragging'); };
-  track.addEventListener('pointerdown', () => panel.classList.add('dragging'));
-  track.addEventListener('pointerup', stop); track.addEventListener('pointercancel', stop);
-  track.addEventListener('wheel', (ev) => { ev.preventDefault(); const d = Math.sign(ev.deltaY || ev.deltaX); if (d) step(d * 15); }, { passive: false });
-  track.addEventListener('keydown', (ev) => {
-    const d = { ArrowDown: 15, ArrowRight: 15, ArrowUp: -15, ArrowLeft: -15, PageDown: 60, PageUp: -60 }[ev.key];
-    if (d) { step(d); ev.preventDefault(); }
-    else if (ev.key === 'Home') { onTime(0); ev.preventDefault(); } else if (ev.key === 'End') { onTime(1435); ev.preventDefault(); }
+  // ---- the wheel (phones). Its middle sits on the screen's edge; the marker points at the time
+  // shown, straight in from the edge. Later times lie below the marker, so the day runs down the
+  // visible half as on a clock face, and the wheel follows the thumb.
+  const band = h('span', { class: 'wheel-band' });
+  const wheelDeco = h('span', { class: 'wheel-deco', 'aria-hidden': 'true' });
+  const wheelNow = h('button', { class: 'wheel-now', type: 'button', 'aria-label': 'Back to now', title: 'Back to now', onclick: backToNow });
+  const wheel = h('div', { class: 'wheel-disc' }, band, wheelDeco, wheelNow);
+  const pill = h('span', { class: 'wheel-pill' });
+  const marker = h('span', { class: 'wheel-marker', 'aria-hidden': 'true' }, pill);
+  const wheelFace = slider('wheel', wheel, marker);
+  const edge = h('div', { class: 'dial-wheel' }, wheelFace);
+
+  // ---- the watch (desktop)
+  const disc = h('span', { class: 'watch-disc' });
+  const wSun = sunSvg(30), wMoon = moonSvg(28);
+  disc.append(h('i', { class: 'watch-body', style: `top:${-R_BODY}px` }, wSun), h('i', { class: 'watch-body', style: `top:${R_BODY}px` }, wMoon));
+  [[-70, 34, 4], [-55, 50, 3], [-40, 40, 4.5], [-25, 56, 3], [-8, 44, 3.5], [70, 44, 3], [55, 30, 4], [42, 54, 3], [26, 38, 4], [10, 26, 3]].forEach(([deg, r, size]) => {
+    const a = (deg + 180) * Math.PI / 180;                     // the stars ride the moon's half
+    disc.append(h('i', { class: 'watch-star', style: `left:${Math.sin(a) * r}px;top:${-Math.cos(a) * r}px` }, star(size)));
   });
+  const ground = svg('svg', { class: 'watch-ground', viewBox: `0 -6 ${W} 16`, width: W, height: 16, preserveAspectRatio: 'none', 'aria-hidden': 'true' });
+  ground.append(svg('path', { d: SKYLINE }));
+  const win = h('div', { class: 'watch-win', 'aria-hidden': 'true' }, disc, ground);
+  const bar = h('span', { class: 'watch-bar' });
+  const barMarks = h('span', { class: 'watch-marks', 'aria-hidden': 'true' });
+  const barThumb = h('span', { class: 'watch-thumb' });
+  const barNow = h('i', { class: 'watch-now', title: 'Now' });
+  const barTicks = h('span', { class: 'watch-ticks', 'aria-hidden': 'true' }, [[0, '12a'], [360, '6a'], [720, '12p'], [1080, '6p'], [1440, '12a']].map(([m, t]) => h('i', { style: `left:${pct(m)}` }, t)));
+  const dayBar = h('div', { class: 'watch-track' }, bar, barMarks, barNow, barThumb);
+  const wTime = h('b', { class: 'watch-time' });
+  const wWhere = h('span', { class: 'watch-where' });
+  const wBack = h('button', { class: 'linkish watch-back', type: 'button', onclick: backToNow }, 'Back to now');
+  const watchFace = slider('watch-face', win, h('div', { class: 'watch-read' }, wTime, wWhere, wBack), dayBar, barTicks);
+  const watch = h('div', { class: 'dial-watch paper' }, watchFace);
 
-  // the dial runs from under the top bar down to just above the round buttons
+  const panel = h('div', { class: 'dial', id: 'clock', role: 'dialog', 'aria-label': 'Time of day', hidden: true }, edge, watch);
+
+  // ---- state
+  let minutes = 0, live = true, nowMin = null, day = [360, 1080], stops = [], marks = {};
+  let side = 1, wheelRot = 0, discRot = 0, dragging = null, glide = 0;
+  const isDay = (m) => m >= day[0] && m < day[1];
+  const snap = (m) => wrap(Math.round(m / 5) * 5);
+  const step = (d) => onTime(wrap(Math.round(minutes / 15) * 15 + d));
+
+  // the wheel's geometry. side 1: on the right edge, marker at 9 o'clock, the day running
+  // anticlockwise; side -1 (left-handed): mirrored. Angles in degrees, clockwise from the top.
+  const markerAngle = () => (side > 0 ? 270 : 90);
+  const onWheel = (m) => -side * m * 0.25;                       // a time's angle on the wheel itself
+  const placeOn = (el, m, r) => { const a = onWheel(m) * Math.PI / 180; el.style.left = `${R + Math.sin(a) * r}px`; el.style.top = `${R - Math.cos(a) * r}px`; };
+  const upright = (el) => el.classList.add('upright');           // kept level as the wheel turns
+
+  function drawWheel() {
+    side = document.body.classList.contains('lefty') ? -1 : 1;
+    edge.classList.toggle('left', side < 0);
+    if (stops.length > 1) {
+      const n = stops.length - 1, list = side > 0 ? stops.slice().reverse() : stops;
+      band.style.background = `conic-gradient(${list.map((c, i) => `${c} ${(i / n * 360).toFixed(1)}deg`).join(', ')})`;
+    }
+    const glyphs = [];
+    const add = (m, r, kids, cls, title) => { const el = h('i', { class: cls, title: title || null }, kids); placeOn(el, m, r); glyphs.push(el); return el; };
+    for (let hr = 0; hr < 24; hr++) { const t = add(hr * 60, R_BAND - 15, null, hr % 6 ? 'wheel-tick' : 'wheel-tick big'); t.style.rotate = `${onWheel(hr * 60)}deg`; }
+    for (const [m, t] of [[0, '12a'], [360, '6a'], [720, '12p'], [1080, '6p']]) upright(add(m, R_LABEL, t, 'wheel-label'));
+    upright(add(720, R_BAND, sunSvg(26), 'wheel-body'));
+    upright(add(0, R_BAND, moonSvg(24), 'wheel-body'));
+    const night = [[day[1] + 40, day[0] + 1440 - 40]];
+    for (const [a, b] of night) for (let i = 0; i < 9; i++) {
+      const m = a + ((b - a) * (i + 0.5)) / 9;
+      if (Math.abs(wrap(m) - 0) < 70 || Math.abs(wrap(m) - 1440) < 70) continue;   // leave room round the moon
+      add(wrap(m), R_BAND + (i % 2 ? 6 : -5), star(i % 3 ? 2.6 : 3.6), 'wheel-star');
+    }
+    for (const k of ['sunrise', 'sunset']) if (marks[k] != null) {
+      const el = add(marks[k], R_BAND, null, 'wheel-rise', `${k === 'sunrise' ? 'Sunrise' : 'Sunset'} ${label(marks[k])}`);
+      el.style.rotate = `${onWheel(marks[k])}deg`;
+    }
+    wheelDeco.replaceChildren(...glyphs);
+    if (nowMin != null) placeOn(wheelNow, nowMin, R - 5);
+  }
+  // the wheel's turn for a time: that time under the marker
+  const rotFor = (m) => markerAngle() + side * m * 0.25;
+  const minutesFor = (rot) => snap((rot - markerAngle()) * 4 * side);
+
+  // the watch's turn: the sun on the left horizon at sunrise, at the top at midday, on the right at sunset
+  function turn(m) {
+    const [a, b] = day, len = b - a;
+    if (m >= a && m <= b) return -90 + ((m - a) / len) * 180;
+    return 90 + (wrap(m - b) / (1440 - len)) * 180;
+  }
+  // the sky colour at a time (from the day's stops)
+  function skyAt(m) {
+    if (stops.length < 2) return null;
+    const f = (m / 1440) * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(f)), t = f - i;
+    const A = hexRgb(stops[i]), B = hexRgb(stops[i + 1]);
+    return A.map((v, k) => Math.round(v + (B[k] - v) * t));
+  }
+
+  // ---- input. Wheel: the thumb turns it (the angle round its middle). Watch: a sideways drag
+  // turns the window (its width is half a day); the day bar takes the spot under the pointer.
+  // Both: a mouse wheel steps 15 minutes, a trackpad glides; arrow keys step.
+  const angleAt = (ev) => { const r = wheel.getBoundingClientRect(); return Math.atan2(ev.clientX - (r.left + R), -(ev.clientY - (r.top + R))) * 180 / Math.PI; };
+  const alongBar = (ev) => { const r = dayBar.getBoundingClientRect(); return snap(Math.max(0, Math.min(1439, ((ev.clientX - r.left) / r.width) * 1440))); };
+  function press(el, ev, kind) {
+    if (ev.target.closest('button')) return;
+    dragging = { kind, x: ev.clientX, from: minutes, a: kind === 'wheel' ? angleAt(ev) : 0, rot: wheelRot };
+    try { el.setPointerCapture(ev.pointerId); } catch {}
+    panel.classList.add('dragging'); ev.preventDefault();
+    if (kind === 'bar') onTime(alongBar(ev));
+  }
+  function drag(ev) {
+    if (!dragging) return;
+    if (dragging.kind === 'wheel') {
+      const a = angleAt(ev); let d = a - dragging.a; d = ((d + 540) % 360) - 180;
+      dragging.a = a; dragging.rot += d;
+      onTime(minutesFor(dragging.rot));
+    } else if (dragging.kind === 'bar') onTime(alongBar(ev));
+    else onTime(snap(dragging.from + (ev.clientX - dragging.x) * (720 / W)));
+  }
+  const release = () => { dragging = null; panel.classList.remove('dragging'); };
+  wheelFace.addEventListener('pointerdown', (ev) => press(wheelFace, ev, 'wheel'));
+  watchFace.addEventListener('pointerdown', (ev) => press(watchFace, ev, dayBar.contains(ev.target) ? 'bar' : 'turn'));
+  for (const el of [wheelFace, watchFace]) {
+    el.addEventListener('pointermove', drag);
+    el.addEventListener('pointerup', release); el.addEventListener('pointercancel', release);
+    el.addEventListener('wheel', (ev) => {
+      ev.preventDefault();
+      const d = Math.abs(ev.deltaX) > Math.abs(ev.deltaY) ? ev.deltaX : ev.deltaY;
+      const notch = ev.deltaMode !== 0 || (Math.abs(d) >= 50 && Number.isInteger(d));
+      if (notch) { if (d) step(Math.sign(d) * 15); return; }
+      glide += d * 0.8;                                         // trackpad: about a minute per pixel
+      if (Math.abs(glide) >= 5) { const m = Math.trunc(glide / 5) * 5; glide -= m; onTime(wrap(Math.round(minutes / 5) * 5 + m)); }
+    }, { passive: false });
+    el.addEventListener('keydown', (ev) => {
+      const d = { ArrowDown: 15, ArrowRight: 15, ArrowUp: -15, ArrowLeft: -15, PageDown: 60, PageUp: -60 }[ev.key];
+      if (d) { step(d); ev.preventDefault(); }
+      else if (ev.key === 'Home') { onTime(0); ev.preventDefault(); } else if (ev.key === 'End') { onTime(1435); ev.preventDefault(); }
+      else if (ev.key === 'Escape') { open(false); button.focus(); }
+    });
+  }
+
+  // where the dials sit: the wheel just above the round buttons; the watch beside the clock
+  // button, its middle level with it when there is room
   function fit() {
-    const a = anchor?.();
-    if (!a) return;
-    const top = a.getBoundingClientRect().top, H = panel.parentElement?.getBoundingClientRect() || { top: 0, height: innerHeight };
-    panel.style.setProperty('--dial-bottom', `${Math.max(80, H.top + H.height - top + 14)}px`);
+    const root = panel.parentElement?.getBoundingClientRect() || { top: 0, height: innerHeight };
+    const a = anchor?.(), b = button.getBoundingClientRect(), rb = root.top + root.height;
+    if (a) panel.style.setProperty('--wheel-top', `${Math.max(40, a.getBoundingClientRect().top - root.top - 2 * R - 18)}px`);
+    const hgt = watch.getBoundingClientRect().height;
+    if (b.height && hgt) panel.style.setProperty('--watch-bottom', `${Math.max(12, rb - (b.top + b.height / 2) - hgt / 2)}px`);
   }
   addEventListener('resize', () => { if (!panel.hidden) fit(); });
 
-  function setTime(min, isLive, at = '') {
+  function setTime(min, isLive, where = '') {
     minutes = min; live = !!isLive;
-    thumb.style.top = pct(min);
+    // the wheel: turn the nearest way round, unless a thumb is turning it (then follow the thumb)
+    wheelRot = dragging?.kind === 'wheel' ? nearest(rotFor(min), dragging.rot) : nearest(rotFor(min), wheelRot);
+    wheel.style.setProperty('--rot', `${wheelRot}deg`);
     pill.textContent = label(min);
-    const d = isDay(min); sun.style.display = d ? '' : 'none'; moon.style.display = d ? 'none' : '';
-    nowMark.hidden = live;
-    track.setAttribute('aria-valuenow', String(min)); track.setAttribute('aria-valuetext', `${label(min)}${live ? ', now' : ''}${at ? ' ' + at : ''}`);
+    // the watch
+    discRot = nearest(turn(min), discRot);
+    disc.style.transform = `rotate(${discRot}deg)`;
+    const sky = skyAt(min);
+    if (sky) {
+      const lum = sky[0] * 0.3 + sky[1] * 0.59 + sky[2] * 0.11;
+      win.style.setProperty('--sky', `rgb(${sky})`);
+      win.style.setProperty('--stars', String(Math.max(0, Math.min(1, (150 - lum) / 90))));
+      win.classList.toggle('dark', lum < 110);
+    }
+    barThumb.style.left = pct(min);
+    wTime.textContent = label(min);
+    wWhere.textContent = live ? (where ? `now, ${where}` : 'now') : where;
+    wheelNow.hidden = barNow.hidden = wBack.hidden = live;
+    edge.classList.toggle('night', !isDay(min));
+    for (const el of [wheelFace, watchFace]) { el.setAttribute('aria-valuenow', String(min)); el.setAttribute('aria-valuetext', `${label(min)}${live ? ', now' : ''}${where ? ' ' + where : ''}`); }
     hourHand.setAttribute('transform', `rotate(${((min / 60) % 12) * 30})`);
     minHand.setAttribute('transform', `rotate(${(min % 60) * 6})`);
     button.classList.toggle('pinned', !live);
     button.title = `Time of day: ${label(min)}${live ? ' (now)' : ''}`;
   }
-  // where the notch for now sits (the shell knows the campus clock)
-  function setNow(min) { nowMark.style.top = pct(min); }
-  function setDay({ stops = [], marks = {} } = {}) {
-    if (stops.length > 1) line.style.background = `linear-gradient(180deg, ${stops.map((c, i) => `${c} ${(i / (stops.length - 1) * 100).toFixed(1)}%`).join(', ')})`;
+  function setNow(min) {
+    nowMin = min;
+    placeOn(wheelNow, min, R - 5);
+    barNow.style.left = pct(min);
+  }
+  function setDay({ stops: s = [], marks: mk = {} } = {}) {
+    stops = s; marks = mk;
+    if (stops.length > 1) {
+      const n = stops.length - 1;
+      bar.style.background = `linear-gradient(90deg, ${stops.map((c, i) => `${c} ${(i / n * 100).toFixed(1)}%`).join(', ')})`;
+    }
     if (marks.sunrise != null && marks.sunset != null) day = [marks.sunrise, marks.sunset];
-    const glyphs = [];
-    // stars over the night: a few before dawn, a few after dusk
-    const night = [[0, day[0] - 50], [day[1] + 50, 1440]];
-    const spots = [0.12, 0.38, 0.62, 0.86];
-    for (const [a, b] of night) if (b - a > 60) spots.forEach((f, i) => glyphs.push(h('i', { class: `dial-star s${i % 3}`, style: `top:${pct(a + (b - a) * f)}` }, star(i % 2 ? 3 : 4.2))));
-    for (const k of ['sunrise', 'sunset']) if (marks[k] != null) glyphs.push(h('i', { class: 'dial-rise', style: `top:${pct(marks[k])}`, title: `${k === 'sunrise' ? 'Sunrise' : 'Sunset'} ${label(marks[k])}` }, horizon()));
-    deco.replaceChildren(...glyphs);
+    barMarks.replaceChildren(...['sunrise', 'sunset'].filter((k) => marks[k] != null)
+      .map((k) => h('i', { class: 'watch-rise', style: `left:${pct(marks[k])}`, title: `${k === 'sunrise' ? 'Sunrise' : 'Sunset'} ${label(marks[k])}` })));
+    drawWheel();
     setTime(minutes, live);
   }
   function open(on = panel.hidden) {
     panel.hidden = !on;
     button.setAttribute('aria-expanded', String(!!on));
-    if (on) fit();
+    if (on) {
+      if ((document.body.classList.contains('lefty') ? -1 : 1) !== side) { drawWheel(); wheelRot = rotFor(minutes); setTime(minutes, live); }
+      fit(); requestAnimationFrame(fit);
+    }
   }
   button.addEventListener('click', (ev) => { ev.stopPropagation(); open(); });
-  document.addEventListener('pointerdown', (ev) => { if (!panel.hidden && !panel.contains(ev.target) && !button.contains(ev.target)) open(false); });
+  document.addEventListener('pointerdown', (ev) => { if (!panel.hidden && !edge.contains(ev.target) && !watch.contains(ev.target) && !button.contains(ev.target)) open(false); });
   return { button, panel, setTime, setNow, setDay, open, get isOpen() { return !panel.hidden; } };
 }

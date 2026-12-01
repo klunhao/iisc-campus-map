@@ -336,7 +336,7 @@ export function createUI(root, { palette, handlers }) {
     h('p', {}, `${touch ? 'Tap' : 'Click'} a building or a name to see what it is.`),
     walkHelp,
     h('p', {}, h('span', { class: 'help-ico', html: keyBtn.innerHTML }), ` ${C.text?.keyHelp || 'The map key: what the colours mean, and every department, residence and place to eat by group.'}`),
-    h('p', {}, h('span', { class: 'help-ico', html: clock.button.innerHTML }), ' The time of day in 3D: drag the sun or moon along the line by the edge to see the campus at dawn, dusk or night. Tap the dot to come back to now.'),
+    h('p', {}, h('span', { class: 'help-ico', html: clock.button.innerHTML }), ' The time of day in 3D: turn the day dial (drag it, or scroll) to see the campus at dawn, dusk or night.'),
     prefs, installBtn, installTip,
     touch ? null : h('p', { class: 'keys' }, [['/', 'search'], ['Esc', 'back'], ['N', 'north up'], ['H', 'whole campus']].map(([k, t]) => h('span', {}, h('kbd', {}, k), ` ${t}`))),
     madeOf,

@@ -290,47 +290,76 @@ body.night { background: #0a1026; }
 body.night .frame { border-color: #0a1026; }
 body.night .frame::after { box-shadow: 0 0 0 7px #0a1026; border-color: #2a3358; }
 /* the clock: its round button, and the dial it opens: a thin line of the day hugging the screen's
-   edge, from under the top bar down to the round buttons (--dial-bottom, set by clock.js) */
+   edge (phones), or the watch beside the button (desktop); --wheel-top, --watch-bottom set by clock.js */
 .clock-btn svg { display: block; }
 .clock-btn.pinned { box-shadow: inset 0 0 0 2px var(--lantern); }
-.dial { position: absolute; z-index: 4; right: 10px; top: calc(var(--gap) + var(--safe-t) + 62px); bottom: var(--dial-bottom, 280px); width: 46px; pointer-events: none; animation: dial-in .25s ease-out; }
+.dial { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
 .dial[hidden] { display: none; }
 @keyframes dial-in { from { opacity: 0; transform: translateX(8px); } }
-.dial-track { position: absolute; inset: 12px 0; pointer-events: auto; cursor: ns-resize; touch-action: none; outline: none; }
-.dial-track:focus-visible .dial-line { box-shadow: 0 0 0 1.5px var(--ink), 0 0 0 4px var(--lantern); }
-.dial-line { position: absolute; top: 0; bottom: 0; right: 12px; width: 5px; border-radius: 3px; background: linear-gradient(180deg, #0a1026, #bfe2ec 50%, #0a1026);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 70%, transparent), 0 0 0 3px color-mix(in srgb, var(--paper) 75%, transparent); }
-.dial-deco i, .dial-ticks i, .dial-now, .dial-thumb { position: absolute; translate: 0 -50%; }
-.dial-deco i { display: grid; }
-.dial-star { right: 24px; color: #f6e7b0; filter: drop-shadow(0 0 1.5px #0a1026) drop-shadow(0 0 2px rgb(255 236 170 / .6)); }
-.dial-star.s1 { right: 31px; } .dial-star.s2 { right: 21px; opacity: .8; }
-.dial-rise { right: 7px; color: var(--ink); }
-.dial-ticks i { right: 26px; font: 600 9px/1 var(--sans); letter-spacing: .02em; color: var(--ink-soft); text-shadow: 0 0 3px var(--paper), 0 0 2px var(--paper); font-style: normal; }
-.dial-now { right: 6px; width: 17px; height: 17px; padding: 0; border: 0; background: none; cursor: pointer; }
-.dial-now::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 1.5px var(--ink); }
-.dial-now[hidden] { display: none; }
-.dial-thumb { right: 2.5px; width: 24px; height: 24px; pointer-events: none; }
-.dial-thumb svg { display: block; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .35)); }
-.dial-sun { animation: sun-turn 40s linear infinite; }
-@keyframes sun-turn { to { rotate: 360deg; } }
-.dial-pill { position: absolute; right: calc(100% + 6px); top: 50%; translate: 0 -50%; padding: 4px 8px; border-radius: 999px; background: var(--ink); color: var(--paper); font: 600 12px/1 var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; box-shadow: 0 2px 6px rgb(0 0 0 / .25); }
-body.night .dial-ticks i { color: #e9e2cc; text-shadow: 0 0 3px #0a1026, 0 0 2px #0a1026; }
-body.night .dial-rise { color: #e9e2cc; }
-@media (prefers-reduced-motion: reduce) { .dial, .dial-sun { animation: none; } }
-@media (max-width: 640px) { .dial { right: 6px; top: calc(var(--safe-t) + 34px); } body.lefty .dial { left: 6px; } }
+/* the wheel (phones): half a 24-hour disc showing from the screen's edge */
+.dial-wheel { position: absolute; right: 0; top: var(--wheel-top, 30%); width: 0; height: 184px; pointer-events: none; }
+.wheel { position: absolute; top: 0; left: -92px; width: 184px; height: 184px; pointer-events: auto; touch-action: none; outline: none; cursor: grab; clip-path: inset(-40px 92px -40px -200px); animation: wheel-in .3s ease-out; }
+@keyframes wheel-in { from { transform: translateX(40px) rotate(20deg); opacity: 0; } }
+.dial.dragging .wheel { cursor: grabbing; }
+.wheel-disc { position: absolute; inset: 0; border-radius: 50%; background: var(--paper); rotate: var(--rot, 0deg); transition: rotate .18s ease-out;
+  box-shadow: 0 0 0 1.5px var(--ink), 0 3px 12px rgb(0 0 0 / .3); }
+.dial.dragging .wheel-disc { transition: none; }
+.wheel-band { position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(#0a1026, #bfe2ec);
+  -webkit-mask: radial-gradient(circle, transparent 63px, #000 63.5px); mask: radial-gradient(circle, transparent 63px, #000 63.5px); }
+.wheel:focus-visible .wheel-disc { box-shadow: 0 0 0 1.5px var(--ink), 0 0 0 4px var(--lantern); }
+.wheel-deco i, .wheel-now { position: absolute; translate: -50% -50%; display: grid; place-items: center; font-style: normal; }
+.wheel-deco .upright { rotate: calc(var(--rot, 0deg) * -1); transition: rotate .18s ease-out; }
+.dial.dragging .wheel-deco .upright { transition: none; }
+.wheel-tick { width: 1.5px; height: 4px; background: var(--ink-soft); border-radius: 1px; }
+.wheel-tick.big { height: 7px; width: 2px; background: var(--ink); }
+.wheel-label { font: 600 10px/1 var(--sans); letter-spacing: .02em; color: var(--ink-soft); }
+.wheel-body svg { display: block; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .35)); }
+.wheel-star { color: #f6e7b0; filter: drop-shadow(0 0 2px rgb(255 236 170 / .7)); }
+.wheel-rise { width: 2px; height: 28px; background: #e8a33d; opacity: .9; border-radius: 1px; }
+.wheel-now { width: 18px; height: 18px; padding: 0; border: 0; background: none; cursor: pointer; }
+.wheel-now::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 1.5px var(--ink); }
+.wheel-now[hidden] { display: none; }
+.wheel-marker { position: absolute; left: -2px; top: 92px; width: 0; height: 0; translate: 0 -50%; border-style: solid; border-width: 7px 0 7px 10px; border-color: transparent transparent transparent var(--ink); pointer-events: none; }
+.wheel-pill { position: absolute; right: 14px; top: 0; translate: 0 -50%; padding: 5px 9px; border-radius: 999px; background: var(--ink); color: var(--paper); font: 600 12.5px/1 var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; box-shadow: 0 2px 6px rgb(0 0 0 / .25); }
+.dial-wheel.left { right: auto; left: 0; }
+.dial-wheel.left .wheel { left: -92px; clip-path: inset(-40px -200px -40px 92px); }
+.dial-wheel.left .wheel-marker { left: auto; right: -2px; border-width: 7px 10px 7px 0; border-color: transparent var(--ink) transparent transparent; }
+.dial-wheel.left .wheel-pill { right: auto; left: 14px; }
+@media (min-width: 641px) { .dial-wheel { display: none; } }
+@media (max-width: 640px) { .dial-watch { display: none; } }
+@media (prefers-reduced-motion: reduce) { .wheel, .wheel-disc, .wheel-deco .upright { animation: none; transition: none; } }
+/* the watch (desktop): a day-and-night window over a short day bar */
+.dial-watch { position: absolute; right: calc(var(--gap) + 58px); bottom: var(--watch-bottom, 120px); padding: 12px 12px 6px; border-radius: 16px 14px 15px 13px; pointer-events: auto; animation: dial-in .2s ease-out; }
+.watch-face { display: flex; flex-direction: column; align-items: center; gap: 7px; outline: none; cursor: grab; touch-action: none; user-select: none; }
+.dial.dragging .watch-face { cursor: grabbing; }
+.watch-face:focus-visible .watch-win { box-shadow: inset 0 0 0 1.5px var(--ink), 0 0 0 3px var(--lantern); }
+.watch-win { position: relative; width: 180px; height: 98px; border-radius: 90px 90px 8px 8px; overflow: hidden; background: radial-gradient(120% 90% at 50% 100%, color-mix(in srgb, var(--sky, #bfe2ec) 70%, #fff6dc), var(--sky, #bfe2ec) 70%); box-shadow: inset 0 0 0 1.5px var(--ink), inset 0 6px 14px rgb(0 0 0 / .16); transition: background .3s; }
+.watch-disc { position: absolute; left: 90px; top: 90px; width: 0; height: 0; transition: transform .2s ease-out; }
+.dial.dragging .watch-disc { transition-duration: .08s; }
+.watch-body, .watch-star { position: absolute; left: 0; translate: -50% -50%; display: grid; }
+.watch-body svg { display: block; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .3)); }
+.watch-star { opacity: var(--stars, 1); transition: opacity .3s; color: #f6e7b0; filter: drop-shadow(0 0 2px rgb(255 236 170 / .7)); }
+.watch-ground { position: absolute; left: 0; bottom: 0; display: block; fill: color-mix(in srgb, var(--ink) 82%, #3d5a3a); }
+.watch-win.dark .watch-ground { fill: #070b18; }
+.watch-read { display: flex; align-items: baseline; gap: 8px; min-height: 22px; }
+.watch-time { font: 600 20px/1 var(--serif); font-variant-numeric: tabular-nums; color: var(--ink); }
+.watch-where { font: 500 11px/1 var(--sans); color: var(--ink-soft); }
+.watch-back { font: 500 12px/1 var(--sans); }
+.watch-track { position: relative; width: 180px; height: 10px; margin-top: 2px; cursor: pointer; }
+.watch-bar { position: absolute; inset: 0; border-radius: 5px; background: linear-gradient(90deg, #0a1026, #bfe2ec 50%, #0a1026); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 60%, transparent); }
+.watch-marks i { position: absolute; top: -4px; width: 2px; height: 4px; margin-left: -1px; border-radius: 1px; background: #e8a33d; }
+.watch-now { position: absolute; top: 50%; width: 6px; height: 6px; translate: -50% -50%; border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 1px var(--ink); }
+.watch-now[hidden] { display: none; }
+.watch-thumb { position: absolute; top: -4px; width: 4px; height: 18px; margin-left: -2px; border-radius: 2px; background: var(--paper); box-shadow: 0 0 0 1.5px var(--ink), 0 1px 3px rgb(0 0 0 / .3); pointer-events: none; }
+.watch-ticks { position: relative; width: 180px; height: 11px; font: 600 9px/1 var(--sans); color: var(--ink-soft); }
+.watch-ticks i { position: absolute; top: 0; translate: -50% 0; font-style: normal; }
+body.lefty .dial-watch { right: auto; left: calc(var(--gap) + 58px); }
+@media (prefers-reduced-motion: reduce) { .watch-disc, .dial-watch { transition: none; animation: none; } }
 
 /* left-handed: the round buttons and their panels on the left, the map's name on the right */
 body.lefty .controls { right: auto; left: var(--gap); align-items: flex-start; }
 body.lefty .ctl-hint { right: auto; left: calc(100% + 9px); }
 body.lefty .help, body.lefty .key-panel { right: auto; left: calc(var(--gap) + 56px); }
-body.lefty .dial { right: auto; left: 10px; }
-body.lefty .dial-line { right: auto; left: 12px; }
-body.lefty .dial-star { right: auto; left: 24px; } body.lefty .dial-star.s1 { left: 31px; } body.lefty .dial-star.s2 { left: 21px; }
-body.lefty .dial-rise { right: auto; left: 7px; }
-body.lefty .dial-ticks i { right: auto; left: 26px; }
-body.lefty .dial-now { right: auto; left: 6px; }
-body.lefty .dial-thumb { right: auto; left: 2.5px; }
-body.lefty .dial-pill { right: auto; left: calc(100% + 6px); }
 body.lefty .attribution { left: auto; right: var(--gap); }
 body.lefty .contrib-sticker { left: auto; right: var(--gap); }
 body.lefty #view2d .m2d-tools { left: auto; right: calc(var(--gap) + 2px); }

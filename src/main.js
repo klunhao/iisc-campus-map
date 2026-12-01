@@ -27,7 +27,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   // version.json (written by tools/site.sh) when it comes back to the screen, and offer a reload
   const version = () => fetch('version.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => j?.v || null).catch(() => null);
   let booted = null, offered = false, last = 0;
-  version().then((v) => { booted = v; });
+  if (location.protocol === 'https:') version().then((v) => { booted = v; });   // only the published site has version.json
   const check = async () => {
     if (!booted || offered || document.hidden || Date.now() - last < 60000) return;
     last = Date.now();
