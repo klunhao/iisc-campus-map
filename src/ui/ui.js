@@ -342,7 +342,7 @@ export function createUI(root, { palette, handlers }) {
     madeOf,
     handlers.feedback ? h('p', { class: 'feedback' }, 'Seen something wrong? ',
       h('button', { class: 'linkish', type: 'button', 'data-contribute': '', onclick: () => openContribute(null) }, 'Help make this map')) : null,
-    h('p', { class: 'credit' }, 'Drawn in code from open map data. ', credit, C.photos ? '. Photos from Wikimedia Commons, credited on each.' : '.'));
+    h('p', { class: 'credit' }, 'Drawn in code from open map data. ', credit, C.photos ? '. Photos from Wikimedia Commons and visitors, credited on each.' : '.'));
   let key = null;
   keyBtn.addEventListener('click', () => { if (!key) return; key.toggle(); keyBtn.setAttribute('aria-expanded', String(key.isOpen)); root.classList.toggle('has-key', key.isOpen); if (key.isOpen) setHelp(false); });
   const setHelp = (open) => { if (open) clock.open(false); help.hidden = !open; helpBtn.setAttribute('aria-expanded', String(open)); root.classList.toggle('has-help', open); };
