@@ -93,7 +93,7 @@ export function createCard({ palette, handlers, actions, styleOf }) {
         const w = p.w && p.h ? Math.round((H * p.w) / p.h) : H;
         const lic = p.licenseUrl ? h('a', { href: p.licenseUrl, target: '_blank', rel: 'noopener license' }, p.license) : p.license;
         return h('li', { style: `width:${w}px` }, h('figure', {},
-          h('a', { href: p.source, target: '_blank', rel: 'noopener', title: 'The full photo and its licence' },
+          h('a', { href: p.source || p.src, target: '_blank', rel: 'noopener', title: p.source ? 'The full photo and its licence' : 'The photo' },
             h('img', { src: p.src, alt: p.caption || '', width: w, height: H, loading: 'lazy', decoding: 'async' })),
           h('figcaption', {},
             h('span', { class: 'cap', title: p.caption || null }, [p.caption, p.year].filter(Boolean).join(', ')),
