@@ -24,6 +24,12 @@ const USAGE = `usage: node tools/campus.mjs <command> <id> [options]
                             (campuses/<id>/upstream.md: links to the OSM editor and to new notes)
         --json              the same as JSON
 
+  feedback <id>             visitors' responses to the feedback form (Tally), pulled into a private
+                            inbox with a suggested fix each (~/.campus-map/feedback/<id>/inbox.md)
+        --offline           the inbox from what was pulled before
+        mark <sid> <status> [note]   applied | declined | later | new
+        --json              the same as JSON
+
   check <id>                pass/fail checks (exit 1 on a failure), coverage numbers and a to-do
                             list: each item with a code, the place id and the exact fix
         --all               every to-do item, not the first five of each kind
@@ -46,7 +52,7 @@ function parseArgs(argv) {
 const osmId = (v, what) => { const n = Number(String(v).replace(/^[rw]/, '')); if (!Number.isInteger(n) || n <= 0) throw new Error(`--${what} needs an OSM id (a number), got "${v}"`); return n; };
 
 async function main() {
-  const { pos: [cmd, id], opt } = parseArgs(process.argv.slice(2));
+  const { pos: [cmd, id, ...rest], opt } = parseArgs(process.argv.slice(2));
   if (!cmd || opt.help || cmd === 'help') { console.log(USAGE); return 0; }
   if (cmd === 'new') {
     const { find, create } = await import('./lib/fetch.mjs');
@@ -56,7 +62,7 @@ async function main() {
     await create(id, opt.relation != null ? { type: 'relation', id: osmId(opt.relation, 'relation') } : { type: 'way', id: osmId(opt.way, 'way') }, { force: !!opt.force });
     return 0;
   }
-  if (!['fetch', 'build', 'check', 'validate', 'upstream'].includes(cmd)) throw new Error(`unknown command "${cmd}"\n\n${USAGE}`);
+  if (!['fetch', 'build', 'check', 'validate', 'upstream', 'feedback'].includes(cmd)) throw new Error(`unknown command "${cmd}"\n\n${USAGE}`);
   if (!id) throw new Error(`${cmd} needs a campus id:  node tools/campus.mjs ${cmd} <id>`);
   if (cmd === 'fetch') {
     if (opt.only && !['campus', 'context', 'overture'].includes(opt.only)) throw new Error('--only takes campus, context or overture');
@@ -68,6 +74,16 @@ async function main() {
     const { build } = await import('./lib/build.mjs');
     const res = await build(id, { list: !!opt.list, all: !!opt.all });
     return res.ok ? 0 : 1;
+  }
+  if (cmd === 'feedback') {
+    const { feedback } = await import('./lib/feedback.mjs');
+    let mark = null;
+    if (rest[0] === 'mark') { if (!rest[1] || !rest[2]) throw new Error('mark needs a response id and a status:  feedback <id> mark <sid> applied "what was done"'); mark = { sid: rest[1], status: rest[2], note: rest.slice(3).join(' ') }; }
+    else if (rest.length) throw new Error(`feedback: unknown "${rest[0]}" (mark <sid> <status> [note])`);
+    const res = await feedback(id, { offline: !!opt.offline, mark });
+    if (opt.json) console.log(JSON.stringify(res, null, 2));
+    else console.log(`feedback ${id}: ${res.total} responses${res.pulled != null ? ` (${res.pulled} new from Tally)` : ''}, ${res.new} to work through, ${res.later} for later -> ${res.inbox}`);
+    return 0;
   }
   if (cmd === 'upstream') {
     const { upstream } = await import('./lib/upstream.mjs');
