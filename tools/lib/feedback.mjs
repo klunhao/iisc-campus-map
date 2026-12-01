@@ -24,6 +24,8 @@ import { TOPICS } from '../../src/feedback.js';
 
 const API = 'https://api.tally.so';
 const STATUSES = ['new', 'applied', 'declined', 'later'];
+// labels a form used before (responses keep the label they were sent with)
+const OLD_LABELS = { "Something's missing or wrong": 'missing-or-wrong' };
 const home = () => process.env.CAMPUS_MAP_HOME || path.join(os.homedir(), '.campus-map');
 
 export function feedbackDir(id) { return path.join(home(), 'feedback', id); }
@@ -100,7 +102,7 @@ function inside(pt, ring) {
 
 export function toItem(sub, questions, data) {
   const { hidden, answers, files } = readAnswers(sub, questions);
-  const topic = TOPICS.find(t => t.label === hidden.about) || null;
+  const topic = TOPICS.find(t => t.label === hidden.about) || (OLD_LABELS[hidden.about] ? { key: OLD_LABELS[hidden.about] } : null);
   const { origin, metresPerDegree: mpd } = data.meta;
   const outline = Array.isArray(data.boundary?.[0]?.[0]) ? data.boundary : data.boundary ? [data.boundary] : [];
   const raw = hidden.points ? hidden.points.split(';') : hidden.lat && hidden.lon ? [`${hidden.lat},${hidden.lon}`] : [];
@@ -108,9 +110,9 @@ export function toItem(sub, questions, data) {
     const at = [Math.round((lon - origin.lon) * mpd.x * 10) / 10, Math.round((lat - origin.lat) * mpd.y * 10) / 10];
     return { lat, lon, at, inside: outline.length ? outline.some(r => inside(at, r)) : null, osm: `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=19/${lat}/${lon}` };
   });
-  const B = new Map(data.buildings.map(b => [b.id, b])), P = new Map(data.pois.map(p => [p.id, p]));
+  const B = new Map(data.buildings.map(b => [b.id, b])), P = new Map(data.pois.map(p => [p.id, p])), A = new Set((data.areas || []).map(a => a.id));
   const placeId = hidden.id || null;
-  const place = placeId ? { id: placeId, name: hidden.place || null, found: B.has(placeId) ? 'building' : P.has(placeId) ? 'point' : null } : null;
+  const place = placeId ? { id: placeId, name: hidden.place || null, found: B.has(placeId) ? 'building' : P.has(placeId) ? 'point' : A.has(placeId) ? 'area' : null } : null;
   // named places within 40 m of each pin: maybe already on the map
   const named = [...data.buildings.filter(b => b.name).map(b => ({ id: b.id, name: b.name, at: b.centroid })), ...data.pois.filter(p => p.name).map(p => ({ id: p.id, name: p.name, at: p.at }))];
   for (const p of pins) p.nearby = named.map(n => ({ ...n, d: Math.hypot(n.at[0] - p.at[0], n.at[1] - p.at[1]) })).filter(n => n.d < 40).sort((a, b) => a.d - b.d).slice(0, 3).map(n => `${n.name} (${n.id}, ${Math.round(n.d)} m)`);
@@ -141,6 +143,10 @@ function suggest(topic, { sid, at, place, pins, P }) {
     }
     if (place) return { what: `Fix ${place.name || place.id} from the answers: a name or kind goes in ${place.found === 'point' ? 'poiPatches' : 'buildings'}.${place.id}, a closed place is "remove": true (poiPatches) or the remove list.`, overrides: { [place.found === 'point' ? 'poiPatches' : 'buildings']: { [place.id]: { '<field>': '<value>', source: src } } } };
     return { what: 'Something wrong, no place given: find it from the answers.', overrides: null };
+  }
+  if (topic === 'missing-or-wrong') {
+    if (inPins.length) return suggest('missing', { sid, at, place, pins, P });
+    return { what: 'Missing or wrong (the form\'s older, combined topic), no pin: find the place from "Which place?" and decide which it is.', overrides: null };
   }
   if (topic === 'photo') return { what: 'A photo: check the answers say it is the sender\'s own (or a Commons file) and its licence, then add it to photos.json with the credit.', overrides: null };
   if (topic === 'floors') return { what: 'Floors and rooms: for the indoor maps (the app repo), not overrides.json.', overrides: null };
