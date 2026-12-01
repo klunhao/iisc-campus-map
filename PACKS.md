@@ -268,3 +268,41 @@ What only this campus knows about its own data, as code (L2 work). Every export 
 - The UI with no specifics: `campuses/demo-min/` has only the smallest config.json and an empty style.json. Give it data (`cp campuses/iisc/campus.json campuses/demo-min/`, gitignored) and open `?view=2d&pack=demo-min`: no text or link of another campus may show, and nothing may be empty or broken (caption, loader, help, search chips, map key; there is no Contribute anywhere, as it has no links).
 - Compare: `node tools/compare.mjs .shots/baseline/x.png out.png --diff diff.png`. 2D shots must be identical (0.000%). 3D stills vary by up to ~2% from tree sway between runs: look at the diff image; red only along tree edges is noise, red on buildings, roofs, ground or whole trees is a real change.
 - Data: `campus.json` built from the pack must be byte-identical to the baseline (`cmp`).
+
+## Known engine issues
+
+Open problems in the engine (`src/`, `tools/`), found while building campuses. A pack cannot fix these; the workaround column says what to do meanwhile. When you find a new one, add a row (what you saw, where, which campus); when you fix one, delete its row in the same commit.
+
+### Data pipeline
+
+| Issue | Seen on | Workaround for a pack |
+| --- | --- | --- |
+| **Building kinds from English words only.** Names like "Commons", "Terrace", "Court", "Apartments", and any non-English word ("gebouw", "kliniek", "Ketelhuis") leave the kind unknown. `building=school` comes out `other`, `building=commercial` `amenity`, a grandstand an unnamed amenity, a parking structure a one-storey `utility` block | UCLA, TU Delft, MIT | `overrides.json` `kind` / `use`, with evidence |
+| **The hero suggestion is the biggest named building**, which is rarely the campus's best-known one (Center for Health Sciences at UCLA, the student centre at IIT Bombay) | every campus | set `config.json` `hero` yourself (AGENTS.md step 4) |
+| **`campus.json` over the 700 KB budget** on big or path-dense campuses: UCLA 800 KB, MIT 988, TU Delft 1232, UC Berkeley 1452. Mostly footways and the context around the campus | UCLA, MIT, TU Delft, UC Berkeley | none; `check` warns. Phones load it slowly |
+| **Overture gap-fill is untested.** `fetch` needs the `overturemaps` tool, which is not installed here, so it is skipped | every new campus | fine without it (`NO_OVERTURE`) |
+| **The city comes from the admin area round the outline's centre**, which is wrong when the outline reaches into the next town (UC Berkeley came out "Oakland") | UC Berkeley | fix `config.json` `city` |
+| **`new --find` matches names, not abbreviations** ("IIT Delhi Abu Dhabi" finds nothing). Nominatim is sometimes refused; the Overpass fallback then takes minutes | IIT Delhi Abu Dhabi, IIT Bombay | the full official name; or look the id up on openstreetmap.org |
+| **The public OpenStreetMap servers are often overloaded** (502, 504, no answer). `fetch` tries three servers in turn; with several fetches at once it can run out of tries. Commands run for minutes with little output, and an agent's shell may move them to the background | all, worst with parallel runs | run one `fetch` at a time; run it again later if it fails |
+| **Overlapping buildings are only warned about** (OSM relations and their parts drawn twice; Main and Admin buildings sharing ground) | MIT, IIT Delhi | `overrides.json` `merge` / `annex` / `remove` |
+| **`build --list` has no name filter** and shows no `ref` or `alt_name`, so a building named by number ("10" = MIT's Great Dome) is hard to find | MIT | search `raw/osm_campus.json` for the name or `alt_name` |
+| **`check` output is noisy**: hundreds of "self-intersecting ring replaced by convex hull" notes bury the to-dos | TU Delft | read `check --json` instead |
+
+### 3D and 2D look
+
+| Issue | Seen on | Workaround for a pack |
+| --- | --- | --- |
+| **A NaN in some 3D geometry** logs "computeBoundingBox(): Computed min/max have NaN values", so `shot.mjs` exits 1 although the data passes `check`. Which object is not known yet | UC Berkeley | none; report it, the map still draws |
+| **The opening view frames the whole outline.** A campus whose outline takes in hills or a lab (UC Berkeley: about 800 ha) opens with the main campus small in a corner | UC Berkeley | `style.json` `camera.overview` |
+| **Ground does not follow the climate**: arid and mediterranean campuses get lush green lawns; only trees and buildings change | any dry campus | none |
+| **Streets outside the campus look like noisy contour rings in 3D** where the city around is dense and hilly | UCLA | none |
+| **Landmarks are hand-made per campus** (IISc only). There are no reusable building types with settings yet (a tower, a dome, a quad), so famous buildings elsewhere draw as plain blocks | every campus but IISc | none at level 1 |
+| **Indian details in generic code**: flag colours and gate style in props, the e-rickshaw campus shuttle | campuses outside India | leave `shuttles` and `props.gates` out of `style.json` |
+| **The tree list lacks some species** (no coral tree, for UCLA's "Coral Tree Walk") | UCLA | the nearest species in `trees.avenues`, or `trees.species` on an existing model |
+| **`camera.fronts` cannot be worked out from the data**: nothing in OSM says which side a building's entrance faces | every campus | set it only from a photo or a page |
+
+### Packs to redo
+
+| Pack | Problem |
+| --- | --- |
+| `mit` | `raw/osm_context.json` was edited by hand (two grass areas removed to get past a bug that is now fixed). Run `fetch mit` again so `raw/` is plain OSM |

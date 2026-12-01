@@ -11,6 +11,8 @@ After every change, the loop is: `validate` → `build` → `check`. The pack is
 
 `node tools/campus.mjs` prints every command and option.
 
+The engine has known problems a pack cannot fix: read "Known engine issues" at the end of `PACKS.md` before you start, and add a row there for each new one you find (your report's last item).
+
 ## 1. Find the campus
 
 ```
