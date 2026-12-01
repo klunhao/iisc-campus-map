@@ -762,9 +762,9 @@ export async function createWorld(container, data, opts = {}) {
     grp.userData.set = (v) => { for (const m of [pool, halo]) { m.material.uniforms.uGlow.value = v; m.visible = v > 0.01; } };
     return grp;
   }
-  // street light: every road a soft warm ribbon after dark, campus roads in lamp white, the city's
-  // in sodium orange. Max blending lifts a dark road up to the light's colour and never past it,
-  // so overlaps at the joints don't show. One draw; built the first time it gets dark.
+  // street light: every road a soft ribbon after dark, campus roads in warm lamp white, the city's
+  // in a cool LED blue (sodium orange went pink on the night ground). Max blending lifts a dark
+  // road up to the light's colour and never past it, so overlaps at the joints don't show. One draw; built the first time it gets dark.
   let streetGlow = null;
   function streetGlowFrom() {
     const pos = [], att = [];
@@ -786,7 +786,7 @@ export async function createWorld(container, data, opts = {}) {
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
     g.setAttribute('aGlow', new THREE.BufferAttribute(new Float32Array(att), 3));
     const m = new THREE.Mesh(g, new THREE.ShaderMaterial({
-      uniforms: { uGlow: { value: 0 }, uLamp: { value: new THREE.Color('#ffd9a0') }, uSodium: { value: new THREE.Color('#ff9a48') } },
+      uniforms: { uGlow: { value: 0 }, uLamp: { value: new THREE.Color('#ffd9a0') }, uSodium: { value: new THREE.Color('#8fb0e6') } },
       vertexShader: `attribute vec3 aGlow; varying vec3 vG; void main() { vG = aGlow; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
       fragmentShader: `uniform float uGlow; uniform vec3 uLamp, uSodium; varying vec3 vG;
         void main() { float a = 1.0 - smoothstep(0.35, 1.0, abs(vG.x)); gl_FragColor = vec4(mix(uLamp, uSodium, vG.z) * vG.y * a * uGlow, 1.0);
