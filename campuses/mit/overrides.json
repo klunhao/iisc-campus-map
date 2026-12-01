@@ -1,0 +1,5 @@
+{
+  "buildings": {
+    "w29620676": { "kind": "amenity", "use": "guest", "source": "OSM tag tourism=hotel and name \"The Kendall Hotel\" (raw/osm_campus.json)" }
+  }
+}
