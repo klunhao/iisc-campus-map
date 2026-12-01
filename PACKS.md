@@ -287,6 +287,10 @@ Open problems in the engine (`src/`, `tools/`), found while building campuses. A
 | **Overlapping buildings are only warned about** (OSM relations and their parts drawn twice; Main and Admin buildings sharing ground) | MIT, IIT Delhi | `overrides.json` `merge` / `annex` / `remove` |
 | **`build --list` has no name filter** and shows no `ref` or `alt_name`, so a building named by number ("10" = MIT's Great Dome) is hard to find | MIT | search `raw/osm_campus.json` for the name or `alt_name` |
 | **`check` output is noisy**: hundreds of "self-intersecting ring replaced by convex hull" notes bury the to-dos | TU Delft | read `check --json` instead |
+| **No tool lines an official campus map up with the data.** Finding what OSM misses (step 4b) means fitting the map image to `campus.json` by hand: IISc's 2016 map was fitted with a one-off script (scale, offset, small rotation; good to about 10 m) that is not in the repo | IISc | compare the map with the 2D shot by eye; trace `add` outlines from it |
+| **`add` takes only whole buildings.** A missing wing or part of a mapped building cannot be added (`merge` joins only footprints that exist), so it stays missing | IISc (Hoysala block, hostel wings) | add the wing in OpenStreetMap; list it in `upstream.md` |
+| **Hand-added buildings are simple traced outlines** with estimated heights, and nothing marks them as unchecked on the map | IISc | say so in the entry's `note`; set `levels` from a photo |
+| **`upstream` decides "ready" from words in `source`** ("reported by", "survey", "on the ground"); a source worded otherwise lands in "verify first" | IISc | word the `source` of first-hand fixes that way |
 
 ### 3D and 2D look
 
@@ -299,6 +303,7 @@ Open problems in the engine (`src/`, `tools/`), found while building campuses. A
 | **Landmarks are hand-made per campus** (IISc only). There are no reusable building types with settings yet (a tower, a dome, a quad), so famous buildings elsewhere draw as plain blocks | every campus but IISc | none at level 1 |
 | **Indian details in generic code**: flag colours and gate style in props, the e-rickshaw campus shuttle | campuses outside India | leave `shuttles` and `props.gates` out of `style.json` |
 | **The tree list lacks some species** (no coral tree, for UCLA's "Coral Tree Walk") | UCLA | the nearest species in `trees.avenues`, or `trees.species` on an existing model |
+| **Pin picking and the dev change view work in 2D only**: in 3D, "Something's missing" switches to 2D first, and `?changes=1` lists changes without outlines | IISc | none needed |
 | **`camera.fronts` cannot be worked out from the data**: nothing in OSM says which side a building's entrance faces | every campus | set it only from a photo or a page |
 
 ### Packs to redo
