@@ -12,7 +12,7 @@
 //     idx    building index (seeds the per-building rhythm; selection tint)
 //     accent slot in uAcc (0-7) + 8 * flags (flag 1: coloured panels round the windows)
 //
-// Uniforms on group.userData.uniforms: uLit (0..1, share of lit windows; 0 in daylight),
+// Uniforms on group.userData.uniforms: uLit (0..1, share of lit windows, which glow; 0 in daylight),
 // uHi (index of the highlighted building, -1 none).
 
 const VERT_DECL = /* glsl */`
@@ -43,7 +43,8 @@ float bNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 *
   return mix(mix(bHash(i), bHash(i + vec2(1.0, 0.0)), f.x), mix(bHash(i + vec2(0.0, 1.0)), bHash(i + vec2(1.0, 1.0)), f.x), f.y); }
 // 1 while features of size s metres are a few pixels wide, 0 once they are sub-pixel
 float bVis(float s, float px) { return 1.0 - smoothstep(s * 0.22, s * 0.65, px); }
-float bLit(vec2 k) { return uLit > 0.001 ? step(bHash(k), uLit) : 0.0; }
+float bLw = 0.0, bGlow = 0.0;                           // the last window's lit flag; this pixel's glow
+float bLit(vec2 k) { bLw = uLit > 0.001 ? step(bHash(k), uLit) : 0.0; return bLw; }
 
 // glass with a soft sky reflection: darker at the head, a pale diagonal sheen
 vec3 bGlass(vec3 top, vec3 bot, float y, float u, float v) {
@@ -251,6 +252,12 @@ const FRAG_BODY = /* glsl */`
           near = mix(near, mix(near, uTrim, 0.5), bBox(fv, fh - 0.18, fh, e) * bVis(0.18, px));
           cov = 0.45; far = mix(base, mix(uGlassModA, base * 0.6, 0.5), cov * bBox(fv, w0, w1, e) * inRow);
         }
+        // lit windows glow after dark: near, where the pixel shows the lit colour; far, the window bands
+        if (uLit > 0.001) {
+          float nearGlow = bLw * (1.0 - smoothstep(0.03, 0.09, distance(near, uLitCol)));
+          float farGlow = uLit * cov * inRow * 0.5;                  // far off: the wall's average window light
+          bGlow = mix(farGlow, nearGlow, bVis(0.9, px));
+        }
         base = mix(far, near, bVis(0.9, px));
       }
     }
@@ -318,8 +325,9 @@ export function makeBuildingMaterial(THREE, ctx, uniforms) {
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + VERT_BODY);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\n' + FRAG_DECL)
-      .replace('#include <color_fragment>', '#include <color_fragment>\n' + FRAG_BODY);
+      .replace('#include <color_fragment>', '#include <color_fragment>\n' + FRAG_BODY)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uLitCol * bGlow * 0.8;');
   };
-  mat.customProgramCacheKey = () => 'bld-v2';
+  mat.customProgramCacheKey = () => 'bld-v3';
   return mat;
 }

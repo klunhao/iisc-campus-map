@@ -43,6 +43,7 @@ import { createPhotos } from './photos.js';
 import { pack, loadPack, mergeInto } from './pack.js';
 import { topicsFor, feedbackLink } from './feedback.js';
 import { createPinPick } from './ui/pinpick.js';
+import { campusClock } from './daylight.js';
 import { mapOverlay } from './map2d/overlay.js';
 import { detectDevice, isTier, tierRank } from './world3d/tier.js';
 import { startPlacement } from './world3d/nature/place-async.js';
@@ -141,6 +142,7 @@ const ui = createUI(elUi, {
     north: () => northUp(),
     center: () => { const c = getCam(); return c ? [c.x, c.y] : null; },
     detail: (lv) => setDetail(lv),
+    time: (min) => setTimeOfDay(min),
     // the map key (src/ui/key.js)
     colourBy: (m) => { state.key.colour = m; try { localStorage.setItem(COLOUR_KEY, m); } catch {} state.map?.colourBy(m); },
     group: (use) => { state.key.group = use || null; state.key.ids = use ? data.buildings.filter((b) => b.use === use).map((b) => b.id) : null; applyKey(); },
@@ -193,6 +195,23 @@ mark('data');
 window.campus = data;
 const locate = makeLocator(data);
 const index = buildIndex(data);
+// ---- time of day (3D): now by default; ?time=HH:MM or the help's slider picks a time at the campus
+const clock = campusClock({ timezone: pack.config.timezone, lon: data.meta?.origin?.lon || 0 });
+const parseHM = (s) => { const m = /^(\d{1,2}):(\d{2})$/.exec(s || ''); return m && +m[1] < 24 && +m[2] < 60 ? +m[1] * 60 + +m[2] : null; };
+state.time = parseHM(q.get('time'));                         // minutes at the campus, or null = now
+const timeDate = () => (state.time == null ? null : clock.dateAt(state.time));
+function showTime() {
+  const now = new Date();
+  const min = state.time ?? clock.wallMinutes(now);
+  ui.setTime(min, state.time == null ? `Now, ${clock.label(min)}${clock.sameAsViewer(now) ? '' : ' at the campus'}` : `${clock.label(min)} at the campus`, state.time == null);
+}
+function setTimeOfDay(min) {
+  state.time = min == null ? null : Math.max(0, Math.min(1439, Math.round(min)));
+  state.world?.setTime(timeDate());
+  showTime(); syncUrl();
+}
+showTime();
+setInterval(() => { if (state.time == null) showTime(); }, 60000);
 ui.setIndex(index);
 ui.setKey(data, index).setColour(state.key.colour);
 ui.setAttribution(data.meta?.attribution);
@@ -314,7 +333,7 @@ function buildWorld() {
     const landmarksP = on('landmarks') ? loadLandmarks() : null;   // the pack's own models, when it has any
     const propsP = on('props') ? load('props') : null;
     const why = qTier ? 'address' : detail !== 'auto' ? 'chosen' : device.reasons.join(', ');
-    const world = await createWorld(el3d, data, { tier: startTier, auto: !qTier && detail === 'auto', why });
+    const world = await createWorld(el3d, data, { tier: startTier, auto: !qTier && detail === 'auto', why, time: timeDate() });
     window.world = world;
     state.builtTier = world.ctx.quality;              // buildings, landmarks and the city keep this tier's detail
     mark('world');
@@ -552,6 +571,7 @@ function syncUrl() {
   u.set('view', state.view);
   u.delete('b'); u.delete('p');
   if (state.sel) u.set(state.sel.type === 'building' ? 'b' : 'p', state.sel.id);
+  if (state.time == null) u.delete('time'); else u.set('time', `${String(Math.floor(state.time / 60)).padStart(2, '0')}:${String(state.time % 60).padStart(2, '0')}`);
   hook('url', u);
   if (state.camDirty && !busy()) {
     const c = getCam();

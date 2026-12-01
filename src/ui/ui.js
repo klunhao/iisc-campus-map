@@ -18,6 +18,7 @@
 //                                         in what is left
 //   ui.setCompass(rad)                    camera azimuth: the needle turns so it points north
 //   ui.setView(v)  ui.setDetail(level, now?)  ui.hintHome(on)  ui.setIndex(index)  ui.setAttribution(text)
+//   ui.setTime(minutes, text, live)  the time-of-day row (handlers.time(minutes | null))
 //   ui.setMadeOf({ buildings, known, manual, gapFill })  "How this map is made" in the help, from the data
 //   ui.setLoading(text, { cover })  ui.toast(text, ms)  ui.disable3d(reason)  ui.focusSearch()
 //   ui.setQuery(text)  ui.closePopups() -> true when one was open  ui.isTyping()
@@ -264,6 +265,16 @@ export function createUI(root, { palette, handlers }) {
   const detailNow = h('span', { class: 'detail-now', 'aria-live': 'polite' });
   const detailRow = h('div', { class: 'detail' }, h('span', { class: 'detail-label', id: 'detail-label' }, 'Detail'),
     h('div', { class: 'segs', role: 'group', 'aria-labelledby': 'detail-label' }, detailBtns), detailNow);
+  // time of day (3D): a slider over the campus's day, and Now
+  const timeText = h('span', { class: 'time-now' });
+  const timeRange = h('input', { type: 'range', min: '0', max: '1439', step: '5', 'aria-label': 'Time of day at the campus', class: 'time-range',
+    oninput: (ev) => handlers.time?.(Number(ev.target.value)) });
+  const timeLive = h('button', { class: 'seg', type: 'button', onclick: () => handlers.time?.(null) }, 'Now');
+  const timeRow = h('div', { class: 'time-row' }, h('span', { class: 'detail-label' }, 'Time'), timeRange, timeLive, timeText);
+  function setTime(min, text, live) {
+    if (document.activeElement !== timeRange) timeRange.value = String(min);
+    timeText.textContent = text; timeLive.setAttribute('aria-pressed', String(!!live));
+  }
   function setDetail(lv, now) {
     for (const b of detailBtns) b.setAttribute('aria-pressed', String(b.dataset.level === lv));
     detailNow.textContent = lv === 'auto' && now ? `now ${LEVEL[now] || now}` : '';
@@ -282,6 +293,7 @@ export function createUI(root, { palette, handlers }) {
     walkHelp,
     h('p', {}, h('span', { class: 'help-ico', html: keyBtn.innerHTML }), ` ${C.text?.keyHelp || 'The map key: what the colours mean, and every department, residence and place to eat by group.'}`),
     detailRow,
+    handlers.time ? timeRow : null,
     touch ? null : h('p', { class: 'keys' }, [['/', 'search'], ['Esc', 'back'], ['N', 'north up'], ['H', 'whole campus']].map(([k, t]) => h('span', {}, h('kbd', {}, k), ` ${t}`))),
     madeOf,
     handlers.feedback ? h('p', { class: 'feedback' }, 'Seen something wrong? ',
@@ -366,6 +378,7 @@ export function createUI(root, { palette, handlers }) {
       return { l, t, r: rr, b };
     },
     setAttribution(text) { if (text) credit.textContent = text; },
+    setTime,
     setMadeOf({ buildings = 0, known = 0, manual = 0, gapFill = 0 } = {}) {
       if (!buildings) return;
       const pct = (n) => `${Math.round((100 * n) / buildings)}%`;

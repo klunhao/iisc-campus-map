@@ -57,8 +57,11 @@ import { palette } from '../palette.js';
 import { pack } from '../pack.js';
 import { TIERS, TIER_NAMES, isTier, tierRank, applyDetail, saveSettledTier } from './tier.js';
 
+import { sunAt, lookAt } from '../daylight.js';
+
 const SKY_R = 9000, CAM_FAR = 14000;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const KEYS_NIGHT_EDGE = '#1d2a55';            // the paper's edge fade at night
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 export async function createWorld(container, data, opts = {}) {
@@ -103,6 +106,7 @@ export async function createWorld(container, data, opts = {}) {
   sun.shadow.intensity = 0.62;                          // pastel shadows, never black
   sun.shadow.radius = 2.2; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.6;
   scene.add(sun, sun.target);
+  const dl = { night: 0 };                              // the time of day now applied (daylight section)
 
   // toon ramp: shade side -> half tone -> light, with soft steps (texture spans N.L = -1..1).
   // The shade band is light and a little cool (15% of the way to the palette's shadow tint), so
@@ -197,11 +201,11 @@ export async function createWorld(container, data, opts = {}) {
       uHor: { value: new THREE.Color(palette.sky.horizon) }, uSun: { value: new THREE.Color(palette.sky.sun) },
       uCloud: { value: new THREE.Color(palette.sky.cloud) }, uCloudShade: { value: new THREE.Color(palette.sky.cloudShade) },
       uCloudWarm: { value: new THREE.Color(palette.sky.cloudWarm) }, uSunDir: { value: sunDir },
-      uFar: { value: new THREE.Color(LR.sky?.far || palette.sky.mid) }, uDetail: { value: 1 },
+      uFar: { value: new THREE.Color(LR.sky?.far || palette.sky.mid) }, uDetail: { value: 1 }, uNight: { value: 0 },
     },
     vertexShader: `varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: `
-      varying vec3 vDir; uniform float uTime, uDetail; uniform vec3 uTop, uMid, uHor, uSun, uCloud, uCloudShade, uCloudWarm, uSunDir, uFar;
+      varying vec3 vDir; uniform float uTime, uDetail, uNight; uniform vec3 uTop, uMid, uHor, uSun, uCloud, uCloudShade, uCloudWarm, uSunDir, uFar;
       float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
         return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
@@ -225,7 +229,7 @@ export async function createWorld(container, data, opts = {}) {
         }
         // painted clouds: two flat tones with a soft brushed edge (low tier: still, two octaves),
         // only above the haze line where they show
-        float fade = smoothstep(0.01, 0.07, h);
+        float fade = smoothstep(0.01, 0.07, h), cBody = 0.0;
         if (fade > 0.0) {
           vec2 uv = d.xz / (h + 0.16) * 1.1 + vec2(uTime * 0.006, uTime * 0.002) * uDetail;
           float n, lit;
@@ -240,6 +244,14 @@ export async function createWorld(container, data, opts = {}) {
           vec3 cl = mix(uCloudShade, uCloud, lit);
           cl = mix(cl, uCloudWarm, smoothstep(0.25, 0.0, h) * 0.7);
           col = mix(col, cl, body * fade * 0.95);
+          cBody = body * fade;
+        }
+        // stars at night, between the clouds
+        if (uNight > 0.01 && h > 0.05) {
+          vec2 sp = d.xz / (h + 0.35) * 70.0, cell = floor(sp);
+          vec2 f = fract(sp) - 0.5 - (vec2(hash(cell + 3.1), hash(cell + 7.7)) - 0.5) * 0.6;
+          float star = step(0.962, hash(cell)) * (1.0 - smoothstep(0.03, 0.11, length(f)));
+          col += vec3(0.92, 0.94, 1.0) * star * uNight * smoothstep(0.05, 0.22, h) * (1.0 - cBody) * (0.6 + 0.4 * hash(cell + 1.3));
         }
         float sd = max(dot(d, normalize(uSunDir)), 0.0);
         col += uSun * (pow(sd, 90.0) * 0.55 + pow(sd, 8.0) * 0.10);
@@ -478,14 +490,21 @@ export async function createWorld(container, data, opts = {}) {
         img.data[i + 3] = Math.round(Math.abs(v - 0.5) * 2 * Math.abs(v - 0.5) * 2 * 17);
       }
       g.putImageData(img, 0, 0);
-      const p = new THREE.Color(palette.paper), rgb = `${Math.round(p.r * 255)},${Math.round(p.g * 255)},${Math.round(p.b * 255)}`;
       paperEl = document.createElement('div');
       paperEl.className = 'paper-grain';
-      paperEl.style.cssText = 'position:absolute;inset:0;pointer-events:none;' +
-        `background:url(${c.toDataURL()}) repeat,radial-gradient(ellipse farthest-corner at 50% 50%,rgba(${rgb},0) 62%,rgba(${rgb},0.042) 75%,rgba(${rgb},0.13) 87%,rgba(${rgb},0.22) 100%)`;
+      paperEl.dataset.grain = c.toDataURL();
+      tintGrain();
       renderer.domElement.after(paperEl);
     }
     if (paperEl) paperEl.hidden = !on;
+  }
+
+  // the grain's edge fade: paper by day, the night sky's colour after dark (daylight below)
+  function tintGrain() {
+    if (!paperEl) return;
+    const p = new THREE.Color(palette.paper).lerp(new THREE.Color(KEYS_NIGHT_EDGE), dl.night || 0), rgb = `${Math.round(p.r * 255)},${Math.round(p.g * 255)},${Math.round(p.b * 255)}`;
+    paperEl.style.cssText = 'position:absolute;inset:0;pointer-events:none;' +
+      `background:url(${paperEl.dataset.grain}) repeat,radial-gradient(ellipse farthest-corner at 50% 50%,rgba(${rgb},0) 62%,rgba(${rgb},0.042) 75%,rgba(${rgb},0.13) 87%,rgba(${rgb},0.22) 100%)`;
   }
 
   // ---------------------------------------------------------------- sizing and quality
@@ -700,6 +719,88 @@ export async function createWorld(container, data, opts = {}) {
     post.mat.uniforms.uMaskOn.value = 1;
   }
 
+  // ---------------------------------------------------------------- time of day
+  // The sun over the campus at the moment shown (now, or a time the viewer picked): its
+  // direction, the sky's colours, the light, lit windows and street lamps after dark (daylight.js).
+  // By day the light's height is kept between 8 and 50 degrees so the painted facades still read
+  // under a noon sun; after dusk a cool moonlight comes from the other side.
+  const origin = data.meta?.origin || { lat: 0, lon: 0 };
+  const RADS = Math.PI / 180;
+  let timeFixed = null, timeAt = 0, lampGlow = null, bldU = null;
+  function lampGlowFrom(plan) {
+    const pts = [];
+    for (const l of plan.lamps || []) pts.push(l.x, l.y, 3.3);
+    for (const g of plan.gates || []) for (const pr of g.piers || []) if (pr.kind === 'main') pts.push(pr.x, pr.y, 2.9);
+    const n = pts.length / 3;
+    if (!n) return null;
+    const quad = new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3);
+    const at = new THREE.InstancedBufferAttribute(new Float32Array(pts), 3);
+    const mk = (vert, frag) => {
+      const g = new THREE.InstancedBufferGeometry();
+      g.setAttribute('position', quad); g.setIndex([0, 1, 2, 0, 2, 3]); g.setAttribute('iAt', at); g.instanceCount = n;
+      const m = new THREE.Mesh(g, new THREE.ShaderMaterial({
+        uniforms: { uGlow: { value: 0 }, uCol: { value: new THREE.Color('#ffc977') } },
+        vertexShader: `attribute vec3 iAt; varying vec2 vUv; ${vert}`, fragmentShader: `uniform float uGlow; uniform vec3 uCol; varying vec2 vUv; ${frag}`,
+        transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending,
+      }));
+      m.frustumCulled = false; m.userData.shadow = false; m.matrixAutoUpdate = false; m.visible = false;
+      return m;
+    };
+    // a warm pool of light on the ground under each lamp, and the lamp's own soft halo
+    const pool = mk(`void main(){ vUv = position.xy; gl_Position = projectionMatrix * viewMatrix * vec4(iAt.x + position.x * 11.0, 0.32, -iAt.y + position.y * 11.0, 1.0); }`,
+      `void main(){ float r = length(vUv); float a = pow(1.0 - smoothstep(0.0, 1.0, r), 2.0); gl_FragColor = vec4(uCol * a * 0.6 * uGlow, 1.0);
+        #include <colorspace_fragment>
+      }`);
+    pool.renderOrder = -60;
+    const halo = mk(`void main(){ vUv = position.xy; vec4 c = viewMatrix * vec4(iAt.x, iAt.z, -iAt.y, 1.0); c.xy += position.xy * 2.6; gl_Position = projectionMatrix * c; }`,
+      `void main(){ float r = length(vUv); float a = pow(1.0 - smoothstep(0.0, 1.0, r), 3.0); gl_FragColor = vec4(mix(uCol, vec3(1.0, 0.97, 0.88), a) * a * uGlow, 1.0);
+        #include <colorspace_fragment>
+      }`);
+    halo.renderOrder = 50;
+    const grp = new THREE.Group(); grp.name = 'lamp-glow'; grp.add(pool, halo);
+    grp.userData.set = (v) => { for (const m of [pool, halo]) { m.material.uniforms.uGlow.value = v; m.visible = v > 0.01; } };
+    return grp;
+  }
+  function applyTime(date) {
+    const { alt, az } = sunAt(date, origin.lat, origin.lon);
+    const L = lookAt(alt, palette);
+    // the light: the sun by day (height kept readable), the moon (the other side, 35 degrees up) at night
+    const moon = alt < -6 * RADS;
+    const la = moon ? 35 * RADS : clamp(alt, 8 * RADS, 50 * RADS), aa = moon ? az + Math.PI : az;
+    sunDir.set(Math.sin(aa) * Math.cos(la), Math.sin(la), -Math.cos(aa) * Math.cos(la)).normalize();
+    sun.color.set(L.light.sun); sun.intensity = L.light.sunI; sun.shadow.intensity = L.light.shadow;
+    hemi.color.set(L.light.skyFill); hemi.groundColor.set(L.light.groundFill); hemi.intensity = L.light.hemiI;
+    const su = sky.material.uniforms;
+    su.uTop.value.set(L.sky.top); su.uMid.value.set(L.sky.mid); su.uHor.value.set(L.sky.horizon); su.uSun.value.set(L.sky.sun);
+    su.uCloud.value.set(L.sky.cloud); su.uCloudShade.value.set(L.sky.cloudShade); su.uCloudWarm.value.set(L.sky.cloudWarm); su.uNight.value = L.night;
+    su.uFar.value.set(LR.sky?.far || palette.sky.mid).lerp(new THREE.Color(L.sky.mid), 1 - Math.min(1, Math.max(0, (alt / RADS - 4) / 12)));
+    const cu = clouds.mat.uniforms, clr = LR.cloud || {};
+    const dayish = Math.min(1, Math.max(0, (alt / RADS - 4) / 12));
+    cu.uLit.value.set(L.sky.cloud).lerp(new THREE.Color(clr.lit || palette.sky.cloud), dayish);
+    cu.uShade.value.set(L.sky.cloudShade).lerp(new THREE.Color(clr.shade || palette.sky.cloudShade), dayish);
+    cu.uWarm.value.set(L.sky.cloudWarm).lerp(new THREE.Color(clr.warm || palette.sky.cloudWarm), dayish);
+    cu.uHaze.value.set(L.sky.horizon);
+    scene.fog.color.set(L.sky.horizon);
+    scene.background.set(palette.paper).lerp(new THREE.Color(L.sky.horizon), 1 - dayish);
+    if (post) post.mat.uniforms.uPaper.value.set(palette.paper).lerp(new THREE.Color(KEYS_NIGHT_EDGE), L.night);
+    dl.night = L.night; dl.glow = L.glow; dl.lit = L.lit; dl.alt = alt; tintGrain();
+    // lit windows (the buildings' shader) and the lamps
+    if (!bldU) scene.traverse((o) => { if (!bldU && o.userData?.uniforms?.uLit) bldU = o.userData.uniforms; });
+    if (bldU) bldU.uLit.value = L.lit;
+    lampGlow?.userData.set(L.glow);
+    shadowKey = ''; pace.touch();
+  }
+  // setTime(date | null): show that moment; null follows the clock (checked once a minute)
+  function setTime(date) {
+    timeFixed = date instanceof Date && !isNaN(date) ? date : null;
+    timeAt = performance.now();
+    applyTime(timeFixed || new Date());
+  }
+  function tickTime(now) {
+    if (timeFixed || now - timeAt < 60000) return;
+    timeAt = now; applyTime(new Date());
+  }
+
   // ---------------------------------------------------------------- shadows
   // medium: one box over the whole campus, drawn once (and again only when something is added);
   // high: the same campus box (a bigger map) while the camera is further than ~400 m, so panning
@@ -814,6 +915,7 @@ export async function createWorld(container, data, opts = {}) {
     const cOp = clamp((polNow - 1.04) / 0.2, 0, 1) * clamp((900 - camera.position.y) / 400, 0, 1);
     clouds.mat.uniforms.uOpacity.value = cOp * cOp * (3 - 2 * cOp); clouds.mesh.visible = cOp > 0.01 && T.clouds === 'drift';
     if (clouds.mesh.visible) clouds.place(t);
+    tickTime(c0);
     fitShadow(c0);
     const hl = highlightDirty || (highlightIds.length && sceneDirty);
     if (hl) rebuildHighlight();
@@ -897,11 +999,14 @@ export async function createWorld(container, data, opts = {}) {
     });
   }
 
+  setTime(opts.time ?? null);
   let loop = null, active = true;
   const world = {
     scene, camera, renderer, controls, ctx,
     add: (o) => {
       castFlags(o);
+      if (o.userData?.plan && !lampGlow) { lampGlow = lampGlowFrom(o.userData.plan); if (lampGlow) { scene.add(lampGlow); lampGlow.userData.set(dl.glow || 0); } }
+      if (o.userData?.uniforms?.uLit) { bldU = o.userData.uniforms; bldU.uLit.value = dl.lit || 0; }
       scene.add(o); sceneDirty = true; shadowKey = ''; pace.touch();
       return o;
     },
@@ -920,6 +1025,9 @@ export async function createWorld(container, data, opts = {}) {
       autoOn = !!on && tuning;
       probe.done = !autoOn; probe.t0 = 0; probe.after = performance.now() + 500; dprNow = null; applySize();
     },
+    // the time of day shown: setTime(Date) a fixed moment, setTime(null) now (follows the clock)
+    setTime,
+    getTime: () => ({ live: !timeFixed, date: timeFixed || new Date() }),
     getView: () => { const v = readView(); return { x: v.x, y: v.y, dist: v.dist, azimuth: v.az, polar: v.pol }; },
     // pause the render loop while the 3D view is hidden
     setActive: (on) => { active = on !== false; if (!started) return; renderer.setAnimationLoop(active ? loop : null); if (active) { shadowKey = ''; applySize(); } },

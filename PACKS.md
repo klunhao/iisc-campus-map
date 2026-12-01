@@ -41,6 +41,7 @@ Shared fields every part of the engine reads the same way:
 - `dropFromNames`: words the campus adds to its own place names, dropped when a name is shown short or searched (IISc: "IISc" in "IISc Main Gate", "Gymkhana, IISc").
 - `center`: `{ lat, lon }` of the campus, written by `campus.mjs new` (climate and sun rules can use it).
 - `climate`: free wording that names a climate band (see style.json, "band"); left out, the band comes from `center`. It picks the tree mix and the building colours.
+- `timezone`: the campus's IANA time zone (IISc: `"Asia/Kolkata"`). The 3D view shows the time of day at the campus (sun, sky, lit windows, street lamps after dark) and the help's Time slider sets a time on that clock; left out, the zone is guessed from the longitude, to the half hour.
 
 Other fields are added as the work needs them (document each here). Expected additions: `osm.bbox` / `osm.way` for campuses that are not a relation.
 

@@ -1,6 +1,7 @@
 // Headless screenshot + console-error check for any page in this repo.
 //
-//   node tools/shot.mjs <page-path-with-query> [out.png] [--w=1400] [--h=900] [--wait=8000] [--mobile] [--eval="js"]
+//   node tools/shot.mjs <page-path-with-query> [out.png] [--w=1400] [--h=900] [--wait=8000] [--mobile] [--eval="js"] [--now]
+//   (3D at 3 pm at the campus unless the query has time=HH:MM; --now: the real time)
 //   e.g. node tools/shot.mjs "index.html?view=3d" .shots/3d.png
 //
 // Starts its own static server on a free port and its own headless Chrome for
@@ -19,7 +20,10 @@ const args = process.argv.slice(2);
 const flags = Object.fromEntries(args.filter(a => a.startsWith('--')).map(a => { const i = a.indexOf('='); return i < 0 ? [a.slice(2), true] : [a.slice(2, i), a.slice(i + 1)]; }));
 const pos = args.filter(a => !a.startsWith('--'));
 if (!pos[0]) { console.error('usage: node tools/shot.mjs <page?query> [out.png]'); process.exit(2); }
-const page = pos[0].replace(/^\//, '');
+// the 3D view shows the time of day at the campus: shots are taken at 3 pm (the look the map was
+// tuned at) unless the query asks for a time (time=HH:MM), so two runs compare
+const page0 = pos[0].replace(/^\//, '');
+const page = /[?&]time=/.test(page0) || flags.now ? page0 : page0 + (page0.includes('?') ? '&' : '?') + 'time=15:00';
 const out = pos[1] || `.shots/${page.replace(/[^a-z0-9]+/gi, '_').slice(0, 60)}.png`;
 const W = Number(flags.w || (flags.mobile ? 390 : 1400));
 const H = Number(flags.h || (flags.mobile ? 844 : 900));

@@ -4,6 +4,7 @@
   "short": "IISc",
   "city": "Bengaluru",
   "country": "IN",
+  "timezone": "Asia/Kolkata",
   "osm": {
     "relation": 9676004,
     "keepTags": [
