@@ -32,8 +32,8 @@ The scale bar printed on the map is wrong (it implies 1.15 px/m; the real scale 
 Overlay tool (footprints + ids drawn on the map), used for every match in `data/overrides.json`:
 
 ```sh
-node tools/shot.mjs "ref/photos/_overlay.html?z=0.5" .shots/reference-ov2.png --w=880 --h=1240          # whole campus
-node tools/shot.mjs "ref/photos/_overlay.html?z=4&x0=480&y0=740&ids=1&fs=12&full=1" .shots/x.png      # zoom, full ids
+npx campus-shot "ref/photos/_overlay.html?z=0.5" .shots/reference-ov2.png --w=880 --h=1240          # whole campus
+npx campus-shot "ref/photos/_overlay.html?z=4&x0=480&y0=740&ids=1&fs=12&full=1" .shots/x.png      # zoom, full ids
 ```
 
 Blue outline = building with a name, magenta = no name (`*` after the id). `x0`, `y0` are the top-left corner in map pixels, `z` the zoom.

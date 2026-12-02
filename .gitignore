@@ -6,6 +6,5 @@ _site/
 ref/*
 !ref/landmarks.md
 !ref/maps.md
-# test packs borrow another campus's built data (PACKS.md, Checking)
-campuses/demo-min/campus.json
+# iisc-plain is built from iisc's data with no fixes (README)
 campuses/iisc-plain/campus.json

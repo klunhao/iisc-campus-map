@@ -1,6 +1,6 @@
 # Corrections to send to OpenStreetMap: Indian Institute of Science, Bengaluru
 
-Written by `node tools/campus.mjs upstream iisc` from `overrides.json`; do not edit by hand. Each row is a fix this map keeps locally that OpenStreetMap does not have yet. Fixing it in OSM fixes it for everyone (and for this map: after `fetch` and `build`, the override can go).
+Written by `npx campus upstream iisc` from `overrides.json`; do not edit by hand. Each row is a fix this map keeps locally that OpenStreetMap does not have yet. Fixing it in OSM fixes it for everyone (and for this map: after `fetch` and `build`, the override can go).
 
 How to send them:
 
