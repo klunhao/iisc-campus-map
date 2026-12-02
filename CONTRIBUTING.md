@@ -1,12 +1,12 @@
 # Contributing
 
-Thanks for helping. Two kinds of help, two ways in. This is about the IISc map, the campus this repo publishes; its files are the IISc pack, `campuses/iisc/` (another campus has the same files in `campuses/<id>/`, see [PACKS.md](PACKS.md)).
+Thanks for helping. This repo is the IISc map: its files are the IISc pack, `campuses/iisc/`. The code that draws it is [campus-map-engine](https://github.com/klunhao/campus-map-engine), which makes maps of any campus.
 
 ## What you know about the campus (no code)
 
 The map is built mostly from OpenStreetMap, so it is only as right as that data: a building may be missing, a shop pinned in the wrong place, or something shown that has since moved. If you know the campus, your correction is the fix.
 
-On the map, tap **Contribute** (bottom left), or **Add details, a photo or a fix** on a place's card. Or open an issue here:
+On the map, tap **Help map the campus** (bottom left), or **Add details, a photo or a fix** on a place's card. Or open an issue here:
 
 - [Something's missing or wrong](https://github.com/klunhao/iisc-campus-map/issues/new?template=place.yml): its name, where it is, what it is
 - [Details or history](https://github.com/klunhao/iisc-campus-map/issues/new?template=story.yml): what happens there, timings, its story
@@ -21,7 +21,7 @@ Tips:
 
 ## Data changes (pull requests)
 
-- Never invent or move buildings. Fix the place in [OpenStreetMap](https://www.openstreetmap.org) if it is wrong there, or add a line to `campuses/iisc/overrides.json` with a source, then run `npm run data`.
+- Never invent or move buildings. Fix the place in [OpenStreetMap](https://www.openstreetmap.org) if it is wrong there, or add a line to `campuses/iisc/overrides.json` with a source, then run `npm run build` and `npm run check`.
 - **Adding a photo:** make it WebP, at most 640 px on the long side (macOS: `sips -Z 640 -s format png in.jpg --out t.png && cwebp -q 68 -metadata none t.png -o campuses/iisc/photos/<name>.webp`), and add it under the place's id in `campuses/iisc/photos.json`:
 
   ```json
@@ -35,4 +35,4 @@ Tips:
 
 ## Code
 
-See the README's Contributing section, `CONTRACT.md` and `PACKS.md`. Check a change with `node tools/shot.mjs "index.html?view=3d" .shots/check.png` and look at the result (add `&pack=<id>` for another campus).
+The code is in [campus-map-engine](https://github.com/klunhao/campus-map-engine/blob/main/CONTRIBUTING.md): a change there reaches every campus. This repo holds only IISc's data and settings.

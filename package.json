@@ -1,17 +1,25 @@
 {
   "name": "iisc-campus-map",
-  "version": "0.3.1",
-  "description": "An illustrated 3D world and 2D map of the IISc Bengaluru campus, drawn in code from OpenStreetMap data",
+  "version": "0.4.0",
+  "description": "The IISc Bengaluru campus map: the IISc pack for campus-map-engine, published as an installable 3D and 2D map",
   "type": "module",
   "license": "MIT",
-  "files": ["src/", "campuses/", "!campuses/*/raw", "styles.css"],
+  "files": [
+    "campuses/",
+    "!campuses/*/raw",
+    "site.js",
+    "manifest.webmanifest",
+    "icons/"
+  ],
   "scripts": {
-    "campus": "node tools/campus.mjs",
-    "data": "node tools/campus.mjs build iisc",
-    "serve": "node tools/serve.mjs",
-    "shot": "node tools/shot.mjs"
+    "campus": "campus",
+    "build": "campus build iisc",
+    "check": "campus validate iisc && campus check iisc",
+    "serve": "campus-serve",
+    "shot": "campus-shot",
+    "site": "campus-site"
   },
   "dependencies": {
-    "three": "0.187.0"
+    "campus-map-engine": "github:klunhao/campus-map-engine#v0.4.0"
   }
 }

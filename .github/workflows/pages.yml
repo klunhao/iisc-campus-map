@@ -1,4 +1,4 @@
-# Publishes the map (index.html, src/, campuses/iisc/campus.json and the few three.js files it loads) to GitHub Pages.
+# Publishes the IISc map to GitHub Pages: the engine's page and code with this repo's pack, site.js, manifest and icons (campus-site).
 name: Pages
 on:
   push:
@@ -24,7 +24,7 @@ jobs:
           node-version: 22
       - run: npm ci
       - name: Assemble the site
-        run: sh tools/site.sh _site
+        run: npx campus-site _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

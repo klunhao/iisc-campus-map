@@ -9,11 +9,14 @@ How to send them:
 - Only add what you know from being there, or what you can see on the editor's own imagery. **Never copy from Google Maps or from an official or printed campus map**: OSM cannot take data under their copyright. That is why the "Verify first" rows must be checked on the ground before editing.
 - One place per edit, by hand. Mass or scripted uploads need the OSM community's approval first.
 
-## Ready to send (1): from someone who knows the place
+## Ready to send (4): from someone who knows the place
 
 | What | Name | Lat, lon | Change in OSM | Evidence | Links |
 | --- | --- | --- | --- | --- | --- |
 | wrong or duplicate point | — | 13.018146, 77.565117 | Delete the point, or move it to where the place really is. | Reported by the map's author, who knows the campus, 2026-11-30 — OSM puts a second 'Campus Xerox Centre' here, near the State Bank; the shop is in the Sarvam Complex (the other OSM point, n6654828302, stays). | [edit](https://www.openstreetmap.org/edit?editor=id&node=3699307366) · [note](https://www.openstreetmap.org/note/new#map=19/13.018146/77.565117) · [element](https://www.openstreetmap.org/node/3699307366) |
+| height missing | Centre for Product Design and Manufacturing (CPDM) | 13.015138, 77.568376 | Tag building:levels=1. | 2019 official map index (nos. 34, 48) + OSM POI; one storey: reported by a visitor who worked there (feedback 8N9A5AA, 2026-11-30) | [edit](https://www.openstreetmap.org/edit?editor=id&way=398078185) · [note](https://www.openstreetmap.org/note/new#map=19/13.015138/77.568376) · [element](https://www.openstreetmap.org/way/398078185) |
+| name missing or wrong | Animal Research Complex | 13.017281, 77.57176 | Tag name=Animal Research Complex. | names swapped with w49396536: reported by a visitor (feedback Ark4J5z, 2026-11-30); OSM has them the other way round — OSM names this the Centre for Infectious Disease and Biosafety Lab | [edit](https://www.openstreetmap.org/edit?editor=id&way=699694051) · [note](https://www.openstreetmap.org/note/new#map=19/13.017281/77.571760) · [element](https://www.openstreetmap.org/way/699694051) |
+| name missing or wrong | Centre for Infectious Disease Research | 13.017403, 77.572183 | Tag name=Centre for Infectious Disease Research. | reported by a visitor (feedback Ark4J5z, 2026-11-30); the 2019 official map's no. 4 (CIDR) is on this building | [edit](https://www.openstreetmap.org/edit?editor=id&way=49396536) · [note](https://www.openstreetmap.org/note/new#map=19/13.017403/77.572183) · [element](https://www.openstreetmap.org/way/49396536) |
 
 ## Verify first (31): from a source OSM cannot copy
 

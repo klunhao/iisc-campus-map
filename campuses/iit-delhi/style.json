@@ -1,9 +1,0 @@
-{
-  "detail": {
-    "preset": "balanced"
-  },
-  "labels": {
-    "landmarks": ["w44408525", "r19120455"],
-    "outerRoads": ["Outer Ring Road", "Aruna Asaf Ali Marg", "Shaheed Jeet Singh Marg", "Gamal Abdel Nasser Marg"]
-  }
-}
