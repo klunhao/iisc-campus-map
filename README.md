@@ -1,14 +1,24 @@
 # IISc Campus Map
 
-An illustrated 3D world and 2D map of the [Indian Institute of Science](https://iisc.ac.in), Bengaluru, drawn entirely in code from OpenStreetMap data. Installable on a phone or laptop, and it opens offline.
+An illustrated 3D world and 2D map of the [Indian Institute of Science](https://iisc.ac.in), Bengaluru, drawn entirely in code from OpenStreetMap data: no image or model files, every building and tree is generated. Installable on a phone or laptop, and it opens offline.
 
 **Live: https://klunhao.github.io/iisc-campus-map/**
 
 ![The campus in 3D](docs/screenshot.jpg)
 
-- Building positions, footprints and names come from OpenStreetMap; landmark buildings (Main Building, JRD Tata Library, …) are modelled from photos.
-- **How accurate it is:** the map is only as right as OpenStreetMap, which has gaps and mistakes on campus. Corrections from people who know the campus are what fix it: report one from the map ("Help map the campus") or see [CONTRIBUTING.md](CONTRIBUTING.md). Fixes are kept in `campuses/iisc/overrides.json`, each with its source, and `npx campus upstream iisc` lists the ones to send back to OpenStreetMap ([`campuses/iisc/upstream.md`](campuses/iisc/upstream.md)).
-- A map key and index in the spirit of the official IISc campus map, search, an info card per place with photos, the time of day in 3D, and shareable links (`?b=<building id>`, `?time=19:30`).
+- **The whole campus in 3D and 2D**, drawn from OpenStreetMap: buildings coloured by use, the landmarks (Main Building, JRD Tata Library, J.N. Tata Auditorium, the pool) modelled from photos, the trees, roads and gates, people walking and cycling.
+- **Any time of day** in 3D: the real sun over Bengaluru, dusk, night with lit windows and street lights. Turn the **day dial**: a wheel on the screen's edge on phones, a small watch with a day bar on desktop. Links can carry a time (`?time=19:30`).
+- **Find things:** search, an info card per place with photos, a map key and index in the spirit of the official IISc map (departments, offices, hostels, food), markers for canteens, ATMs, toilets, post, parking.
+- **An app on your phone:** install it from the map, it opens offline, and it offers Reload when a new version is out. Search and buttons at the bottom on phones; buttons on the left or right in settings.
+- **How accurate it is:** the map is only as right as OpenStreetMap, which has gaps and mistakes on campus. Corrections from people who know the campus fix it: tap "Help map the campus" (pins on the map, photos welcome) or see [CONTRIBUTING.md](CONTRIBUTING.md). Fixes are kept in `campuses/iisc/overrides.json`, each with its source, and `npx campus upstream iisc` lists the ones to send back to OpenStreetMap ([`campuses/iisc/upstream.md`](campuses/iisc/upstream.md)).
+
+| Dusk, desktop | Night, phone |
+| --- | --- |
+| <img src="docs/dusk-dial.jpg" alt="The campus at 6:20 pm, with the watch-style day dial"> | <img src="docs/phone-night.jpg" width="220" alt="The campus at 8:30 pm on a phone, with the day wheel"> |
+
+![The 2D map](docs/map-2d.jpg)
+
+What changed in each release: [CHANGELOG.md](CHANGELOG.md). Ideas being worked on: [issues](https://github.com/klunhao/iisc-campus-map/issues).
 
 ## Engine and pack
 
