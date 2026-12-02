@@ -6,5 +6,5 @@ _site/
 ref/*
 !ref/landmarks.md
 !ref/maps.md
-# iisc-plain is built from iisc's data with no fixes (README)
+# iisc-plain borrows iisc's built data (README)
 campuses/iisc-plain/campus.json

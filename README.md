@@ -17,7 +17,7 @@ The code that draws the map is [campus-map-engine](https://github.com/klunhao/ca
 | Path | What |
 | --- | --- |
 | `campuses/iisc/` | the IISc pack: `config.json` (name, links, feedback form), `style.json` (look), `overrides.json` (hand-checked fixes, each with a source), `photos.json` and `photos/`, `landmarks/` (the hand-made landmark models), `data.mjs` (what only IISc knows about its data), `raw/` (OSM), `campus.json` (built) |
-| `campuses/iisc-plain/` | IISc with the engine's rules only, no fixes: to see what the tinkering adds |
+| `campuses/iisc-plain/` | IISc's data with an empty style (no landmark models, colours or tuning): the engine's default look, to see what the style adds. Copy `campuses/iisc/campus.json` in, then open `?pack=iisc-plain` |
 | `site.js` | the campus this site opens on |
 | `manifest.webmanifest`, `icons/` | the installed app's name and icons (`npx campus-pwa`) |
 
