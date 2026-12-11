@@ -118,10 +118,12 @@
       "source": "2019 official map (position match) + OSM POIs",
       "map2019": [123]
     },
-    "w1117442650": { "use": "amenity",
-      "note": "2019 official map nos. 53 (Office of Development and Alumni Affairs) and 72 (Office of International Relations) were here; OSM now tags it Little Elly (preschool). Kept the OSM name as the newer one.",
-      "source": "2019 official map (position match)",
-      "map2019": [53]
+    "w1117442650": {
+      "use": "amenity",
+      "note": "2019 official map nos. 53 (Office of Development and Alumni Affairs) and 72 (Office of International Relations) were here; OSM now tags it Little Elly (preschool). Kept the OSM name as the newer one. Campus facilities page: 'Elly Child Care, Bunglow No.10, Gulmohar Marg'.",
+      "source": "2019 official map (position match); iisc.ac.in/campus-life/campus-facilities (Baby care centre)",
+      "map2019": [53],
+      "addAliases": ["Elly Child Care", "Little Elly Preschool"]
     },
     "w1570323574": {
       "note": "The 2019 official map shows the Gymkhana (no. 122) at this spot. OSM (2026) tags this footprint building=construction inside a landuse=construction area, so the old Gymkhana block looks to be under redevelopment. Named after the 2019 map entry.",
@@ -184,7 +186,8 @@
       "kind": "admin",
       "note": "Undergraduate Office (2019 map no. 80).",
       "source": "2019 official map index",
-      "map2019": [80]
+      "map2019": [80],
+      "addAliases": ["UG Office"]
     },
     "w1293934506": {
       "kind": "admin",
@@ -268,15 +271,15 @@
     },
 
     "w398078191": {
-      "note": "One large building for the Division of Biological Sciences (2019 map nos. 1, 2, 3, 6, 8, 20 and its main auditorium no. 87). The Open Day 2026 map shows the BC, MCB, MRDG and BSSE dots on it.",
-      "source": "2019 official map (position match) + Open Day 2026 map + OSM POIs",
-      "depts": ["Biochemistry (BC)", "Centre for BioSystems Science and Engineering (BSSE)", "Centre for Ecological Sciences (CES)", "Microbiology and Cell Biology (MCB)", "Molecular Reproduction, Development and Genetics (MRDG)"],
+      "note": "One large building for the Division of Biological Sciences (2019 map nos. 1, 2, 3, 6, 8, 20 and its main auditorium no. 87). The Open Day 2026 map shows the BC, MCB, MRDG and BSSE dots on it. Names as on the departments page in Dec 2026: 'Department of Bioengineering (BE)' (be.iisc.ac.in; the Open Day 2026 map still writes BSSE) and 'Department of Developmental Biology and Genetics (DBG)' (dbg.iisc.ac.in; MRDG on the Open Day 2026 map). The page lists neither BSSE nor MRDG any more.",
+      "source": "2019 official map (position match) + Open Day 2026 map + OSM POIs; iisc.ac.in/academics/departments (read 2026-12-11)",
+      "depts": ["Biochemistry (BC)", "Department of Bioengineering (BE)", "Centre for Ecological Sciences (CES)", "Microbiology and Cell Biology (MCB)", "Developmental Biology and Genetics (DBG)"],
       "addPlaces": ["Main Auditorium, New Biological Sciences Building"],
-      "aliases": ["New Biological Sciences Building", "Biological Sciences Building"],
+      "aliases": ["New Biological Sciences Building", "Biological Sciences Building", "BSSE", "Centre for BioSystems Science and Engineering", "Bioengineering"],
       "map2019": [1, 2, 3, 6, 8, 20, 87]
     },
     "w37948000": { "aliases": ["Centre for Neuro Sciences"], "source": "2019 official map index (no. 5) + Open Day 2026 map (CNS)", "map2019": [5] },
-    "w37947764": { "aliases": ["Molecular Biophysics Unit"], "source": "2019 official map index (no. 7) + Open Day 2026 map (MBU)", "map2019": [7] },
+    "w37947764": { "aliases": ["Molecular Biophysics"], "source": "2019 official map index (no. 7) + Open Day 2026 map (MBU); iisc.ac.in/academics/departments (read 2026-12-11)", "map2019": [7], "name": "Molecular Biophysics Unit", "note": "OSM name 'Molecular Biophysics'; 'Molecular Biophysics Unit (MBU)' on the departments page and the Open Day 2026 index." },
     "w37974755": { "aliases": ["Materials Research Centre"], "addPlaces": ["MRC Auditorium"], "source": "2019 official map index (nos. 12, 88) + Open Day 2026 map (MRC)", "map2019": [12, 88] },
     "w315316492": { "short": "NRC", "aliases": ["NMR Research Centre"], "source": "2019 official map index (no. 13) + Open Day 2026 index 'NMR Research Centre (NRC)'", "map2019": [13] },
     "r8727294": { "source": "2019 official map index (no. 15) + Open Day 2026 map (CSA)", "map2019": [15] },
@@ -290,7 +293,7 @@
     },
     "w37974512": { "addDepts": ["Electrical Engineering (EE)"], "note": "High Voltage Engineering (2019 map no. 61). The Open Day 2026 map puts its second EE dot (EE is listed at grids 3E and 4E) on this building.", "source": "2019 official map index + Open Day 2026 map", "map2019": [61] },
     "w37945495": { "depts": ["Department of Computational and Data Sciences (CDS)"], "source": "2019 official map index (nos. 23, 29) + Open Day 2026 map (CDS, SERC)", "map2019": [23, 29] },
-    "w37947768": { "addDepts": ["IISc Mathematics Initiative (IMI)"], "aliases": ["MATH"], "source": "2019 official map index (nos. 25, 44) + Open Day 2026 index 'Mathematics (MATH)'", "map2019": [25, 44] },
+    "w37947768": { "addDepts": ["IISc Mathematics Initiative (IMI)"], "aliases": ["MATH", "MA"], "source": "2019 official map index (nos. 25, 44) + Open Day 2026 index 'Mathematics (MATH)'; iisc.ac.in/academics/departments (read 2026-12-11) 'Mathematics (MA)'", "map2019": [25, 44] },
     "w398078184": { "short": "ICER", "source": "2019 official map index (no. 26)", "note": "2019 map no. 26. The Open Day 2026 map draws its ICER dot on the ICWaR building next door (w37947761).", "map2019": [26] },
     "w37947761": { "short": "ICWaR", "source": "2019 official map index (no. 27)", "map2019": [27] },
     "w705794437": { "short": "AFMM", "addPlaces": ["Official Language Unit"], "source": "2019 official map index (nos. 30, 97)", "map2019": [30, 97] },
@@ -304,7 +307,7 @@
     "w351346160": { "addDepts": ["Department of Aerospace Engineering"], "source": "Open Day 2026 map (second AE dot, between this lab and w351346161)" },
     "r11005616": { "depts": ["Divecha Centre for Climate Change (DCCC)"], "source": "2019 official map index (nos. 32, 38) + Open Day 2026 map (CAOS, DCCC)", "map2019": [32, 38] },
     "w50531779": { "source": "2019 official map index (no. 33) + Open Day 2026 map (CEaS)", "map2019": [33] },
-    "w398078185": { "addPlaces": ["Centre for Counselling and Support"], "levels": 1, "source": "2019 official map index (nos. 34, 48) + OSM POI; one storey: reported by a visitor who worked there (feedback 8N9A5AA, 2026-11-30)", "map2019": [34, 48] },
+    "w398078185": { "addPlaces": ["Centre for Counselling and Support"], "levels": 1, "source": "2019 official map index (nos. 34, 48) + OSM POI; one storey: reported by a visitor who worked there (feedback 8N9A5AA, 2026-11-30); iisc.ac.in/academics/departments (read 2026-12-11)", "map2019": [34, 48], "name": "Department of Design and Manufacturing (formerly CPDM)", "short": "DM", "aliases": ["CPDM", "Centre for Product Design and Manufacturing", "Design and Manufacturing"], "note": "Renamed: the departments page lists 'Department of Design and Manufacturing (DM)' at cpdm.iisc.ac.in; OSM and the Open Day 2026 map still say CPDM." },
     "w37974374": { "aliases": ["ASTRA"], "source": "2019 official map index (no. 35) + Open Day 2026 map (CST)", "map2019": [35] },
     "w37947760": { "short": "CE", "aliases": ["Department of Chemical Engineering"], "source": "2019 official map index (no. 36) + Open Day 2026 index 'Chemical Engineering (CE)'", "map2019": [36] },
     "w37976012": { "short": "CiE", "aliases": ["Department of Civil Engineering"], "source": "2019 official map index (no. 37) + Open Day 2026 index 'Civil Engineering (CiE)'", "map2019": [37] },
@@ -317,12 +320,12 @@
     "w696136986": { "source": "2019 official map index (no. 46) + Open Day 2026 map (PHY)", "map2019": [46] },
     "w50280507": { "source": "2019 official map index (no. 47)", "map2019": [47] },
     "w37974425": { "depts": ["Karnataka State Council for Science and Technology (KSCST)"], "addPlaces": ["Satish Dhawan Auditorium"], "source": "2019 official map index (nos. 51, 66, 90; the auditorium is drawn on this block) + OSM POIs", "map2019": [51, 66, 90] },
-    "w37974426": { "aliases": ["Management Studies"], "source": "2019 official map index (no. 24) + Open Day 2026 index 'Management Studies (MS)'", "map2019": [24] },
+    "w37974426": { "aliases": ["Management Studies", "MS"], "source": "2019 official map index (no. 24) + Open Day 2026 index 'Management Studies (MS)'; iisc.ac.in/academics/departments (read 2026-12-11) 'Management Studies (MS)'", "map2019": [24] },
     "w116902545": { "source": "2019 official map index (no. 54) + Open Day 2026 map (CAF)", "map2019": [54] },
     "w116902548": { "source": "2019 official map index (no. 74)", "map2019": [74] },
     "w49396563": { "source": "2019 official map index (no. 57) + Open Day 2026 map (CGPL)", "map2019": [57] },
-    "w699694051": { "name": "Animal Research Complex", "addAliases": ["Centre for Infectious Disease and Biosafety Lab"], "source": "names swapped with w49396536: reported by a visitor (feedback Ark4J5z, 2026-11-30); OSM has them the other way round", "note": "OSM names this the Centre for Infectious Disease and Biosafety Lab" },
-    "w49396536": { "name": "Centre for Infectious Disease Research", "short": "CIDR", "addAliases": ["CIDR", "Animal Research Complex"], "source": "reported by a visitor (feedback Ark4J5z, 2026-11-30); the 2019 official map's no. 4 (CIDR) is on this building", "map2019": [4] },
+    "w699694051": { "name": "Animal Research Complex", "source": "names swapped with w49396536: reported by a visitor (feedback Ark4J5z, 2026-11-30); OSM has them the other way round", "note": "OSM names this the Centre for Infectious Disease and Biosafety Lab. aliases and short are emptied by hand: the build took both from this footprint's OSM name, which belongs to the building next door (the abbreviation CIDR, and the alias 'Centre for Infectious Disease and Biosafety Lab').", "short": "", "aliases": [] },
+    "w49396536": { "name": "Centre for Infectious Disease Research", "short": "CIDR", "source": "reported by a visitor (feedback Ark4J5z, 2026-11-30); the 2019 official map's no. 4 (CIDR) is on this building; iisc.ac.in/academics/departments (read 2026-12-11) 'Centre for Infectious Disease Research (CIDR)'", "map2019": [4], "aliases": ["CIDR", "Centre for Infectious Disease and Biosafety Lab"], "note": "aliases replace the computed list, so the OSM name of this footprint ('Animal Research Complex', which is the building next door) no longer finds it." },
     "r18765506": { "aliases": ["Kendriya Vidyalaya"], "source": "2019 official map index (no. 67)", "map2019": [67] },
     "w37976778": { "short": "CCS", "addPlaces": ["CCS Seminar Hall"], "note": "2019 map nos. 21 and 81 (CCS Seminar Hall). The Centre for Society and Policy (CSP) dot on the Open Day 2026 map sits on this block's south edge.", "source": "2019 official map index + Open Day 2026 map", "map2019": [21, 81] },
     "w696136969": { "short": "CSP", "note": "Newer than the 2019 map: its site held the Open Circuit Wind Tunnel (no. 73).", "source": "OSM name + 2019 official map + Open Day 2026 index 'Centre for Society and Policy (CSP)'" },
@@ -367,7 +370,8 @@
       "name": "Prakruti",
       "kind": "amenity",
       "note": "Small canteen block (footprint from Overture). The OSM node 'Prakruti' (n598969459) is 5 m away and the 2019 official map's no. 148 'Prakruti' (Food) marker 21 m away; no other building is closer.",
-      "source": "OSM node n598969459 + 2019 official map index"
+      "source": "OSM node n598969459 + 2019 official map index; spelt 'Prakruthi' in IISc Connect, 'Dining at IISc' (connect.iisc.ac.in/2018/10/dining-at-iisc) and on the Transvahan timetable ('Prakruthi Underpass')",
+      "addAliases": ["Prakruthi"]
     },
     "oa0e01e4d55": {
       "name": "Shopping Plaza",
@@ -384,7 +388,8 @@
       "note": "Joined from five touching Overture pieces of one roof. Missing from OSM. The 2019 official map draws one block here with no. 42 (Centre for Cryogenic Technology) and no. 159 (Hoysala Guest House); OSM has a 'Centre for Cryogenic Technology' node at its south-west sheds; the Open Day 2026 map puts its CCT dot on this block and the UG Programme dot (grid 2D) 12 m east of it.",
       "source": "2019 official map (position match) + OSM node n6577109017 + Open Day 2026 map",
       "map2019": [42]
-    }
+    },
+    "w116902549": { "name": "Green House Facility", "source": "OSM way w116902549 (name 'Green House Facility,IISc', campus suffix dropped)" }
   },
   "add": [
     {"id": "x_ublock", "footprint": [[-220.1, -431.4], [-153.1, -431.5], [-153.1, -416.9], [-220.1, -416.8]], "name": "U Block", "kind": "residential", "use": "hostel", "aliases": ["U-Block"], "map2019": [120], "note": "Bar south of N-Block on the 2016 official map; no footprint in OSM or Overture. Not re-checked on the ground since 2016.", "source": "2016 official map (iisc.ac.in/wp-content/uploads/2016/02/New-IISc-Map.pdf): outline traced from the drawing, placed by fitting the map to campus.json (good to about 10 m)"},
@@ -440,7 +445,10 @@
     "n374216545": { "name": "ATM", "aliases": ["Canara Bank ATM", "SBI ATM"], "note": "Official map no. 137 'ATM - Canara Bank & SBI' is at this spot (2016 map, grid G4)." },
     "n374216551": { "name": "ATM", "aliases": ["Canara Bank ATM", "SBI ATM"], "note": "Official map no. 137 'ATM - Canara Bank & SBI' is at this spot (2016 map, grid G4)." },
     "n735032259": { "name": "Bicycle Repair Shop", "note": "Official map no. 127 (2016 map, grid F2), 30 m from this OSM shop=bicycle point." },
-    "n734864135": { "note": "Official map no. 120 'U Block'. The 2016 map draws a block of about 700 m2 here; OSM (2026) has the BPCL Hostel (w1037791889) on that ground, the bar itself lies just south of it and is added as x_ublock." }
+    "n734864135": { "note": "Official map no. 120 'U Block'. The 2016 map draws a block of about 700 m2 here; OSM (2026) has the BPCL Hostel (w1037791889) on that ground, the bar itself lies just south of it and is added as x_ublock." },
+    "n6570549328": { "name": "Developmental Biology and Genetics (DBG)", "aliases": ["MRDG", "Molecular Reproduction, Development and Genetics", "Department of Developmental Biology and Genetics"], "note": "OSM name 'Molecular Reproduction, Development & Genetics'. The departments page lists 'Department of Developmental Biology and Genetics (DBG)' in the Division of Biological Sciences and no MRDG.", "source": "iisc.ac.in/academics/departments (read 2026-12-11)" },
+    "n6570549335": { "aliases": ["BC", "Department of Biochemistry"], "note": "OSM short_name=BC; 'Biochemistry (BC)' on the departments page.", "source": "OSM node n6570549335 + iisc.ac.in/academics/departments (read 2026-12-11)" },
+    "n638379029": { "aliases": ["CAD Lab"], "source": "OSM node n638379029 (short_name)" }
   },
   "labels": [
     { "text": "National Institute of Advanced Studies (NIAS)", "at": [-190, 935], "kind": "area", "priority": 3, "id": "nias", "outside": true }
