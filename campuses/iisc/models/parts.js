@@ -21,6 +21,8 @@ export function hostelColours(C0) {
     lawn: c('Lawn', '#8fae5a'), earth: c('Earth', '#c9a57c'), leaf: c('Leaf', '#6f9a4e'), leaf2: c('Leaf2', '#5f8a45'),
     trunk: c('Trunk', '#7d6650'), solar: c('Solar', '#3d4a63'), tank: c('Tank', '#2f3133'), sign: c('Sign', '#2f6db3'),
     signText: c('SignText', '#f6f4ef'), vent: c('Vent', '#3e3f42'),
+    salmon: c('Salmon', '#e6b598'), salmonDark: c('SalmonDark', '#d39f83'), modern: c('Modern', '#e9e7e1'), whiteRoof: c('WhiteRoof', '#e4e1da'),
+    brownRail: c('BrownRail', '#7a5038'), darkGlass: c('DarkGlass', '#39434d'), shutter: c('Shutter', '#8c8678'),
   };
 }
 
@@ -200,7 +202,7 @@ export function ringHostel(k, C0, b, toLocal, spec) {
 export function plainHostel(k, C0, b, toLocal, spec) {
   const C = hostelColours(C0), fl = spec.fl || 3.2;
   stone(k, C.granite);
-  const fp = b.footprint.map(toLocal), holes = (b.holes || []).map((h) => h.map(toLocal));
+  const fp = (spec.ring || b.footprint).map(toLocal), holes = (spec.holes || (spec.ring ? [] : b.holes) || []).map((h) => h.map(toLocal));
   const o = { fl, floors: spec.floors, wall: C[spec.wall || 'white'], base: spec.base ? C[spec.base] : null, trim: C.trim, roof: C[spec.roof || 'flatRoof'],
     parapet: spec.parapet ? C[spec.parapet] : null, glass: C.glass, frame: C.frame, small: !!spec.base && spec.small !== false, pitch: spec.pitch || 3.3 };
   k.prism(offsetRing(fp, 0.4), 0, 0.3, C.granite, holes);

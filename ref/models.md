@@ -61,3 +61,25 @@ Not modelled yet, and why:
 
 - BPCL Hostel (`w1037791889`): its OSM outline is a plain 68 × 42 m rectangle, but the aerial shows a scatter of small stepped blocks under trees. It needs a new outline first, from a walk or a clearer picture. Open Buildings sees 9% of it.
 - R-Block, Kaveri, Ramanujan, C Block, Mess C and D, the tall block west of Kaveri (`w1263542130`, 17.5 m, 5 storeys measured): no pictures of their faces found yet.
+
+## Guest houses, the sports side and round Janata Bazaar (added 2026-12-11, second round)
+
+Eight more models on the same parts. The aerial was looked at the same way (outlines and a 10 m grid drawn over it locally, files deleted). **Heights in this round are not measured yet**: the Open Buildings run needs the OSM lookup server, which was down all session, so storeys below are OSM values or guesses. Run `heights.py` on these ids before accepting them.
+
+| Model | Building | Height | What is seen | What is assumed |
+| --- | --- | --- | --- | --- |
+| `centenary.js` | Centenary Visitors House, `w346807867` | 4 storeys (visitor photo) | Google Maps visitor photos (2023, looked at, not kept): salmon-peach plaster, four storeys, stair towers above the roof with slit openings, recessed balconies with brown railings beside dark windows, a low entrance block with broad steps and a canopy, globe lamps. Aerial: matches the OSM outline; flat tan roofs, pale parapets | Where the eight stair towers stand; that the entrance is the north end of the middle wing |
+| `postdoc.js`, `postdoc2.js` | Postdoc Blocks, `w1293934460`, `w1293934461` | 9 storeys of 3.1 m, from OSM height 28 m | Aerial: three stepped blocks each, leaning far over (so tall), pale roofs with solar panels, long white fin walls, dark glazed west faces | The faces: window bands and balcony slabs on every long side, fins on the short ones |
+| `mgh.js` | Main Guest House, `r16170559` | 2 storeys (guess) | Aerial: matches the OSM outline and its lawn court; flat concrete roofs, a red-tiled terrace at the south-west, a small hipped terracotta roof on the east of the south block | Cream walls, window bays, that the hipped roof is the porch |
+| `jvh.js` | Jawahar Visitors House, `w346876258` | 2 storeys (guess) | Aerial: a stepped block of flat tan roofs round two small courts, a narrow wing south. The OSM outline is a loose box, so the plan is redrawn from the aerial, good to about 3 m | Cream walls, window bays, the door on the north face |
+| `pd.js` | Post Doctoral (PD) Block, `w346876430` | 3 storeys, 2 on the west wing (guess) | Aerial: a main block with a white roof at the north and terracotta south of it, a low west wing. The OSM outline is twice the building, so the plan is redrawn, good to about 3 m | Walls, windows, door |
+| `janata.js` | Janata Bazaar, `w346807644` | 1 storey (guess) | Aerial: a square tan flat roof round a small court | Shop fronts with shutters on two sides, cream walls |
+| `neuro.js` | Centre for Neuroscience, `w37948000` | 3 storeys, 2 on the old wing (guess) | Aerial: white-roofed blocks round a court of trees, an older terracotta-roofed wing at the north-west. The OSM outline is a loose box, so the plan is redrawn, good to about 3 m | Pale walls, window bays, door on the south |
+
+Outline fixes these point to (for `overrides.json` or `upstream.md` once someone confirms on the ground): Jawahar Visitors House, PD Block and the Centre for Neuroscience are all drawn much larger in OSM than they are.
+
+Not modelled, and why:
+
+- Gymkhana (`w1570323574`) and the hall east of it (`w1570323575`): the aerial shows bare slabs and reinforcement, both under construction. Worth modelling when there is a building to look at.
+- P Block, Shopping Plaza, the staff houses round Janata Bazaar: not looked at yet.
+- The sports grounds themselves (cricket, football, hockey, tennis) are areas in the map, not buildings.
