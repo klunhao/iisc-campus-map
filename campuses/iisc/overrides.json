@@ -19,9 +19,9 @@
     "w103539128": {
       "kind": "hall",
       "note": "J.N. Tata Auditorium, National Science Seminar Complex (map no. 85): 750-seat raked auditorium, halls A/B/C, open-air auditorium on the terrace.",
-      "source": "iisc.ac.in/auditoria-and-seminar-halls; 2019 official map index",
+      "source": "iisc.ac.in/auditoria-and-seminar-halls; 2019 official map index; 'National Science Seminar Complex (NSSC)' on iisc.ac.in/auditoria-and-seminar-halls (read 2026-12-11)",
       "places": ["National Science Seminar Complex", "Halls A, B, C"],
-      "aliases": ["J N Tata Auditorium", "JNTA"],
+      "aliases": ["J N Tata Auditorium", "JNTA", "NSSC", "National Science Seminar Complex"],
       "map2019": [85]
     },
     "r9675593": {
@@ -60,10 +60,11 @@
     "o8223f46250": {
       "name": "Student Amenities Centre (SAC)",
       "kind": "amenity",
-      "note": "2019 official map no. 124; OSM POI 'Student Amenities Center' is 2 m from the centroid. Footprint is from Overture, not OSM.",
-      "source": "2019 official map (position match) + OSM POI n734864105",
+      "note": "2019 official map no. 124; OSM POI 'Student Amenities Center' is 2 m from the centroid. Footprint is from Overture, not OSM. OSM way w1192839115 (amphitheatre outline round this building) is named 'Raja Ramannah Students Activities Centre'; spelling of the name on the building not checked.",
+      "source": "2019 official map (position match) + OSM POI n734864105; OSM way w1192839115 (name)",
       "short": "SAC",
-      "map2019": [124]
+      "map2019": [124],
+      "addAliases": ["Raja Ramanna Students Activities Centre", "Students Activities Centre"]
     },
     "w1293934498": {
       "name": "State Bank of India",
@@ -292,7 +293,7 @@
       "map2019": [18]
     },
     "w37974512": { "addDepts": ["Electrical Engineering (EE)"], "note": "High Voltage Engineering (2019 map no. 61). The Open Day 2026 map puts its second EE dot (EE is listed at grids 3E and 4E) on this building.", "source": "2019 official map index + Open Day 2026 map", "map2019": [61] },
-    "w37945495": { "depts": ["Department of Computational and Data Sciences (CDS)"], "source": "2019 official map index (nos. 23, 29) + Open Day 2026 map (CDS, SERC)", "map2019": [23, 29] },
+    "w37945495": { "depts": ["Department of Computational and Data Sciences (CDS)"], "source": "2019 official map index (nos. 23, 29) + Open Day 2026 map (CDS, SERC); iisc.ac.in/auditoria-and-seminar-halls (read 2026-12-11): 'SERC auditorium, 4th floor', 'CDS Seminar Hall 102, first floor'", "map2019": [23, 29], "addPlaces": ["SERC Auditorium", "CDS Seminar Hall"] },
     "w37947768": { "addDepts": ["IISc Mathematics Initiative (IMI)"], "aliases": ["MATH", "MA"], "source": "2019 official map index (nos. 25, 44) + Open Day 2026 index 'Mathematics (MATH)'; iisc.ac.in/academics/departments (read 2026-12-11) 'Mathematics (MA)'", "map2019": [25, 44] },
     "w398078184": { "short": "ICER", "source": "2019 official map index (no. 26)", "note": "2019 map no. 26. The Open Day 2026 map draws its ICER dot on the ICWaR building next door (w37947761).", "map2019": [26] },
     "w37947761": { "short": "ICWaR", "source": "2019 official map index (no. 27)", "map2019": [27] },
@@ -300,8 +301,10 @@
     "w358378471": {
       "levels": 4,
       "note": "Aerospace Engineering (2019 map nos. 31, 63): four floors of galleries round a glazed atrium under a space-frame roof.",
-      "source": "photo ref/photos/commons-Indian_Institute_of_Science_Aerospace_Engineering_Department.jpg (atrium floors counted) + 2019 official map index",
-      "map2019": [31, 63]
+      "source": "photo ref/photos/commons-Indian_Institute_of_Science_Aerospace_Engineering_Department.jpg (atrium floors counted) + 2019 official map index; iisc.ac.in/auditoria-and-seminar-halls (read 2026-12-11): 'Aerospace Auditorium, ground floor'",
+      "map2019": [31, 63],
+      "addPlaces": ["Aerospace Auditorium"],
+      "addAliases": ["Aero", "Aerospace"]
     },
     "w351346161": { "addDepts": ["Department of Aerospace Engineering"], "source": "Open Day 2026 map (second AE dot, between this lab and w351346160)" },
     "w351346160": { "addDepts": ["Department of Aerospace Engineering"], "source": "Open Day 2026 map (second AE dot, between this lab and w351346161)" },
@@ -310,7 +313,7 @@
     "w398078185": { "addPlaces": ["Centre for Counselling and Support"], "levels": 1, "source": "2019 official map index (nos. 34, 48) + OSM POI; one storey: reported by a visitor who worked there (feedback 8N9A5AA, 2026-11-30); iisc.ac.in/academics/departments (read 2026-12-11)", "map2019": [34, 48], "name": "Department of Design and Manufacturing (formerly CPDM)", "short": "DM", "aliases": ["CPDM", "Centre for Product Design and Manufacturing", "Design and Manufacturing"], "note": "Renamed: the departments page lists 'Department of Design and Manufacturing (DM)' at cpdm.iisc.ac.in; OSM and the Open Day 2026 map still say CPDM." },
     "w37974374": { "aliases": ["ASTRA"], "source": "2019 official map index (no. 35) + Open Day 2026 map (CST)", "map2019": [35] },
     "w37947760": { "short": "CE", "aliases": ["Department of Chemical Engineering"], "source": "2019 official map index (no. 36) + Open Day 2026 index 'Chemical Engineering (CE)'", "map2019": [36] },
-    "w37976012": { "short": "CiE", "aliases": ["Department of Civil Engineering"], "source": "2019 official map index (no. 37) + Open Day 2026 index 'Civil Engineering (CiE)'", "map2019": [37] },
+    "w37976012": { "short": "CiE", "aliases": ["Department of Civil Engineering"], "source": "2019 official map index (no. 37) + Open Day 2026 index 'Civil Engineering (CiE)'; OSM way w204402906 (amenity=library, inside this footprint)", "map2019": [37], "addPlaces": ["Civil Engineering Library"] },
     "w37974752": { "addDepts": ["Department of Civil Engineering"], "source": "2019 official map index (no. 62; the no. 37 Civil Engineering marker is on it) + Open Day 2026 map (CiE dot)", "map2019": [62] },
     "w37974753": { "addDepts": ["Department of Civil Engineering"], "source": "2019 official map index (no. 77)", "map2019": [77] },
     "w37974629": { "source": "2019 official map index (no. 79)", "map2019": [79] },
@@ -385,9 +388,10 @@
       "kind": "academic",
       "short": "CCT",
       "addDepts": ["Undergraduate Programme (UG Prog)"],
-      "note": "Joined from five touching Overture pieces of one roof. Missing from OSM. The 2019 official map draws one block here with no. 42 (Centre for Cryogenic Technology) and no. 159 (Hoysala Guest House); OSM has a 'Centre for Cryogenic Technology' node at its south-west sheds; the Open Day 2026 map puts its CCT dot on this block and the UG Programme dot (grid 2D) 12 m east of it.",
-      "source": "2019 official map (position match) + OSM node n6577109017 + Open Day 2026 map",
-      "map2019": [42]
+      "note": "Joined from five touching Overture pieces of one roof. Missing from OSM. The 2019 official map draws one block here with no. 42 (Centre for Cryogenic Technology) and no. 159 (Hoysala Guest House); OSM has a 'Centre for Cryogenic Technology' node at its south-west sheds; the Open Day 2026 map puts its CCT dot on this block and the UG Programme dot (grid 2D) 12 m east of it. OSM has this whole block as way w37947771 'Old Physics Building' (amenity=college, 3 levels, no building tag, so the build skips it and the Overture pieces stand in).",
+      "source": "2019 official map (position match) + OSM node n6577109017 + Open Day 2026 map; OSM way w37947771 (name)",
+      "map2019": [42],
+      "addAliases": ["Old Physics Building"]
     },
     "w116902549": { "name": "Green House Facility", "source": "OSM way w116902549 (name 'Green House Facility,IISc', campus suffix dropped)" }
   },
