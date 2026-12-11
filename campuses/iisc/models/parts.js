@@ -237,3 +237,16 @@ export function doorway(k, fp, d, C, boardColour) {
     if (k.lod && !boardColour) k.box(c - 1.3, c + 1.3, 0.12, 0.15, 3.48, 3.68, C.frame);
   });
 }
+
+// A rectangular wing under a pitched tile roof (the older departments): box = [u0, v0, u1, v1]
+// local, ridge along its long side. o: { floors, fl, wall, roof, trim, glass, frame, hip (true for
+// hipped ends), h0 }. Returns the eaves height.
+export function gableWing(k, box, o) {
+  const [u0, v0, u1, v1] = box, fl = o.fl || 3.4, h0 = o.h0 || 0, top = h0 + fl * o.floors, ring = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
+  const along = (u1 - u0) >= (v1 - v0), span = along ? v1 - v0 : u1 - u0, rise = Math.max(1.6, span * 0.28);
+  k.prism(ring, h0, top, o.wall);
+  windows(k, ring, { fl, h0, floors: o.floors, glass: o.glass, trim: o.trim, frame: o.frame, pitch: o.pitch || 3.4, shade: 0.4 });
+  const hip = o.hip ? span / 2 : 0;
+  k.roof(u0, u1, v0, v1, top, top + rise, along ? 'u' : 'v', o.roof, { hipA: hip, hipB: hip, gable: o.wall, over: 0.6 });
+  return top;
+}
