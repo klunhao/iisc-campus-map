@@ -140,4 +140,4 @@ function build(k, C0, b, toLocal) {
   wood(k, [x0, y0, x1, y1], [fp], [[...toLocal([-152, 356]), 16]], C, { step: 21, seed: 229 });
 }
 
-export default { id: 'w398078191', name: 'Division of Biological Sciences', origin: [-202.4, 304.5], deg: 0, build };
+export default { basis: 'pictures', id: 'w398078191', name: 'Division of Biological Sciences', origin: [-202.4, 304.5], deg: 0, build };

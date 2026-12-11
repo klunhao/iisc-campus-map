@@ -56,4 +56,4 @@ function build(k, C0, b, toLocal) {
   wood(k, [x0, y0, x1, y1], [fp, notch], [], C, { seed: 71 });
 }
 
-export default { id: R.id, name: 'Rohini (LR-Block)', origin: R.origin, deg: 0, build };
+export default { basis: 'pictures', id: R.id, name: 'Rohini (LR-Block)', origin: R.origin, deg: 0, build };

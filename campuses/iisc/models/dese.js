@@ -17,4 +17,4 @@ function build(k, C0, b, toLocal) {
   for (const [x0, y0, x1, y1] of PANELS) solar(k, [[x0, y1], [x1, y1], [x1, y0], [x0, y0]].map(toLocal), [], top, C.solar);
 }
 
-export default { id: P.id, name: 'Department of Electronic Systems Engineering', origin: P.origin, deg: 0, build };
+export default { basis: 'aerial', id: P.id, name: 'Department of Electronic Systems Engineering', origin: P.origin, deg: 0, build };

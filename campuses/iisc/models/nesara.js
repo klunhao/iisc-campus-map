@@ -54,4 +54,4 @@ function build(k, C0, b, toLocal) {
   wood(k, [x0, y0, x1, y1], [fp, court], [[...toLocal([DOOR_X, -484]), 13], [...toLocal([DOOR_X - 12, -481]), 7], [...toLocal([DOOR_X + 12, -481]), 7]], C, { seed: 317 });
 }
 
-export default { id: 'w407212192', name: 'Nesara', origin: [-77.49, -468.52], deg: 0, build };
+export default { basis: 'pictures', id: 'w407212192', name: 'Nesara', origin: [-77.49, -468.52], deg: 0, build };

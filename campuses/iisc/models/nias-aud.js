@@ -17,4 +17,4 @@ function build(k, C0, b, toLocal) {
   solar(k, PANELS.map(toLocal), [], top, C.solar);
 }
 
-export default { id: A.id, name: 'JRD Tata Auditorium, NIAS', origin: A.origin, deg: 0, build };
+export default { basis: 'aerial', id: A.id, name: 'JRD Tata Auditorium, NIAS', origin: A.origin, deg: 0, build };

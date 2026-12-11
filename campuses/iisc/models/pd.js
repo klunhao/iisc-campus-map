@@ -21,4 +21,4 @@ function build(k, C0, b, toLocal) {
   k.box(a0, a1, b0, b1, top + 0.23, top + 0.3, C.whiteRoof);
 }
 
-export default { id: P.id, name: 'Post Doctoral (PD) Block', origin: P.origin, deg: 0, build };
+export default { basis: 'aerial', id: P.id, name: 'Post Doctoral (PD) Block', origin: P.origin, deg: 0, build };

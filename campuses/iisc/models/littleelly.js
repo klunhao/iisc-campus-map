@@ -31,4 +31,4 @@ function build(k, C0, b, toLocal) {
   compound(k, C0, b, toLocal, PARTS, FRAME, 441);
 }
 
-export default { id: 'w1117442650', name: 'Little Elly', origin: [53.3,-178], deg: 0, build };
+export default { basis: 'aerial', id: 'w1117442650', name: 'Little Elly', origin: [53.3,-178], deg: 0, build };

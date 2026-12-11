@@ -17,4 +17,4 @@ function build(k, C0, b, toLocal) {
   [[-8, 3], [7, 6], [8, -5], [-6, -8]].forEach(([u, v], i) => tree(k, u, v, 0.8, C, i));
 }
 
-export default { id: 'w1327255356', name: 'Temple', origin: [677.6, -79.2], deg: 0, build };
+export default { basis: 'placeholder', id: 'w1327255356', name: 'Temple', origin: [677.6, -79.2], deg: 0, build };

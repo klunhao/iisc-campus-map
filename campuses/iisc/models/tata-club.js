@@ -21,4 +21,4 @@ function build(k, C0, b, toLocal) {
   wood(k, box(FRAME), [[[w[0], w[1]], [h[2], w[1]], [h[2], h[3]], [w[0], h[3]]]], [], C, { seed: 353 });
 }
 
-export default { id: T.id, name: 'Tata Memorial Club', origin: T.origin, deg: 0, build };
+export default { basis: 'aerial', id: T.id, name: 'Tata Memorial Club', origin: T.origin, deg: 0, build };

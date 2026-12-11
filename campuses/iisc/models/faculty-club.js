@@ -20,4 +20,4 @@ function build(k, C0, b, toLocal) {
   t.forEach((p, i) => { const [u, v] = toLocal(p); tree(k, u, v, 0.9 + 0.15 * i, C, i); });
 }
 
-export default { id: F.id, name: 'Faculty Club', origin: F.origin, deg: 0, build };
+export default { basis: 'aerial', id: F.id, name: 'Faculty Club', origin: F.origin, deg: 0, build };

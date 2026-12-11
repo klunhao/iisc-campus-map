@@ -19,4 +19,4 @@ function build(k, C0, b, toLocal) {
   for (const t of TILE) patch(k, toLocal, t, top, C.tile);
 }
 
-export default { id: P.id, name: 'Materials Research Center', origin: P.origin, deg: 0, build };
+export default { basis: 'aerial', id: P.id, name: 'Materials Research Center', origin: P.origin, deg: 0, build };

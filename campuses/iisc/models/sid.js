@@ -24,4 +24,4 @@ function build(k, C0, b, toLocal) {
   k.sphere(du, dv, top + 0.2, 1.6, C.concrete, k.lod ? 10 : 6, k.lod ? 6 : 4);
 }
 
-export default { id: S.id, name: 'Society for Innovation and Development (SID)', origin: S.origin, deg: 0, build };
+export default { basis: 'aerial', id: S.id, name: 'Society for Innovation and Development (SID)', origin: S.origin, deg: 0, build };

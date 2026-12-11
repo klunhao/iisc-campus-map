@@ -32,4 +32,4 @@ function build(k, C0, b, toLocal) {
   k.box((u0 + u1) / 2 - 4, (u0 + u1) / 2 + 4, v0 - 0.08, v0 + 0.02, 0.3, 4.2, C.shutter);      // hangar door
 }
 
-export default { id: H.id, name: 'Hangar', origin: H.origin, deg: 0, build };
+export default { basis: 'aerial', id: H.id, name: 'Hangar', origin: H.origin, deg: 0, build };

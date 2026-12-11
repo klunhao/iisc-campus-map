@@ -28,4 +28,4 @@ function build(k, C0, b, toLocal) {
   solar(k, e.fp.map(([u, v]) => [u, Math.max(v, e.fp[2][1] - 9)]), [], e.top, e.C.solar);
 }
 
-export default { id: P.id, name: 'BPCL Hostel', origin: P.origin, deg: 0, build };
+export default { basis: 'aerial', id: P.id, name: 'BPCL Hostel', origin: P.origin, deg: 0, build };

@@ -35,4 +35,4 @@ function build(k, C0, b, toLocal) {
   solar(k, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], [], 0.3 + 3.2 * 2 + 0.22, C.solar);
 }
 
-export default { id: 'r11005616', name: 'Centre for Atmospheric and Oceanic Sciences', origin: [539.2,-169.1], deg: 0, build };
+export default { basis: 'aerial', id: 'r11005616', name: 'Centre for Atmospheric and Oceanic Sciences', origin: [539.2,-169.1], deg: 0, build };

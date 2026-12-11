@@ -18,4 +18,4 @@ function build(k, C0, b, toLocal) {
   if (k.lod) for (const p of LIGHTS) { const [u, v] = toLocal(p); k.box(u - 1.2, u + 1.2, v - 0.5, v + 0.5, top + 0.23, top + 0.32, C.shutter); }
 }
 
-export default { id: P.id, name: 'Combustion, Gasification and Propulsion Laboratory', origin: P.origin, deg: 0, build };
+export default { basis: 'aerial', id: P.id, name: 'Combustion, Gasification and Propulsion Laboratory', origin: P.origin, deg: 0, build };

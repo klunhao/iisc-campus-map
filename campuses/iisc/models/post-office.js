@@ -12,4 +12,4 @@ const V = { id: 'w1293934507', origin: [100.9, -764.2] };
 
 const build = (k, C0, b, toLocal) => { plainHostel(k, C0, b, toLocal, { floors: 1, fl: 3.6, wall: 'cream', parapet: 'trim', roof: 'flatRoof' }); };
 
-export default { id: V.id, name: 'Science Institute Post Office', origin: V.origin, deg: 0, build };
+export default { basis: 'aerial', id: V.id, name: 'Science Institute Post Office', origin: V.origin, deg: 0, build };

@@ -22,4 +22,4 @@ function build(k, C0, b, toLocal) {
   solar(k, PANELS.map(toLocal), [], top, C.solar);
 }
 
-export default { id: P.id, name: 'Molecular Biophysics', origin: P.origin, deg: 0, build };
+export default { basis: 'aerial', id: P.id, name: 'Molecular Biophysics', origin: P.origin, deg: 0, build };

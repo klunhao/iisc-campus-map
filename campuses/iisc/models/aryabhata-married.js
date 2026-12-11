@@ -16,4 +16,4 @@ function build(k, C0, b, toLocal) {
   solar(k, fp, [], top, C.solar);
 }
 
-export default { id: M.id, name: 'Aryabhata Married Apartments', origin: M.origin, deg: 0, build };
+export default { basis: 'aerial', id: M.id, name: 'Aryabhata Married Apartments', origin: M.origin, deg: 0, build };

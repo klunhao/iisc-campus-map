@@ -20,4 +20,4 @@ function build(k, C0, b, toLocal) {
   solar(k, r.fp, r.holes, r.top, r.C.solar);
 }
 
-export default { id: N.id, name: 'New Hostel Complex - Block 2', origin: N.origin, deg: 0, build };
+export default { basis: 'aerial', id: N.id, name: 'New Hostel Complex - Block 2', origin: N.origin, deg: 0, build };

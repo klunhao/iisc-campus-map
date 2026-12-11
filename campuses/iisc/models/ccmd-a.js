@@ -9,4 +9,4 @@ import { plainHostel } from './parts.js';
 
 const build = (k, C0, b, toLocal) => { plainHostel(k, C0, b, toLocal, { floors: 1, fl: 3.8, wall: 'cream', parapet: 'trim', roof: 'flatRoof', frame: [-104, -678, -52, -630], seed: 331 }); };
 
-export default { id: 'r9675592', name: 'Centre for Campus Management and Development (west block)', origin: [-76.24, -652.35], deg: 0, build };
+export default { basis: 'placeholder', id: 'r9675592', name: 'Centre for Campus Management and Development (west block)', origin: [-76.24, -652.35], deg: 0, build };

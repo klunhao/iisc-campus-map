@@ -24,4 +24,4 @@ function build(k, C0, b, toLocal) {
   k.frame(cu, cv - R + 0.05, 180, () => k.box(-1.0, 1.0, 0, 0.2, 0.3, 2.6, C.door));
 }
 
-export default { id: V.id, name: 'Vaayu Vihar Canteen', origin: V.origin, deg: 0, build };
+export default { basis: 'aerial', id: V.id, name: 'Vaayu Vihar Canteen', origin: V.origin, deg: 0, build };

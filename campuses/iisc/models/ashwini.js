@@ -19,4 +19,4 @@ function build(k, C0, b, toLocal) {
   wood(k, [x0, y0, x1, y1], [b.footprint.map(toLocal)], [[...toLocal(DOOR), 9]], C, { seed: 3 });
 }
 
-export default { id: A.id, name: 'Ashwini (LA-Block)', origin: A.origin, deg: 0, build };
+export default { basis: 'pictures', id: A.id, name: 'Ashwini (LA-Block)', origin: A.origin, deg: 0, build };

@@ -11,4 +11,4 @@ const P = { id: 'w103512894', origin: [546.7, -435.6] };
 
 const build = (k, C0, b, toLocal) => { plainHostel(k, C0, b, toLocal, { floors: 2, wall: 'cream', parapet: 'trim', roof: 'tile' }); };
 
-export default { id: P.id, name: 'Old Center for Ecological Sciences Building', origin: P.origin, deg: 0, build };
+export default { basis: 'aerial', id: P.id, name: 'Old Center for Ecological Sciences Building', origin: P.origin, deg: 0, build };

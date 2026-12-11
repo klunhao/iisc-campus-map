@@ -10,4 +10,4 @@ const P = { id: 'w116902549', origin: [633.1, -298.4] };
 
 const build = (k, C0, b, toLocal) => { plainHostel(k, C0, b, toLocal, { floors: 1, fl: 4.2, wall: 'white', parapet: 'trim', roof: 'whiteRoof', pitch: 2.6 }); };
 
-export default { id: P.id, name: 'Green House Facility', origin: P.origin, deg: 0, build };
+export default { basis: 'placeholder', id: P.id, name: 'Green House Facility', origin: P.origin, deg: 0, build };

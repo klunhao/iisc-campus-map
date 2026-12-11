@@ -18,4 +18,4 @@ function build(k, C0, b, toLocal) {
   if (k.lod) for (const [x, y, s, h] of PLANT) { const [u, v] = toLocal([x, y]); k.box(u - s / 2, u + s / 2, v - s / 2, v + s / 2, top + 0.22, top + 0.22 + h, C.concrete); }
 }
 
-export default { id: V.id, name: 'Interdisciplinary Centre for Energy Research', origin: V.origin, deg: 0, build };
+export default { basis: 'aerial', id: V.id, name: 'Interdisciplinary Centre for Energy Research', origin: V.origin, deg: 0, build };

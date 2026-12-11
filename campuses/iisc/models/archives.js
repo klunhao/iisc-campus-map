@@ -17,4 +17,4 @@ function build(k, C0, b, toLocal) {
   for (const h of holes) k.flat(h, 0.06, C.lawn);
 }
 
-export default { id: A.id, name: 'Archives and Publication Cell', origin: A.origin, deg: 0, build };
+export default { basis: 'aerial', id: A.id, name: 'Archives and Publication Cell', origin: A.origin, deg: 0, build };

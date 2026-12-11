@@ -112,4 +112,4 @@ function build(k, C0, b, toLocal) {
   wood(k, [x0, y0, x1, y1], [fp], [[entry[0], entry[1] - 6, 15], [entry[0] - 14, entry[1] - 5, 13]], C, { seed: 223 });
 }
 
-export default { id: P.id, name: 'Supercomputer Education and Research Centre', origin: P.origin, deg: 0, build };
+export default { basis: 'pictures', id: P.id, name: 'Supercomputer Education and Research Centre', origin: P.origin, deg: 0, build };

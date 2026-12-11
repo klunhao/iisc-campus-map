@@ -23,4 +23,4 @@ function build(k, C0, b, toLocal) {
   if (k.lod) for (const [x, y, w, d, h] of PLANT) { const [u, v] = toLocal([x, y]); k.box(u - w / 2, u + w / 2, v - d / 2, v + d / 2, top + 0.22, top + 0.22 + h, C.modern); }
 }
 
-export default { id: V.id, name: 'Centre for Brain Research', origin: V.origin, deg: 0, build };
+export default { basis: 'aerial', id: V.id, name: 'Centre for Brain Research', origin: V.origin, deg: 0, build };

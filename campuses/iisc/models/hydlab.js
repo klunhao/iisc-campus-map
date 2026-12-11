@@ -24,4 +24,4 @@ function build(k, C0, b, toLocal) {
   k.roof(a0, a1, b0, b1, 7, 8.6, 'v', C.paver, { gable: C.cream, over: 0.5 });
 }
 
-export default { id: P.id, name: 'Hydraulics Lab', origin: P.origin, deg: 0, build };
+export default { basis: 'aerial', id: P.id, name: 'Hydraulics Lab', origin: P.origin, deg: 0, build };

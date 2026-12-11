@@ -73,4 +73,4 @@ function build(k, C0, b, toLocal) {
   wood(k, [x0, y0, x1, y1], [fp], [...px.map((u) => [u, north + 4, 8]), [fp[3][0] + 4, fp[3][1], 7], [fp[0][0] - 4, fp[0][1] - 6, 7]], C, { seed: 323 });
 }
 
-export default { id: 'w696136968', name: 'E-Block', origin: [-79.22, -538.04], deg: 0, build };
+export default { basis: 'pictures', id: 'w696136968', name: 'E-Block', origin: [-79.22, -538.04], deg: 0, build };

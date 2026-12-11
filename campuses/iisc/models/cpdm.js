@@ -19,4 +19,4 @@ function build(k, C0, b, toLocal) {
   k.flat(FRAMED.map(toLocal), top + 0.26, C.whiteRoof);
 }
 
-export default { id: V.id, name: 'Centre for Product Design and Manufacturing (CPDM)', origin: V.origin, deg: 0, build };
+export default { basis: 'aerial', id: V.id, name: 'Centre for Product Design and Manufacturing (CPDM)', origin: V.origin, deg: 0, build };

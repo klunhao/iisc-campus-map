@@ -32,4 +32,4 @@ function build(k, C0, b, toLocal) {
   wood(k, [a0, b0, a1, b1], [[[u0, v0], [u1, v0], [u1, v1], [u0, v1]]], [], C, { seed: 355 });
 }
 
-export default { id: A.id, name: 'Amenities Hall', origin: A.origin, deg: 0, build };
+export default { basis: 'aerial', id: A.id, name: 'Amenities Hall', origin: A.origin, deg: 0, build };

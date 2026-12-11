@@ -23,4 +23,4 @@ function build(k, C0, b, toLocal) {
   k.cyl(u, v, w.top + 0.6, w.top + 0.85, 7.3, 7.3, w.C.trim, k.lod > 1 ? 20 : 12);
 }
 
-export default { id: 'w696136985', name: 'Centre for High Energy Physics', origin: [-266.3, 467.9], deg: 0, build };
+export default { basis: 'aerial', id: 'w696136985', name: 'Centre for High Energy Physics', origin: [-266.3, 467.9], deg: 0, build };

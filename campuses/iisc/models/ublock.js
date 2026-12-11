@@ -44,4 +44,4 @@ function build(k, C0, b, toLocal) {
   void v0;
 }
 
-export default { id: U.id, name: 'U Block', origin: U.origin, deg: 0, build };
+export default { basis: 'pictures', id: U.id, name: 'U Block', origin: U.origin, deg: 0, build };

@@ -8,4 +8,4 @@ import { plainHostel } from './parts.js';
 
 const build = (k, C0, b, toLocal) => { plainHostel(k, C0, b, toLocal, { floors: 1, fl: 3.8, wall: 'cream', parapet: 'trim', roof: 'concrete', door: [-112, -281], frame: [-144, -299, -100, -262], seed: 329 }); };
 
-export default { id: 'w1293934498', name: 'State Bank of India', origin: [-122.2, -280.79], deg: 0, build };
+export default { basis: 'aerial', id: 'w1293934498', name: 'State Bank of India', origin: [-122.2, -280.79], deg: 0, build };

@@ -11,4 +11,4 @@ const P = { id: 'w102654158', origin: [623, -506.2] };
 
 const build = (k, C0, b, toLocal) => { plainHostel(k, C0, b, toLocal, { floors: 1, fl: 5, wall: 'concrete', parapet: 'trim', roof: 'flatRoof', pitch: 4.5 }); };
 
-export default { id: P.id, name: 'Diesel Captive Power Station', origin: P.origin, deg: 0, build };
+export default { basis: 'aerial', id: P.id, name: 'Diesel Captive Power Station', origin: P.origin, deg: 0, build };

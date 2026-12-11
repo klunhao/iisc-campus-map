@@ -154,4 +154,4 @@ function build(k, C0, b, toLocal) {
   wood(k, [x0, y0, x1, y1], [sw, east, north, terrace, L(PATH)], [[...toLocal([-241, 455]), 11], [...toLocal([-197, 445]), 13], [...toLocal([-258, 470]), 26]], C, { seed: 211 });
 }
 
-export default { id: 'w696136986', name: 'Department of Physics', origin: [-239, 441.9], deg: 0, build };
+export default { basis: 'pictures', id: 'w696136986', name: 'Department of Physics', origin: [-239, 441.9], deg: 0, build };

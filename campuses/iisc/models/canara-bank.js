@@ -7,4 +7,4 @@ import { plainHostel } from './parts.js';
 
 const build = (k, C0, b, toLocal) => { plainHostel(k, C0, b, toLocal, { floors: 1, fl: 3.8, wall: 'cream', parapet: 'trim', roof: 'concrete', door: [-113.5, -433], frame: [-146, -455, -101, -411], seed: 319 }); };
 
-export default { id: 'w691764378', name: 'Canara Bank', origin: [-123.48, -432.92], deg: 0, build };
+export default { basis: 'aerial', id: 'w691764378', name: 'Canara Bank', origin: [-123.48, -432.92], deg: 0, build };

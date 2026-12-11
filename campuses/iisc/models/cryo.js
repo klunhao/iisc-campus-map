@@ -19,4 +19,4 @@ function build(k, C0, b, toLocal) {
   }
 }
 
-export default { id: 'o8737f151fa', name: 'Centre for Cryogenic Technology', origin: [17.8, -417], deg: 0, build };
+export default { basis: 'aerial', id: 'o8737f151fa', name: 'Centre for Cryogenic Technology', origin: [17.8, -417], deg: 0, build };

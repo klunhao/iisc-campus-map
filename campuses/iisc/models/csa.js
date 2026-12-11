@@ -95,4 +95,4 @@ function build(k, C0, b, toLocal) {
   });
 }
 
-export default { id: V.id, name: 'Computer Science and Automation', origin: V.origin, deg: 0, build };
+export default { basis: 'pictures', id: V.id, name: 'Computer Science and Automation', origin: V.origin, deg: 0, build };

@@ -18,4 +18,4 @@ function build(k, C0, b, toLocal) {
   wood(k, [x0, y0, x1, y1], [[[u0, v0], [u1, v0], [u1, v1], [u0, v1]]], [], C, { seed: 521 });
 }
 
-export default { id: 'w102765292', name: 'BSNL Customer Service Centre', origin: [281.5, -353.5], deg: 0, build };
+export default { basis: 'aerial', id: 'w102765292', name: 'BSNL Customer Service Centre', origin: [281.5, -353.5], deg: 0, build };

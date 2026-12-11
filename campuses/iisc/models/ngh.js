@@ -44,4 +44,4 @@ function build(k, C0, b, toLocal) {
   wood(k, [x0, y0, x1, y1], [offsetRing(fp, 3)], [[...toLocal([-208, -502]), 12], [...toLocal([-183, -472]), 12]], C, { seed: 97, step: 13 });
 }
 
-export default { id: G.id, name: 'New Girls Hostel', origin: G.origin, deg: 0, build };
+export default { basis: 'pictures', id: G.id, name: 'New Girls Hostel', origin: G.origin, deg: 0, build };

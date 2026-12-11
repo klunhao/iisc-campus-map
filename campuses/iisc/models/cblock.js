@@ -14,4 +14,4 @@ function build(k, C0, b, toLocal) {
   solar(k, r.fp, r.holes, r.top, r.C.solar);
 }
 
-export default { id: B.id, name: 'C Block', origin: B.origin, deg: 0, build };
+export default { basis: 'aerial', id: B.id, name: 'C Block', origin: B.origin, deg: 0, build };

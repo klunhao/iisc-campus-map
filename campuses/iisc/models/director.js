@@ -36,4 +36,4 @@ function build(k, C0, b, toLocal) {
   wood(k, [x0, y0, x1, v0 - 2], [[[u0, v0], [u1, v0], [u1, v1], [u0, v1]], BACK.map(toLocal)], [], C, { seed: 541 });   // trees behind; the front is the lawn and drive
 }
 
-export default { id: 'w696136972', name: "Director's Bungalow", origin: [187.1, -7.8], deg: 0, build };
+export default { basis: 'aerial', id: 'w696136972', name: "Director's Bungalow", origin: [187.1, -7.8], deg: 0, build };

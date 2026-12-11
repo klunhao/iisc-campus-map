@@ -94,4 +94,4 @@ function build(k, C0, b, toLocal) {
   wood(k, [x0, y0, x1, y1], [hall, south, [[gu0 - 1, gv0], [gu1, gv0], [gu1, gv1], [gu0 - 1, gv1]], [[pm - 16, f0 - 3], [pm + 18, f0 - 3], [pm + 18, f1], [pm - 16, f1]]], [], C, { seed: 307 });
 }
 
-export default { id: M.id, name: 'Mess C and Mess D', origin: M.origin, deg: 0, build };
+export default { basis: 'pictures', id: M.id, name: 'Mess C and Mess D', origin: M.origin, deg: 0, build };

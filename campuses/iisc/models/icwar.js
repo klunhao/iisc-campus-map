@@ -40,4 +40,4 @@ function build(k, C0, b, toLocal) {
   compound(k, C0, b, toLocal, PARTS, FRAME, 421);
 }
 
-export default { id: 'w37947761', name: 'Interdisciplinary Centre for Water Research', origin: [300.3,-540.9], deg: 0, build };
+export default { basis: 'aerial', id: 'w37947761', name: 'Interdisciplinary Centre for Water Research', origin: [300.3,-540.9], deg: 0, build };

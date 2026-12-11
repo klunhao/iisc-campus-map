@@ -82,4 +82,4 @@ function build(k, C0, b, toLocal) {
   wood(k, [x0, y0, x1, y1], [fp], [[...toLocal([308, 52]), 13]], C, { seed: 151, step: 13, gap: 5 });
 }
 
-export default { id: G.id, name: 'Main Guest House', origin: G.origin, deg: 0, build };
+export default { basis: 'pictures', id: G.id, name: 'Main Guest House', origin: G.origin, deg: 0, build };

@@ -11,4 +11,4 @@ function build(k, C0, b, toLocal) {
   plainHostel(k, C0, b, toLocal, { ring: [[45, -83], [63, -83], [63, -101], [51, -101], [51, -91], [45, -91]], floors: 2, wall: 'white', parapet: 'trim', roof: 'concrete', frame: [30, -116, 76, -72], seed: 471 });
 }
 
-export default { id: 'w346811775', name: 'JNC President\'s House', origin: [53.1,-93.7], deg: 0, build };
+export default { basis: 'aerial', id: 'w346811775', name: 'JNC President\'s House', origin: [53.1,-93.7], deg: 0, build };

@@ -34,4 +34,4 @@ function build(k, C0, b, toLocal) {
   });
 }
 
-export default { id: L.id, name: 'Low Speed Aerodynamics Lab', origin: L.origin, deg: 0, build };
+export default { basis: 'aerial', id: L.id, name: 'Low Speed Aerodynamics Lab', origin: L.origin, deg: 0, build };

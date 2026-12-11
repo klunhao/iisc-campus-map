@@ -17,4 +17,4 @@ function build(k, C0, b, toLocal) {
   wood(k, [x0, y0, x1, y1], [fp], [], C, { seed: 531 });
 }
 
-export default { id: 'w346811787', name: 'Student Council Office', origin: [53.5, -316.6], deg: 0, build };
+export default { basis: 'aerial', id: 'w346811787', name: 'Student Council Office', origin: [53.5, -316.6], deg: 0, build };

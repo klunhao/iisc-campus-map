@@ -11,4 +11,4 @@ const P = { id: 'w116902545', origin: [702.8, -290.4] };
 
 const build = (k, C0, b, toLocal) => { plainHostel(k, C0, b, toLocal, { floors: 2, wall: 'cream', parapet: 'trim', roof: 'concrete' }); };
 
-export default { id: P.id, name: 'Central Animal Facility', origin: P.origin, deg: 0, build };
+export default { basis: 'aerial', id: P.id, name: 'Central Animal Facility', origin: P.origin, deg: 0, build };

@@ -33,4 +33,4 @@ export function buildPostdoc(k, C0, b, toLocal, seed) {
   wood(k, [u0 - 28, v0 - 28, u1 + 28, v1 + 28], [offsetRing(fp, 6)], [], C, { seed, step: 14 });
 }
 
-export default { id: 'w1293934460', name: 'Postdoc Block (north)', origin: [598, 688], deg: 0, build: (k, C0, b, toLocal) => buildPostdoc(k, C0, b, toLocal, 131) };
+export default { basis: 'aerial', id: 'w1293934460', name: 'Postdoc Block (north)', origin: [598, 688], deg: 0, build: (k, C0, b, toLocal) => buildPostdoc(k, C0, b, toLocal, 131) };

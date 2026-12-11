@@ -117,4 +117,4 @@ function corner0(k, fp, i) {
   return pIsCorner === fromP;
 }
 
-export default { id: 'w749179605', name: 'Microelectronics and Photonics Lab, ECE', origin: [-13.4, 236.6], deg: 0, build };
+export default { basis: 'pictures', id: 'w749179605', name: 'Microelectronics and Photonics Lab, ECE', origin: [-13.4, 236.6], deg: 0, build };

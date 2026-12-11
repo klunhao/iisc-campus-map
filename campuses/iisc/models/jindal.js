@@ -11,4 +11,4 @@ const J = { id: 'r17743523', origin: [-194.01, -338.96] };
 const FRAME = [-246, -372, -142, -300];
 const build = (k, C0, b, toLocal) => { plainHostel(k, C0, b, toLocal, { floors: 3, wall: 'tan', parapet: 'trim', roof: 'flatRoof', door: [-197, -358], frame: FRAME, seed: 57 }); };
 
-export default { id: J.id, name: 'Jindal Hostel', origin: J.origin, deg: 0, build };
+export default { basis: 'aerial', id: J.id, name: 'Jindal Hostel', origin: J.origin, deg: 0, build };

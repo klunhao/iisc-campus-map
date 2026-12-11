@@ -18,4 +18,4 @@ function build(k, C0, b, toLocal) {
   wood(k, [x0, y0, x1, y1], [b.footprint.map(toLocal)], [[...toLocal(DOOR), 9]], C, { seed: 11 });
 }
 
-export default { id: B.id, name: 'Bharani (LB-Block)', origin: B.origin, deg: 0, build };
+export default { basis: 'aerial', id: B.id, name: 'Bharani (LB-Block)', origin: B.origin, deg: 0, build };

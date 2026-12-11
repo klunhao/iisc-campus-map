@@ -14,4 +14,4 @@ const COURTS = [[[-676, -450], [-669, -450], [-669, -444], [-676, -444]], [[-659
 
 const build = (k, C0, b, toLocal) => { plainHostel(k, C0, b, toLocal, { ring: RING, holes: COURTS, floors: 2, wall: 'cream', parapet: 'trim', roof: 'flatRoof', door: [-668, -430], frame: FRAME, seed: 173, open: [[-640, -450, 14]] }); };
 
-export default { id: V.id, name: 'Jawahar Visitors House', origin: V.origin, deg: 0, build };
+export default { basis: 'aerial', id: V.id, name: 'Jawahar Visitors House', origin: V.origin, deg: 0, build };

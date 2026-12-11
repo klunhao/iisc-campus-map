@@ -9,4 +9,4 @@ function build(k, C0, b, toLocal) {
   plainHostel(k, C0, b, toLocal, { floors: 1, wall: 'white', parapet: 'trim', roof: 'concrete', frame: [0, -112, 34, -84], seed: 481 });
 }
 
-export default { id: 'w346811784', name: 'JNC Guest House', origin: [16.9,-94], deg: 0, build };
+export default { basis: 'aerial', id: 'w346811784', name: 'JNC Guest House', origin: [16.9,-94], deg: 0, build };

@@ -9,4 +9,4 @@ import { plainHostel } from './parts.js';
 
 const build = (k, C0, b, toLocal) => { plainHostel(k, C0, b, toLocal, { floors: 1, fl: 4.5, wall: 'white', parapet: 'trim', roof: 'paver', frame: [-550, -722, -488, -672], seed: 347 }); };
 
-export default { id: 'o8223f46250', name: 'Student Amenities Centre (SAC)', origin: [-519.13, -696.05], deg: 0, build };
+export default { basis: 'aerial', id: 'o8223f46250', name: 'Student Amenities Centre (SAC)', origin: [-519.13, -696.05], deg: 0, build };

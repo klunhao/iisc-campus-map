@@ -10,4 +10,4 @@ const M = { id: 'w51188043', origin: [-305.2, -292.7] };
 const FRAME = [-358, -342, -264, -248];
 const build = (k, C0, b, toLocal) => { plainHostel(k, C0, b, toLocal, { floors: 2, wall: 'white', roof: 'tile', door: [-302, -291], frame: FRAME, seed: 33 }); };
 
-export default { id: M.id, name: 'Mrigasira (LM-Block)', origin: M.origin, deg: 0, build };
+export default { basis: 'aerial', id: M.id, name: 'Mrigasira (LM-Block)', origin: M.origin, deg: 0, build };

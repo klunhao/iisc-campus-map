@@ -11,4 +11,4 @@ const S = { id: 'x_studio', origin: [-467.6, -200.7] };
 
 const build = (k, C0, b, toLocal) => { plainHostel(k, C0, b, toLocal, { floors: 2, wall: 'modern', parapet: 'trim', roof: 'flatRoof' }); };
 
-export default { id: S.id, name: 'Studio Apartments', origin: S.origin, deg: 0, build };
+export default { basis: 'placeholder', id: S.id, name: 'Studio Apartments', origin: S.origin, deg: 0, build };

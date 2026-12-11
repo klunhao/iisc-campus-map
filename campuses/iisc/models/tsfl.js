@@ -41,4 +41,4 @@ function build(k, C0, b, toLocal) {
   });
 }
 
-export default { id: T.id, name: 'Turbulent Shear Flow Physics and Engineering Laboratory', origin: T.origin, deg: 0, build };
+export default { basis: 'aerial', id: T.id, name: 'Turbulent Shear Flow Physics and Engineering Laboratory', origin: T.origin, deg: 0, build };

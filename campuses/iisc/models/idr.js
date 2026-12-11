@@ -37,4 +37,4 @@ function build(k, C0, b, toLocal) {
   for (const [i, j] of [[0.3, 0.1], [0.7, 0.85]]) { k.prism([at(i, j), at(i + 0.1, j), at(i + 0.1, j + 0.08), at(i, j + 0.08)], top, top + 3.2, C.modern); }
 }
 
-export default { id: I.id, name: 'IDR Building', origin: I.origin, deg: 0, build };
+export default { basis: 'aerial', id: I.id, name: 'IDR Building', origin: I.origin, deg: 0, build };

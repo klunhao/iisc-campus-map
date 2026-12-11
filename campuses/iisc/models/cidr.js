@@ -23,4 +23,4 @@ function build(k, C0, b, toLocal) {
   plainHostel(k, C0, b, toLocal, { ring: SMALL, floors: 1, wall: 'cream', parapet: 'trim', roof: 'tile' });
 }
 
-export default { id: P.id, name: 'Centre for Infectious Disease Research', origin: P.origin, deg: 0, build };
+export default { basis: 'aerial', id: P.id, name: 'Centre for Infectious Disease Research', origin: P.origin, deg: 0, build };

@@ -97,4 +97,4 @@ function build(k, C0, b, toLocal) {
   wood(k, [x0, y0, x1, y1], [fp], [[m[0] - 8, m[1] + W / 2, 15]], C, { seed: 501 });
 }
 
-export default { id: 'w346811798', name: 'Signal Processing Lab, ECE', origin: [54.7,145.9], deg: 0, build };
+export default { basis: 'pictures', id: 'w346811798', name: 'Signal Processing Lab, ECE', origin: [54.7,145.9], deg: 0, build };

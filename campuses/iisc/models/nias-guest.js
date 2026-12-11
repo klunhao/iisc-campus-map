@@ -17,4 +17,4 @@ function build(k, C0, b, toLocal) {
   if (k.lod) for (const h of HUTS) { const [u, v] = toLocal(h); k.box(u - 2, u + 2, v - 2, v + 2, top, top + 2.2, C.cream); }
 }
 
-export default { id: G.id, name: 'NIAS Guest House', origin: G.origin, deg: 0, build };
+export default { basis: 'aerial', id: G.id, name: 'NIAS Guest House', origin: G.origin, deg: 0, build };

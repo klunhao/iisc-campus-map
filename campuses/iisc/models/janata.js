@@ -27,4 +27,4 @@ function build(k, C0, b, toLocal) {
   wood(k, [-34, -34, 34, 34], [offsetRing(fp, 4)], [], C, { seed: 163 });
 }
 
-export default { id: J.id, name: 'Janata Bazaar', origin: J.origin, deg: 0, build };
+export default { basis: 'aerial', id: J.id, name: 'Janata Bazaar', origin: J.origin, deg: 0, build };

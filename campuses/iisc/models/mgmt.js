@@ -11,4 +11,4 @@ const V = { id: 'w37974426', origin: [431.2, -758.4] };
 
 const build = (k, C0, b, toLocal) => { plainHostel(k, C0, b, toLocal, { floors: 2, wall: 'cream', parapet: 'trim', roof: 'flatRoof', door: [438, -762] }); };
 
-export default { id: V.id, name: 'Department of Management Studies', origin: V.origin, deg: 0, build };
+export default { basis: 'aerial', id: V.id, name: 'Department of Management Studies', origin: V.origin, deg: 0, build };

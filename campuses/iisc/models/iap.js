@@ -30,4 +30,4 @@ function build(k, C0, b, toLocal) {
   if (k.lod) k.sphere(cu, cv, 5, 3.5, C.leaf, 8, 6);
 }
 
-export default { id: P.id, name: 'Instrumentation and Applied Physics', origin: P.origin, deg: 0, build };
+export default { basis: 'aerial', id: P.id, name: 'Instrumentation and Applied Physics', origin: P.origin, deg: 0, build };

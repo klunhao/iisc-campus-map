@@ -21,4 +21,4 @@ function build(k, C0, b, toLocal) {
   k.roof(u0, u1, v0 + 0.3, v1 - 0.3, 8, 9.8, 'u', C.shutter, { gable: C.cream, over: 0.6 });
 }
 
-export default { id: V.id, name: 'Centre for Scientific and Industrial Consultancy (CSIC)', origin: V.origin, deg: 0, build };
+export default { basis: 'aerial', id: V.id, name: 'Centre for Scientific and Industrial Consultancy (CSIC)', origin: V.origin, deg: 0, build };

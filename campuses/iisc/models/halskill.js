@@ -25,4 +25,4 @@ function build(k, C0, b, toLocal) {
   wood(k, [x0, y0, x1, y1], [[[-1, -8], [LEN + 1, -8], [LEN + 1, WID + 1], [-8, WID + 1], [-8, -1]].map(out)], [], C, { seed: SEED });
 }
 
-export default { id: 'w700366979', name: 'HAL-IISc Skill Development Center', origin: [301,-188.7], deg: 0, build };
+export default { basis: 'aerial', id: 'w700366979', name: 'HAL-IISc Skill Development Center', origin: [301,-188.7], deg: 0, build };

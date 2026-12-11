@@ -10,4 +10,4 @@ function build(k, C0, b, toLocal) {
   plainHostel(k, C0, b, toLocal, { floors: 1, fl: 4.5, wall: 'concrete', roof: 'concrete', pitch: 4.5, frame: [346, -508, 394, -452], seed: 461 });
 }
 
-export default { id: 'w37976442', name: 'Gas and Steam House', origin: [371.7,-481.9], deg: 0, build };
+export default { basis: 'placeholder', id: 'w37976442', name: 'Gas and Steam House', origin: [371.7,-481.9], deg: 0, build };

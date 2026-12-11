@@ -153,4 +153,4 @@ const build = (k, C0, b, toLocal) => {
   });
 };
 
-export default { id: 'w1570323574', name: 'Gymkhana (old building, before the rebuild)', origin: [-343.36, -634.29], deg: 0, build };
+export default { basis: 'pictures', id: 'w1570323574', name: 'Gymkhana (old building, before the rebuild)', origin: [-343.36, -634.29], deg: 0, build };

@@ -17,4 +17,4 @@ function build(k, C0, b, toLocal) {
   for (const h of holes) k.flat(h, 0.06, C.earth);                    // the playground
 }
 
-export default { id: K.id, name: 'Kendriya Vidyalaya IISc', origin: K.origin, deg: 0, build };
+export default { basis: 'aerial', id: K.id, name: 'Kendriya Vidyalaya IISc', origin: K.origin, deg: 0, build };

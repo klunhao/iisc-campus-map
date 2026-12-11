@@ -32,4 +32,4 @@ function build(k, C0, b, toLocal) {
   });
 }
 
-export default { id: V.id, name: 'High Voltage Engineering', origin: V.origin, deg: 0, build };
+export default { basis: 'aerial', id: V.id, name: 'High Voltage Engineering', origin: V.origin, deg: 0, build };

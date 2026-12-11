@@ -35,4 +35,4 @@ function build(k, C0, b, toLocal) {
   }
 }
 
-export default { id: A.id, name: 'Aryabhatta Hostel', origin: A.origin, deg: 0, build };
+export default { basis: 'aerial', id: A.id, name: 'Aryabhatta Hostel', origin: A.origin, deg: 0, build };

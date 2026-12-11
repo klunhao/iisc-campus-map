@@ -17,4 +17,4 @@ function build(k, C0, b, toLocal) {
   for (const [x, y, r] of HEADS) { const [u, v] = toLocal([x, y]); k.box(u - r, u + r, v - r * 0.7, v + r * 0.7, top, top + 2.6, C.modern); k.box(u - r - 0.1, u + r + 0.1, v - r * 0.7 - 0.1, v + r * 0.7 + 0.1, top + 2.6, top + 2.8, C.trim); }
 }
 
-export default { id: E.id, name: 'Aryabhatta Hostel (east block)', origin: E.origin, deg: 0, build };
+export default { basis: 'aerial', id: E.id, name: 'Aryabhatta Hostel (east block)', origin: E.origin, deg: 0, build };

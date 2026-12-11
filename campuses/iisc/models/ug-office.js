@@ -8,4 +8,4 @@ import { plainHostel } from './parts.js';
 
 const build = (k, C0, b, toLocal) => { plainHostel(k, C0, b, toLocal, { floors: 2, wall: 'cream', parapet: 'trim', roof: 'concrete', frame: [-88, -610, -14, -556], seed: 313 }); };
 
-export default { id: 'w37976779', name: 'Undergraduate Office', origin: [-49.84, -582.23], deg: 0, build };
+export default { basis: 'aerial', id: 'w37976779', name: 'Undergraduate Office', origin: [-49.84, -582.23], deg: 0, build };

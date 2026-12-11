@@ -109,4 +109,4 @@ function build(k, C0, b, toLocal) {
   wood(k, [f0, g0, f1, g1], [[[pu0, v0], [u1, v0], [u1, v1], [pu0, v1]]], [[(pu0 + u0) / 2, v1 + 5, 11]], C, { seed: 351 });
 }
 
-export default { id: S.id, name: 'Centre for Contemporary Studies', origin: S.origin, deg: 0, build };
+export default { basis: 'pictures', id: S.id, name: 'Centre for Contemporary Studies', origin: S.origin, deg: 0, build };

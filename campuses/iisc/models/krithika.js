@@ -10,4 +10,4 @@ const K = { id: 'w700366986', origin: [-261.59, -338.02] };
 const FRAME = [-292, -372, -232, -304];
 const build = (k, C0, b, toLocal) => { plainHostel(k, C0, b, toLocal, { floors: 2, wall: 'white', roof: 'tile', door: [-246, -323], frame: FRAME, seed: 21 }); };
 
-export default { id: K.id, name: 'Krithika (LK-Block)', origin: K.origin, deg: 0, build };
+export default { basis: 'aerial', id: K.id, name: 'Krithika (LK-Block)', origin: K.origin, deg: 0, build };

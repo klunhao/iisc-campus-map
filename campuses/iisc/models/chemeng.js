@@ -17,4 +17,4 @@ function build(k, C0, b, toLocal) {
   k.flat(COURT.map(toLocal), 0.06, C.lawn);
 }
 
-export default { id: P.id, name: 'Chemical Engineering', origin: P.origin, deg: 0, build };
+export default { basis: 'aerial', id: P.id, name: 'Chemical Engineering', origin: P.origin, deg: 0, build };

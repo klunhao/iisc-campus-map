@@ -318,4 +318,4 @@ function buildSarvam(k, C0, b, toLocal) {
   }
 }
 
-export default { id: SARVAM.id, name: 'Sarvam Complex', origin: SARVAM.origin, deg: SARVAM.deg, frame: FRAME, build: buildSarvam };
+export default { basis: 'pictures', id: SARVAM.id, name: 'Sarvam Complex', origin: SARVAM.origin, deg: SARVAM.deg, frame: FRAME, build: buildSarvam };

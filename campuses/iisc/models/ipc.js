@@ -38,4 +38,4 @@ function build(k, C0, b, toLocal) {
   compound(k, C0, b, toLocal, PARTS, FRAME, 401);
 }
 
-export default { id: 'w1293925368', name: 'Inorganic and Physical Chemistry', origin: [310,-426.8], deg: 0, build };
+export default { basis: 'aerial', id: 'w1293925368', name: 'Inorganic and Physical Chemistry', origin: [310,-426.8], deg: 0, build };

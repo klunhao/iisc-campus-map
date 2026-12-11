@@ -8,4 +8,4 @@ import { plainHostel } from './parts.js';
 
 const build = (k, C0, b, toLocal) => { plainHostel(k, C0, b, toLocal, { floors: 2, wall: 'cream', parapet: 'trim', roof: 'tile', frame: [-397, -284, -354, -244], seed: 337 }); };
 
-export default { id: 'r10330218', name: 'Ramanujan Married Apartments (west block)', origin: [-375.23, -263.74], deg: 0, build };
+export default { basis: 'placeholder', id: 'r10330218', name: 'Ramanujan Married Apartments (west block)', origin: [-375.23, -263.74], deg: 0, build };

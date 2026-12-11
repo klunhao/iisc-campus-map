@@ -21,4 +21,4 @@ function build(k, C0, b, toLocal) {
   plainHostel(k, C0, b, toLocal, { ring: SOUTH, floors: 1, fl: 4, wall: 'granite', parapet: 'granite', roof: 'shutter', pitch: 3.6 });
 }
 
-export default { id: P.id, name: 'Civil Engineering', origin: P.origin, deg: 0, build };
+export default { basis: 'aerial', id: P.id, name: 'Civil Engineering', origin: P.origin, deg: 0, build };

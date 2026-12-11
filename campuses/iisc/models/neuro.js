@@ -149,4 +149,4 @@ function build(k, C0, b, toLocal) {
   wood(k, [x0, y0, x1, y1], [fp, L(OLD)], [[...toLocal([82, 334]), 15]], C, { seed: 191 });
 }
 
-export default { id: N.id, name: 'Centre for Neuroscience', origin: N.origin, deg: 0, build };
+export default { basis: 'pictures', id: N.id, name: 'Centre for Neuroscience', origin: N.origin, deg: 0, build };

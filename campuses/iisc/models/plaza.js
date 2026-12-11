@@ -12,4 +12,4 @@ function build(k, C0, b, toLocal) {
   k.roof(u0, u1, v0, v1, top + 0.2, top + 1.4, 'v', C.glass, { over: 0.1, gable: C.trim });
 }
 
-export default { id: 'oa0e01e4d55', name: 'Shopping Plaza', origin: [110.1, 420.8], deg: 0, build };
+export default { basis: 'aerial', id: 'oa0e01e4d55', name: 'Shopping Plaza', origin: [110.1, 420.8], deg: 0, build };

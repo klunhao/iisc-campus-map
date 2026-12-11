@@ -82,4 +82,4 @@ function build(k, C0, b, toLocal) {
   wood(k, [x0, y0, x1, y1], [fp], [[m, v1 + 6, 11], [us - 5, v1 + 6, 9], [u1 + 4, v1, 6]], C, { seed: 311, step: 13 });
 }
 
-export default { id: 'w37976777', name: 'Health Centre', origin: [-200.74, -563.69], deg: 0, build };
+export default { basis: 'pictures', id: 'w37976777', name: 'Health Centre', origin: [-200.74, -563.69], deg: 0, build };

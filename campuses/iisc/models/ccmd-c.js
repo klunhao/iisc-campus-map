@@ -57,4 +57,4 @@ function build(k, C0, b, toLocal) {
   k.roof(a0, a1, b0, b1, 4, 6, 'u', P.roof, { gable: P.wall, over: 0.4 });
 }
 
-export default { id: D.id, name: 'Centre for Campus Management and Development (north block)', origin: D.origin, deg: 0, build };
+export default { basis: 'pictures', id: D.id, name: 'Centre for Campus Management and Development (north block)', origin: D.origin, deg: 0, build };

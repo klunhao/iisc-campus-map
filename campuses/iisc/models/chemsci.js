@@ -119,4 +119,4 @@ function build(k, C0, b, toLocal) {
   wood(k, [x0, y0, x1, y1], [fp], [[bu - 12, bv, 14]], C, { seed: 227, step: 13 });
 }
 
-export default { id: 'r9675593', name: 'Chemical Sciences Building', origin: [-110.2, 499.9], deg: 0, build };
+export default { basis: 'pictures', id: 'r9675593', name: 'Chemical Sciences Building', origin: [-110.2, 499.9], deg: 0, build };

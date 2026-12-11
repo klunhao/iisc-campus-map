@@ -36,4 +36,4 @@ function build(k, C0, b, toLocal) {
   compound(k, C0, b, toLocal, PARTS, FRAME, 411);
 }
 
-export default { id: 'w700172514', name: 'Organic Chemistry', origin: [301.1,-482], deg: 0, build };
+export default { basis: 'aerial', id: 'w700172514', name: 'Organic Chemistry', origin: [301.1,-482], deg: 0, build };

@@ -155,4 +155,4 @@ function build(k, C0, b, toLocal) {
   wood(k, [x0, y0, x1, y1], [hall, west, front, block, kab, yard], [[NW[0] + 6, NW[1] + 6, 7], [block[1][0] + 4, block[1][1], 9], [arc[nA >> 1][0] + 5, arc[nA >> 1][1], 8]], C, { seed: 357 });
 }
 
-export default { id: H.id, name: 'Hostel Office', origin: H.origin, deg: 0, build };
+export default { basis: 'pictures', id: H.id, name: 'Hostel Office', origin: H.origin, deg: 0, build };

@@ -11,4 +11,4 @@ function build(k, C0, b, toLocal) {
   plainHostel(k, C0, b, toLocal, { ring: [[37.5, -245], [55.5, -245], [55.5, -255], [54, -255], [54, -264.5], [42, -264.5], [42, -257], [37.5, -257]], floors: 2, wall: 'cream', parapet: 'trim', roof: 'flatRoof', door: [48, -264.5], frame: [22, -278, 68, -236], seed: 491 });
 }
 
-export default { id: 'w346811783', name: 'Office of International Relations', origin: [42.5,-257.8], deg: 0, build };
+export default { basis: 'aerial', id: 'w346811783', name: 'Office of International Relations', origin: [42.5,-257.8], deg: 0, build };

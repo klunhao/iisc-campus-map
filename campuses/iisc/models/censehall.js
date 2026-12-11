@@ -9,4 +9,4 @@ import { plainHostel } from './parts.js';
 const RING = [[-74, 386], [-59, 378], [-70, 361], [-85, 369]];
 const build = (k, C0, b, toLocal) => { plainHostel(k, C0, b, toLocal, { ring: RING, floors: 1, fl: 5.5, wall: 'cream', parapet: 'trim', roof: 'flatRoof', door: [-80, 378], frame: [-108, 346, -42, 404], seed: 239, open: [[-88, 382, 10]] }); };
 
-export default { id: 'w1305179040', name: 'CeNSE Seminar Hall', origin: [-73.5, 375.2], deg: 0, build };
+export default { basis: 'aerial', id: 'w1305179040', name: 'CeNSE Seminar Hall', origin: [-73.5, 375.2], deg: 0, build };

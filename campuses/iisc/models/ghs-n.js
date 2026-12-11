@@ -12,4 +12,4 @@ const S = { id: 'w1319188523', origin: [-725, -365.2] };
 
 const build = (k, C0, b, toLocal) => { plainHostel(k, C0, b, toLocal, { floors: 1, fl: 3.6, wall: 'cream', parapet: 'trim', roof: 'tile', frame: [S.origin[0] - 22, S.origin[1] - 22, S.origin[0] + 22, S.origin[1] + 22], seed: 239 }); };
 
-export default { id: S.id, name: 'Government High School', origin: S.origin, deg: 0, build };
+export default { basis: 'aerial', id: S.id, name: 'Government High School', origin: S.origin, deg: 0, build };

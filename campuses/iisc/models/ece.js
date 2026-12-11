@@ -119,4 +119,4 @@ function build(k, C0, b, toLocal) {
   wood(k, [x0, y0, x1, y1], [fp], [[...door, 9], [door[0] + 8, door[1], 9], [...pond, 9]], C, { seed: 241 });
 }
 
-export default { id: 'w37947999', name: 'Department of Electrical Communication Engineering', origin: [24.8, 235.4], deg: 0, build };
+export default { basis: 'pictures', id: 'w37947999', name: 'Department of Electrical Communication Engineering', origin: [24.8, 235.4], deg: 0, build };

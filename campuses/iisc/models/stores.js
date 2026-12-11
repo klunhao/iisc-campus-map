@@ -35,4 +35,4 @@ function build(k, C0, b, toLocal) {
   compound(k, C0, b, toLocal, PARTS, FRAME, 431);
 }
 
-export default { id: 'w1293925367', name: 'Central Purchase and Stores', origin: [12.8,-371.4], deg: 0, build };
+export default { basis: 'aerial', id: 'w1293925367', name: 'Central Purchase and Stores', origin: [12.8,-371.4], deg: 0, build };

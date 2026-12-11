@@ -77,4 +77,4 @@ const build = (k, C0, b, toLocal) => {
   });
 };
 
-export default { id: 'w1319188520', name: 'One more coffee', origin: [-366.37, -544.49], deg: 0, build };
+export default { basis: 'pictures', id: 'w1319188520', name: 'One more coffee', origin: [-366.37, -544.49], deg: 0, build };

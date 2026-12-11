@@ -25,4 +25,4 @@ function build(k, C0, b, toLocal) {
   if (k.lod) for (const [x0, y0, x1, y1] of UNITS) { const [a0, b0] = toLocal([x0, y0]), [a1, b1] = toLocal([x1, y1]); k.box(a0, a1, b0, b1, p.top + 0.2, p.top + 1.8, C.modern); }
 }
 
-export default { id: P.id, name: 'Animal Research Complex', origin: P.origin, deg: 0, build };
+export default { basis: 'aerial', id: P.id, name: 'Animal Research Complex', origin: P.origin, deg: 0, build };

@@ -37,4 +37,4 @@ function build(k, C0, b, toLocal) {
   k.box(c - 1.2, c + 1.2, v0 - 0.08, v0 + 0.02, 0.3, 2.7, C.glass);
 }
 
-export default { id: H.id, name: 'Laboratory for Hypersonic and Shock Wave Research', origin: H.origin, deg: 0, build };
+export default { basis: 'aerial', id: H.id, name: 'Laboratory for Hypersonic and Shock Wave Research', origin: H.origin, deg: 0, build };

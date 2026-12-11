@@ -168,4 +168,4 @@ function build(k, C0, b, toLocal) {
   k.flat(L(WHITE), P0 + FL * FLOORS + 0.26, C.whiteRoof);
 }
 
-export default { id: A.id, name: 'Department of Aerospace Engineering', origin: A.origin, deg: 0, build };
+export default { basis: 'pictures', id: A.id, name: 'Department of Aerospace Engineering', origin: A.origin, deg: 0, build };

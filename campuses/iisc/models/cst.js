@@ -19,4 +19,4 @@ function build(k, C0, b, toLocal) {
   solar(k, PANELS.map(toLocal), [], top, C.solar);
 }
 
-export default { id: V.id, name: 'Centre for Sustainable Technologies (formerly ASTRA)', origin: V.origin, deg: 0, build };
+export default { basis: 'aerial', id: V.id, name: 'Centre for Sustainable Technologies (formerly ASTRA)', origin: V.origin, deg: 0, build };

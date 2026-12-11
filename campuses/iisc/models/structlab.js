@@ -11,4 +11,4 @@ const P = { id: 'w37974629', origin: [572.1, -547.2] };
 
 const build = (k, C0, b, toLocal) => { plainHostel(k, C0, b, toLocal, { floors: 2, fl: 3.8, wall: 'concrete', parapet: 'trim', roof: 'concrete', pitch: 4.2 }); };
 
-export default { id: P.id, name: 'Structures Lab', origin: P.origin, deg: 0, build };
+export default { basis: 'aerial', id: P.id, name: 'Structures Lab', origin: P.origin, deg: 0, build };

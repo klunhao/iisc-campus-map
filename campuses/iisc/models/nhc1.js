@@ -25,4 +25,4 @@ function build(k, C0, b, toLocal) {
   wood(k, [x0, y0, x1, y1], [offsetRing(fp, 3)], [[...toLocal([-345, -150]), 9], [...toLocal([-395, -150]), 22]], C, { seed: 211, step: 13 });
 }
 
-export default { id: G.id, name: 'New Hostel Complex - Block 1', origin: G.origin, deg: 0, build };
+export default { basis: 'aerial', id: G.id, name: 'New Hostel Complex - Block 1', origin: G.origin, deg: 0, build };

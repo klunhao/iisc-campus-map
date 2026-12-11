@@ -130,4 +130,4 @@ function build(k, C0, b, toLocal) {
   wood(k, [x0, y0, x1, y1], [fp], [[...toLocal([-48, 306]), 24]], C, { step: 17, seed: 233 });
 }
 
-export default { id: 'w398078187', name: 'Centre for Nano Science and Engineering', origin: [-64.5, 330.5], deg: 0, build };
+export default { basis: 'pictures', id: 'w398078187', name: 'Centre for Nano Science and Engineering', origin: [-64.5, 330.5], deg: 0, build };

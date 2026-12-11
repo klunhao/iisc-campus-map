@@ -1,5 +1,7 @@
 # Building models under review: evidence
 
+`campuses/iisc/models/notes.json` (what each model's page shows under "what is seen, what is left") is a short copy of the tables below: update it when a row here changes.
+
 Models in `campuses/iisc/models/`, not in the map yet. Open them alone with the engine's `dev/model.html?m=<model>` (or the list in `?changes=1`). Coordinates are `campus.json` metres (x east, y north).
 
 Marks: **[looked]** seen in a picture we may not copy (Google Maps visitor photos, Google satellite, a video tour); used to understand the building, nothing traced or kept, the pictures deleted after. **[measured]** from an openly licensed dataset. **[osm]** from the OSM footprint or tags. **[text]** from a written source. **[guess]** an estimate.

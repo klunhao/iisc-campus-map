@@ -28,4 +28,4 @@ function build(k, C0, b, toLocal) {
   solar(k, PANELS.map(toLocal), [], top, C.solar);
 }
 
-export default { id: M.id, name: 'Department of Materials Engineering', origin: M.origin, deg: 0, build };
+export default { basis: 'aerial', id: M.id, name: 'Department of Materials Engineering', origin: M.origin, deg: 0, build };

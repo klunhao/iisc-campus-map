@@ -37,4 +37,4 @@ function build(k, C0, b, toLocal) {
   if (k.lod) for (const du of [-5, 5]) { const [u, v] = toLocal([DOOR[0] + du, DOOR[1] + 4]); k.cyl(u, v, 0, 3.2, 0.07, 0.06, C.rail, 6); k.sphere(u, v, 3.45, 0.32, C.trim, 8, 6); }
 }
 
-export default { id: CV.id, name: 'Centenary Visitors House', origin: CV.origin, deg: 0, build };
+export default { basis: 'pictures', id: CV.id, name: 'Centenary Visitors House', origin: CV.origin, deg: 0, build };

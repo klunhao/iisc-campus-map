@@ -1,0 +1,642 @@
+{
+ "ashwini": {
+  "from": "The aerial view; height: 2 storeys. OSM height 8 m; Open Buildings 4.5 m with 17% seen (weak)",
+  "seen": "Aerial: the south ring's round court, about 11 m across, in a flat terracotta roof. Video (Vlog-03): white plaster, the name over a stepped doorway with steel rails, round columns",
+  "todo": "The north ring's court (under trees), the gallery round each court, the door's side (west, towards Sarvam)"
+ },
+ "bharani": {
+  "from": "The aerial view; height: 2 storeys. Open Buildings 4.5 m, 33% seen",
+  "seen": "Aerial: both round courts, about 13 m across, lawn inside, terracotta roof, paving at the link's east side",
+  "todo": "Gallery and columns as at Ashwini; white plaster (same family)"
+ },
+ "krithika": {
+  "from": "The aerial view; height: 2 storeys. Open Buildings 4 m, 57% seen",
+  "seen": "Aerial: a curved flat roof, terracotta and tan, opening east",
+  "todo": "White plaster; window bays on both sides; the door's place"
+ },
+ "mrigasira": {
+  "from": "The aerial view; height: 2 storeys (OSM levels). Open Buildings 4 m, 24% seen",
+  "seen": "Aerial: patches of flat terracotta roof on a Y of three wings",
+  "todo": "Walls, windows and door: nothing of its faces was seen"
+ },
+ "rohini": {
+  "from": "The aerial view; height: 3 storeys (video: stone ground floor, two white floors). Open Buildings 4.5 m, 35% seen: weak",
+  "seen": "Video: gateway of grey granite block masonry with a blue ROHINI board; masonry ground floor with small square openings; white floors above on round white columns; red-tile courts; a round stepped court. A plan board on its wall (\"Rohini Ladies Hostel\"): rooms in a grid round several small courts. Aerial: the round court, about 12 m, near the middle",
+  "todo": "Where the three small courts are (the board was too blurred to place them; put where the aerial shows gaps). The gate's place across the forecourt"
+ },
+ "nblock": {
+  "from": "The aerial view; height: 2 storeys. Open Buildings 5 m, 35% seen. The map had a 3-storey estimate",
+  "seen": "Aerial: a Y of three wings, a stretch of flat terracotta roof",
+  "todo": "Wall colour (the yellow-cream of U Block), windows, door"
+ },
+ "ublock": {
+  "from": "The aerial view; height: 3 storeys (video)",
+  "seen": "Video: yellow-cream plaster, small square windows in grey concrete frames, a curved stair wall with a ladder, concrete beams overhead, cycles along the wall",
+  "todo": "Its plan: no OSM outline (traced from the 2016 official map, good to about 10 m) and nothing visible from the air. Where the stairs stand"
+ },
+ "ngh": {
+  "from": "The aerial view; height: 6 storeys of 3.2 m. Open Buildings 19.5 m (p90 25.5), 78% seen; OSM 6 levels, 20 m",
+  "seen": "Video: a balcony per room, terracotta floor tiles, dark steel railings, dark window frames, cream walls. Aerial: terracotta roofs, pale parapets, solar panel rows, a square court of trees in the middle block (not in OSM), a gridded canopy over the north notch, a lawn to the west",
+  "todo": "The ground floor's look, which short faces are stair towers, the canopy's height"
+ },
+ "jindal": {
+  "from": "The aerial view; height: 3 storeys (OSM height 10 m)",
+  "seen": "Aerial: matches the OSM outline and its four courts; flat tan roofs with pale parapets. Opened 2019 as the Dr Sitaram Jindal ladies' block (iisc.ac.in events page).",
+  "todo": "Faces drawn as plain window bays (the room video shows small balconies)"
+ },
+ "centenary": {
+  "from": "The aerial view; height: 4 storeys (visitor photo)",
+  "seen": "Google Maps visitor photos (2023, looked at, not kept): salmon-peach plaster, four storeys, stair towers above the roof with slit openings, recessed balconies with brown railings beside dark windows, a low entrance block with broad steps and a canopy, globe lamps. Aerial: matches the OSM outline; flat tan roofs, pale parapets",
+  "todo": "Where the eight stair towers stand; that the entrance is the north end of the middle wing"
+ },
+ "postdoc": {
+  "from": "The aerial view; height: 9 storeys of 3.1 m, from OSM height 28 m",
+  "seen": "Aerial: three stepped blocks each, leaning far over (so tall), pale roofs with solar panels, long white fin walls, dark glazed west faces",
+  "todo": "The faces: window bands and balcony slabs on every long side, fins on the short ones"
+ },
+ "postdoc2": {
+  "from": "The aerial view; height: 9 storeys of 3.1 m, from OSM height 28 m",
+  "seen": "Aerial: three stepped blocks each, leaning far over (so tall), pale roofs with solar panels, long white fin walls, dark glazed west faces",
+  "todo": "The faces: window bands and balcony slabs on every long side, fins on the short ones"
+ },
+ "mgh": {
+  "from": "iisc.ac.in Main Guest House page: a photo of the entrance with its name board (May 2018); a small thumbnail of the same on the guests' page",
+  "seen": "One storey at the entrance (the second round guessed two). Brick-red walls with horizontal courses; a deep pale-grey flat roof slab overhanging the walls; a lower flat canopy slab on a pale pier with a long white name board; steps, a ramp with steel railings, white-framed casement windows, lawn beside the drive. The hipped tile roof now sits on the building: the real porch is a flat slab",
+  "todo": "Entrance side (east end of the south face, where the drive arrives; no picture fixes it); one storey on the room wings (short shadows); wall colour and windows on the other faces"
+ },
+ "jvh": {
+  "from": "The aerial view; height: 2 storeys (guess)",
+  "seen": "Aerial: a stepped block of flat tan roofs round two small courts, a narrow wing south. The OSM outline is a loose box, so the plan is redrawn from the aerial, good to about 3 m",
+  "todo": "Cream walls, window bays, the door on the north face"
+ },
+ "pd": {
+  "from": "The aerial view; height: 3 storeys, 2 on the west wing (guess)",
+  "seen": "Aerial: a main block with a white roof at the north and terracotta south of it, a low west wing. The OSM outline is twice the building, so the plan is redrawn, good to about 3 m",
+  "todo": "Walls, windows, door"
+ },
+ "janata": {
+  "from": "The aerial view; height: 1 storey (guess)",
+  "seen": "Aerial: a square tan flat roof round a small court",
+  "todo": "Shop fronts with shutters on two sides, cream walls"
+ },
+ "neuro": {
+  "from": "cns.iisc.ac.in overview page: a banner picture of the entrance and a picture of the court (2019). YouTube gKhp2867SC0, a 2020 campus tour, captioned at this building: a white two-storey building through trees",
+  "seen": "Two storeys on the east block (the second round guessed three). White plaster; windows in groups under one continuous thin sunshade per floor; entrance on the east face (fixed by the porch's tiled roof on the aerial): a drive-through porch on round columns with arched beams, a railed terrace on top, an open Mangalore-tile gable roof on a light steel frame; a ramp along the wall; a buff stone-clad wall with a ribbon of windows beside the porch; lawn and hedge in front; a court with a big tree ringed by red granite benches and a low white veranda",
+  "todo": "Two storeys on the west blocks; all faces away from the entrance; which end the stone-clad wall is on; the veranda's side and the bench layout; the old north-west wing"
+ },
+ "physics": {
+  "from": "physics.iisc.ac.in about page (2024): the main entrance, board reads PHYSICAL SCIENCES. YouTube 8FFqvCQmO4U \"Physics Department, Indian Institute of Science Bangalore\" (2021): approach, entrance, east face, courtyard, bridges, first-floor terrace. YouTube xl04EmaouR8 \"A short tour to physics department IISc\" (2021)",
+  "seen": "Pale cream plaster over a ground floor of pink-brown block stone; one-storey stone bays standing out on the east face; dark upper windows each beside a terracotta strip; plain stair towers a storey above the roof; open bridges with cream walls and red sheet roofs at two levels; a tall plain portal with a brown board, steps and glazed doors; a first-floor terrace in red tile; a lawn inside. Plan corrected: the third round had the north wing and middle block about 10 m too far west, over the lawn. Storeys now 3 (stone ground floor and two cream floors on the east face), not the third round's guess of 4",
+  "todo": "That the portal faces east (no picture names the side); where the three towers and two bridges stand; all faces of the south-west bar (in no picture), which may be the newer \"annex\" with maroon fins seen in the video; storeys on the west side"
+ },
+ "chep": {
+  "from": "The aerial view; height: 3 storeys (guess)",
+  "seen": "Plan redrawn: a west and a north wing meeting at a round hub",
+  "todo": "Walls, windows, door"
+ },
+ "chemsci": {
+  "from": "ipc.iisc.ac.in: the department's pictures of the building and a plan sketch with blocks A to F. YouTube 8FFqvCQmO4U (the narrator names it; also seen from the Physics terrace). An iisc.ac.in notice (2019, read as a search snippet): ground + 3 floors, 19 m",
+  "seen": "Ground storey of terracotta-orange plaster under cream upper floors; ground-floor windows in cream surrounds, upper windows beside terracotta strips; a half-round bay of dark blue glass, two storeys on the terracotta base under a glass half-cone, in the middle of the west front; a hall block above the roof under a grey metal roof; a blue glass stair tower in the middle court; four storeys of 4.3 m; lawn in the north and south courts, paving in the middle one",
+  "todo": "The main door (no picture shows it; the door at the foot of the glass bay is a guess); the glass bay's size; window rhythm. Terracotta also appears higher up on some blocks and is not drawn; open links on round columns between blocks are left out"
+ },
+ "biosci": {
+  "from": "YouTube BwuDJ2lnhnM, a 2021 walk-through of the Biological Sciences building: entrance front, concourse, inner court, corridors, name boards. The aerial's white pergola slats place the entrance on the east face of the north-east block. Department home pages had no exterior pictures",
+  "seen": "Ivory plaster outside, pale yellow round the courts; main entrance under a three-storey pergola on square columns, steps, timber-and-glass doors, a maroon \"Biological Sciences\" board, big dark-framed grids of glass; windows as wide dark-framed grids, no sunshades; court faces as open corridors behind parapets with grey louvre bands; a tree court with a broad stair and department boards (added to the plan as a sixth court) and a curved grey bay with ribbons of tinted glass; four levels counted at the court stair",
+  "todo": "Storey height; the window rhythm on most of the perimeter (not in the video); the exact place of the stair and boards; the tree court's size (about 3 m)"
+ },
+ "cense": {
+  "from": "cense.iisc.ac.in: the home page's overview drawing (2024) and a gallery picture of the hall (2025). YouTube 7T9qDXJU8_c \"Cense winter school 2025\", two stills",
+  "seen": "White walls; a tall white face of deep square frames, six wide by three high, on a blank base that splays out to the ground; an ochre stair tower above the roof with a tall red panel carrying the CeNSE name; a four-storey wing with recessed balconies, red ground floor and a taller grey end; a long flat white entrance canopy on columns in the corner; window bands under continuous white sunshades; a white stretched-fabric roof over the south-west block's hall",
+  "todo": "Which faces the pictures show: no name board or landmark fixes the side, so the gridded face, tower, balcony wing and canopy are placed round the paved forecourt as a best fit. A low red rounded part with round windows is seen but could not be placed, so it is left out"
+ },
+ "censehall": {
+  "from": "The aerial view; height: 1 tall storey (guess)",
+  "seen": "Plan redrawn: only the east half of the outline is roof",
+  "todo": "Walls, door"
+ },
+ "ece": {
+  "from": "ece.iisc.ac.in: home page banner (2026) and a media picture of the building (2021), both the front face square-on with the name board. The aerial's porch roof and round pond tie them to the east face",
+  "seen": "Buff-grey dressed granite block walls with a stone parapet; two tall storeys; upper-floor maroon timber windows under one long thin sunshade with a green edge; a middle bay standing forward and above the parapet, with a glazed double door, a flat white canopy with a green fascia carrying the name, a triple window above; steps, a path, a round lily pond",
+  "todo": "Ground-floor windows (behind trees in both pictures); every face but the east; the pond's size"
+ },
+ "mplab": {
+  "from": "YouTube J-klHGY78ak \"ECE Tour, IISc Bangalore\" (2021): the porch board reads MICROELECTRONICS & PHOTONICS, DEPARTMENT OF ECE. An iisc.ac.in notice of the building's opening (2017): ground + 3 floors",
+  "seen": "Four storeys (the third round guessed three; agrees with OSM levels). Cream plaster, white-framed small-pane windows; a grey rough-cast bay standing out on brackets on the upper floors; an entrance in an inside corner with a flat canopy and long teal name board, a stone-clad corner pier, a glazed double door in brown timber, steps, a ramp with steel rails",
+  "todo": "Where on the outline the entrance is (put on the east side at the southern step; it could be the west); the number of grey bays; window spacing; all other faces"
+ },
+ "plaza": {
+  "from": "The aerial view; height: 1 storey (guess)",
+  "seen": "Flat roof with a long glass skylight ridge",
+  "todo": "Shop fronts, walls"
+ },
+ "aerospace": {
+  "from": "aero.iisc.ac.in: the home page's drone still (2023, both big roofs from above) and the history page banner (2017, the east block end-on across the bridge). YouTube short Wcjs1tu6EDU \"Aerospace building, IISc Bangalore\" (2021): bridge, A-frame, block faces",
+  "seen": "The third round's \"two hangar halls\" were wrong. Each big roof is a butterfly canopy of grey ribbed sheet, wings up, with a rust-red valley gutter on the diagonal, on slender white posts over the terracotta roof terrace of a two-storey block. Blocks: red-brown stone ground floor with slit openings in threes, pale cream above, low parapet. The canopies meet tip to tip over an open first-floor bridge with a brown A-frame beside it; a lower canopy over a dark glazed front at the east block's far end. Flat blocks: pale cream, an ochre band along the roof edges, windows with sunshades",
+  "todo": "All heights (terrace about 8 m, wing tips about 15.5 m); which way the banner and the short face (no name board); three storeys on the south block; the main entrance and its board (not seen in any picture)"
+ },
+ "aero-hangar": {
+  "from": "The aerial view; height: shed, 5 m eaves (guess)",
+  "seen": "Tan sheet roof with a north-south ridge, west half under trees; plan redrawn as a box",
+  "todo": "The hidden west edge, grey walls, door on the south end"
+ },
+ "lsal": {
+  "from": "The aerial view; height: shed, 8 m eaves (guess)",
+  "seen": "OSM outline matches a tan sheet roof with a ridge along its length",
+  "todo": "Grey walls, high windows, door"
+ },
+ "tsfl": {
+  "from": "The aerial view; height: shed, 8 m eaves, low ends 5 m (guess)",
+  "seen": "OSM outline matches tan sheet roofs: one big roof, a lower strip either side of a recess",
+  "todo": "One ridge across the short way, walls, door"
+ },
+ "hypersonic": {
+  "from": "The aerial view; height: shed, 8 m eaves (guess)",
+  "seen": "OSM outline matches a tan sheet roof with an east-west ridge, two rows of four vents, a porch on the south side",
+  "todo": "Grey walls, high windows, porch shape"
+ },
+ "vaayu-vihar": {
+  "from": "The aerial view; height: 1 storey (guess)",
+  "seen": "A round pale conical roof about 19 m across; plan redrawn as a circle",
+  "todo": "Cream walls, band of openings, door on the south"
+ },
+ "nias": {
+  "from": "The aerial view; height: 2 storeys (guess)",
+  "seen": "Plan redrawn: main block with a pale flat roof, three long vaulted rooflights and a tiled edge; a north wing round a lawn; a small tile-roofed entrance pavilion on the west",
+  "todo": "Cream walls, window bays, that the north wing belongs to it"
+ },
+ "nias-aud": {
+  "from": "The aerial view; height: hall, about 8.4 m (guess)",
+  "seen": "Plan redrawn as a 32 × 27 m box: tile round the roof edge, solar panels over the middle",
+  "todo": "Walls, door on the south; the roof is drawn flat"
+ },
+ "nias-guest": {
+  "from": "The aerial view; height: 2 storeys (guess)",
+  "seen": "Outline matches a 120 × 13 m bar: flat roof edged with tile, solar on the western 50 m, roof huts on the east",
+  "todo": "Cream walls, window bays, door on the north"
+ },
+ "nhc1": {
+  "from": "The aerial view; height: 5 storeys of 3.1 m (OSM height 15 m)",
+  "seen": "Flat terracotta roofs, pale parapets, solar rows, tanks on stair towers, an eight-sided hall at the south-east, a tree court in the west block",
+  "todo": "Built like ngh.js (buff walls, a balcony per room). OSM outline kept: the court and the eight-sided hall are left out"
+ },
+ "aryabhatta": {
+  "from": "The aerial view; height: 13 storeys of 3.2 m (OSM height 42 m)",
+  "seen": "A long spine with four slanted wings on the south, as in OSM; pale flat roofs, solar on the wings, a very long shadow",
+  "todo": "Off-white walls, grey ground floor, window bands between piers (a shell, no balconies)"
+ },
+ "aryabhata-married": {
+  "from": "The aerial view; height: 4 storeys (guess from shadow)",
+  "seen": "Matches the outline: pale roof nearly covered in solar panels",
+  "todo": "Walls, window bays"
+ },
+ "aryabhatta-east": {
+  "from": "The aerial view; height: 4 storeys (guess from shadow)",
+  "seen": "Matches the outline: pale flat roof, steps on the south side",
+  "todo": "Walls, windows, door on the south; solar not drawn"
+ },
+ "idr": {
+  "from": "The aerial view; height: 7 storeys of 4.2 m (OSM height 30 m; storey height is a guess)",
+  "seen": "Matches the OSM box: white roofs, solar along the west, a lower grey roof with a skylight in the middle, plant along the east",
+  "todo": "Off-white walls, grey ground floor, window bands; the middle is a roof patch, not a court"
+ },
+ "kv": {
+  "from": "The aerial view; height: 2 storeys (guess)",
+  "seen": "Close to the outline and court: a ring of flat terracotta roofs round the playground, a curved concrete-roofed wing at the north-west",
+  "todo": "Cream walls, window bays; the whole roof is drawn terracotta"
+ },
+ "faculty-club": {
+  "from": "The aerial view; height: 2 storeys (guess)",
+  "seen": "Mostly under trees; flat roofs at the south, west and north-east round a big tree court",
+  "todo": "Walls, windows, door on the east; the court's size"
+ },
+ "archives": {
+  "from": "The aerial view; height: 2 storeys (guess)",
+  "seen": "Flat terracotta roofs round a narrow lawn court",
+  "todo": "Walls, windows, door on the west"
+ },
+ "staff-quarters": {
+  "from": "The aerial view; height: 1 storey, 2 on three larger houses (guess)",
+  "seen": "A row of about twenty small houses along a lane: some hipped tile roofs, some flat",
+  "todo": "19 houses as one box each, sizes rounded, all turned 24° like the lane. Does not use the OSM outline"
+ },
+ "rblock": {
+  "from": "The aerial view; height: 3 storeys (guess)",
+  "seen": "Only the north arm: a flat terracotta roof and a pergola terrace; the rest is under trees",
+  "todo": "OSM outline kept for the hidden arms; walls, windows"
+ },
+ "pblock": {
+  "from": "The aerial view; height: 3 storeys (guess)",
+  "seen": "Almost wholly under trees; a few pieces of flat tan roof",
+  "todo": "OSM outline kept; walls, windows"
+ },
+ "ghs-n": {
+  "from": "The aerial view; height: 1 storey (map estimate)",
+  "seen": "Under trees; pieces of terracotta roof",
+  "todo": "OSM outlines kept; walls, windows, roof drawn flat"
+ },
+ "ghs-s": {
+  "from": "The aerial view; height: 1 storey (map estimate)",
+  "seen": "Under trees; pieces of terracotta roof",
+  "todo": "OSM outlines kept; walls, windows, roof drawn flat"
+ },
+ "studio-apts": {
+  "from": "The aerial view; height: 2 storeys (pack estimate)",
+  "seen": "Nothing: the site was bare earth with trenches when the picture was taken",
+  "todo": "Everything but the outline"
+ },
+ "ee": {
+  "from": "Commons \"Indian Institute of Science - Electrical Engineering Department\" 1, 2, 3 (CC0, May 2011): the entrance with the name on the canopy, square-on and from the corner. ee.iisc.ac.in about page (2021): the same entrance today, and an old view of the entrance block with a long wing each side",
+  "seen": "Pale buff-grey block-stone walls, no plaster. Entrance block: tall blank ground storey, upper storey set back behind a teal cornice, five pale-blue casement windows under one sunshade, a little taller than the wings; a wide flat canopy with teal fascia, glazed entrance, three steps, the name standing on the canopy edge, thin white splayed poles, a stone-walled raised bed. Wings: two storeys of long window bands under continuous sunshades",
+  "todo": "Which corner the entrance is: taken as the north-east corner facing north (road in front, cycles to the right, a redder roof patch there); it could face east. Lettering drawn white (2021 picture; red in 2011). Window bands on the south, west and court faces. The third round's guessed south doorway is removed"
+ },
+ "csa": {
+  "from": "csa.iisc.ac.in: the header picture of the entrance with CSA on the tower and the name on the porch; the department's floor plans, ground and second floor (2019)",
+  "seen": "White to pale-grey plaster; a stair and lift tower in the north-west corner block with red CSA letters, a grey louvre strip and slit windows; a flat white porch on square columns in the nook south of the tower, facing west, with a red name on its fascia; upper-floor windows in one band inside a deep white box frame; three storeys (second-floor rooms in the plans; agrees with OSM)",
+  "todo": "The floor plans' orientation (no north arrow; read so that EE sits where the plan labels it), and so the entrance being on the west; the boxed bands repeated along the west face; plain bays on the other faces. The porch name is drawn as blocks, not spelled (the sign font lacks some letters)"
+ },
+ "mat-eng": {
+  "from": "The aerial view; height: 2 storeys, hall 1 tall storey (guess from shadows)",
+  "seen": "Plan redrawn: wings with flat terracotta roofs round a wooded court, a pale-roofed hall reaching into it, a north-east block with solar",
+  "todo": "Cream walls, window bays, door on the west"
+ },
+ "hv": {
+  "from": "The aerial view; height: hall 12 m eaves (guess from shadow), north wing 2 storeys",
+  "seen": "Plan redrawn: a hall about 41 × 30 m under a grey hipped sheet roof, a long low wing with terracotta roofs along the north, two small blocks",
+  "todo": "Cream walls, high window band, tall doors"
+ },
+ "cbr": {
+  "from": "The aerial view; height: 6 storeys (OSM levels); side wings 1 and 2 (guess)",
+  "seen": "Plan redrawn inside the outline: main block with a roof full of plant, a low north-east terrace wing with a rounded end, a lower dark-roofed block at the north",
+  "todo": "Pale modern walls, window bays, door on the west"
+ },
+ "cpdm": {
+  "from": "The aerial view; height: 1 storey (map override, visitor report)",
+  "seen": "Matches the outline: a long wing under a hipped red tile roof, an east-west wing with a flat roof, a strip of small roofs on the east",
+  "todo": "Walls, windows, door"
+ },
+ "sid": {
+  "from": "The aerial view; height: 3 storeys, 2 on the link (guess)",
+  "seen": "Plan redrawn: a north block with a grey concrete roof, a south block with terracotta roof, solar rows and a small dome, a narrow link",
+  "todo": "Pale modern walls, doors north and south"
+ },
+ "entrepreneur": {
+  "from": "The aerial view; height: 4 storeys (OSM levels), read as 3 under the terraces and a 4th in the middle",
+  "seen": "Matches the outline: terracotta roof terraces round a higher middle",
+  "todo": "Walls, windows, door on the south"
+ },
+ "csic": {
+  "from": "The aerial view; height: west block 3 storeys, hall 8 m walls (guess)",
+  "seen": "Matches the outline: a west block with a grey flat roof, a wide hall on the east under a ribbed sheet roof",
+  "todo": "That the hall is the auditorium; walls, door on the west"
+ },
+ "mgmt": {
+  "from": "The aerial view; height: 2 storeys (guess)",
+  "seen": "Matches the outline: one long block, flat tan roof inside a pale parapet",
+  "todo": "Walls, windows, door on the south"
+ },
+ "icer": {
+  "from": "The aerial view; height: 2 storeys (guess from shadows)",
+  "seen": "Roughly matches the outline: west wing with terracotta roofs, a middle deck and yard full of plant, east wing with a pale roof",
+  "todo": "Walls, windows; plant as plain boxes"
+ },
+ "cst": {
+  "from": "The aerial view; height: 2 storeys (guess)",
+  "seen": "Plan redrawn to the roofs that show, north end only; the rest of the outline is trees and grass",
+  "todo": "Buff walls; that nothing more is hidden under the trees"
+ },
+ "post-office": {
+  "from": "The aerial view; height: 1 storey (OSM levels)",
+  "seen": "Almost nothing: under trees, a patch of tan roof",
+  "todo": "Outline as it is; walls, flat roof; no doorway drawn"
+ },
+ "prakruti": {
+  "from": "The aerial view; height: 1 storey (guess)",
+  "seen": "A pale slab or roof about 25 × 15 m in a clearing; roof and paving cannot be told apart",
+  "todo": "Outline as it is; walls, roof, door on the north"
+ },
+ "nhc2": {
+  "from": "The aerial view; height: 4 storeys (OSM levels, height 15 m)",
+  "seen": "Outline agrees to about 3 m; flat terracotta roofs, pale parapets, solar on most wings; a square tree court in the east part (added); a low eight-sided red-roofed hall at the south-west corner (left as the outline's square corner)",
+  "todo": "Cream walls, window bays"
+ },
+ "cblock": {
+  "from": "The aerial view; height: 3 storeys (OSM height 10 m)",
+  "seen": "Matches the outline and its three courts; near-white flat roofs, solar on the east and south-west wings",
+  "todo": "White walls, windows, door on the south"
+ },
+ "eblock": {
+  "from": "IISc Connect \"Doors Wide Open\" (Sept 2025): a photo captioned as the entrance to E-Block hostel, and text (two storeys, long middle corridor, stone ground floor, cream first floor). YouTube DpyfFHXyTLs, a 2023 canteen video: the north face from the yard",
+  "seen": "Ground floor of warm grey-brown stone blocks; pale cream upper floor; salmon-pink piers full height between bays; one upright window per bay and floor; a red line along the roof edge; tiled gable porches on pink posts on the north face; a corridor door in an end wall with a glazed panel over it. Two storeys confirmed",
+  "todo": "The south face (under trees, drawn like the north without porches); which end the photographed door is on (drawn on both); porch places, good to about 3 m"
+ },
+ "bpcl": {
+  "from": "The aerial view; height: 3 storeys (OSM height 10 m), 2 on the angled wing (guess)",
+  "seen": "Mostly under trees: small flat tan roofs, a north-west block, a larger middle block, a wing at 45° between them, three smaller pieces",
+  "todo": "Plan redrawn as six separate blocks (how they join under the trees is unknown); walls, windows"
+ },
+ "mess-cd": {
+  "from": "YouTube OvHl0saZ7YQ \"IISc Hostel Rooms and Mess Food Tour\" (2020): says D mess is the ground floor and C mess the first; shows both dining halls, the stair, the first-floor balcony and the view from it, and the architect's scale model of NBH, NGH and the mess",
+  "seen": "Two dining halls one above the other, each with a row of grilled windows down both long sides; a first-floor balcony on the north with a dark steel railing, timber-and-glass lattice doors and high glazing (NBH's granite wing is on its left, the girls' hostel on its right); lawn, a paved path and cycle stands below. Plan redrawn as a hall and a taller south block; the west strip is an open pergola on posts, not building as OSM has it",
+  "todo": "The outside wall colour (cream: only a sliver of the outside was seen); the ground-floor entrance's look; where along the north face the balcony sits (under the white frame the aerial shows); three storeys on the south block. It may carry NBH's grey granite cladding: not seen, not drawn"
+ },
+ "ramanujan-a": {
+  "from": "The aerial view; height: 2 storeys (OSM levels)",
+  "seen": "Nothing: only tree crowns",
+  "todo": "Everything but the outlines"
+ },
+ "ramanujan-b": {
+  "from": "The aerial view; height: 2 storeys (OSM levels)",
+  "seen": "Nothing: only tree crowns",
+  "todo": "Everything but the outlines"
+ },
+ "csp": {
+  "from": "The aerial view; height: 3 storeys (guess)",
+  "seen": "Plan redrawn: two wings running north with a narrow tree court between, a south bar, a block stepping out south-east; pale roofs covered in solar",
+  "todo": "Pale modern walls, windows"
+ },
+ "ccs": {
+  "from": "Connect, January 2015, back cover: a watercolour titled \"Centre for Contemporary Studies\". csp.iisc.ac.in media (2019): porch photos and a drone view that rings this tiled roof",
+  "seen": "One storey (the map says two). White walls on a red brick base; wide brown wooden small-pane windows, two on the hipped end; an open gabled porch of weathered tiles on white round columns with dark rafters, wide red steps up its long side, timber slat screens, a dark timber doorway with glazed panels; a ramp with white rails along the end wall; a steel pergola with creeper",
+  "todo": "Which side the porch is on (taken as the west arm at the north end, where the tiles are darker; no name board); windows on the other faces; heights. Naming doubt: the Centre for Society and Policy's own pictures (drone view, porch) show it in this bungalow, so the solar-roofed block the map calls CSP (w696136969) may be something else; a person should check"
+ },
+ "hostel-office": {
+  "from": "IISc Connect \"Neither Indian Nor European, But Something New\" (Oct 2018): a 1940s photo, a photo of the building today, the archive ground plan and long section. YouTube DpyfFHXyTLs: the yard, the Kabini canteen front, the east wing's south end",
+  "seen": "It is the 1942 Common Dining Hall and auditorium, not a one-storey office as the third round drew it: a wedge-shaped hall, wide end west, roof in two slopes from about 6 m to a ridge near 10.5 m (scaled off the section); white columns with red-brown doors and broad steps on the hall side; a two-storey east wing, white with red coping and red box sunshades, a curved front with slit windows, an outside stair; a stone-paved yard with round stone planters. The Kabini canteen (no outline in the map) is added: a white one-storey wing with a red tiled edge and a timber gable sign",
+  "todo": "The viewpoint of the \"today\" photo (so which end the flat-roofed block is); where the columns stand, and that the south side has them; the west lobby block; Kabini's width and windows"
+ },
+ "tata-club": {
+  "from": "The aerial view; height: 1 tall storey (guess)",
+  "seen": "Plan redrawn: a long north-south hall under a pitched tile roof, a small tiled wing off the south-west corner",
+  "todo": "Walls, windows"
+ },
+ "amenities-hall": {
+  "from": "The aerial view; height: 1 tall storey, 6 m eaves (guess)",
+  "seen": "The outline is under trees; its north end touches a hall about 25 × 19 m with a pale green sheet roof and three pairs of ridge vents",
+  "todo": "That the green-roofed hall is the Amenities Hall (the model is drawn there, north-east of the map's point); walls, door"
+ },
+ "ccmd-a": {
+  "from": "The aerial view; height: 1, 2 and 1 tall storey (guesses)",
+  "seen": "West block: only trees. South block: white flat roof at the west end, terracotta at the east. North block: a shed about 18 × 25 m with a grey pitched sheet roof and a lower annexe",
+  "todo": "West block: everything. North block is the two sheds, not the outline"
+ },
+ "ccmd-b": {
+  "from": "The aerial view; height: 1, 2 and 1 tall storey (guesses)",
+  "seen": "West block: only trees. South block: white flat roof at the west end, terracotta at the east. North block: a shed about 18 × 25 m with a grey pitched sheet roof and a lower annexe",
+  "todo": "West block: everything. North block is the two sheds, not the outline"
+ },
+ "ccmd-c": {
+  "from": "Commons \"Open circuit wind tunnel\" 1 to 5 (\"Wind tunnel inlet at IISc, Bangalore\", CC BY-SA 4.0, Nov 2024), geotagged along the shed's east wall. Connect with IISc, \"The Open-Circuit Wind Tunnel\" (2017): an old air photo with the shed, the tunnel as a long tail and the round water tank",
+  "seen": "This outline (r9675592_2) is not a CCMD block: it is the intake shed of Aerospace's open-circuit wind tunnel. East wall is the tunnel mouth: one honeycomb grid from a low kerb to about 5 m between two cream piers, a dark band, a rounded bright blue lip, a gable in blue sheet. Plan corrected: shed about 17 × 26 m with the ridge east-west (the third round had it north-south), a lower west roof about 12 × 12 m",
+  "todo": "Heights by eye (eaves 5.7 m); the north, south and west walls (plain, guessed window bays removed); that the mouth is the east face (from geotags, no sign). The map's name and \"office\" use for this outline need fixing in overrides.json; the tunnel's tail to the west is not modelled"
+ },
+ "ug-office": {
+  "from": "The aerial view; height: 2 storeys (guess)",
+  "seen": "Pale flat roof over the east half; the west half is under trees",
+  "todo": "Outline kept; walls, windows"
+ },
+ "health-centre": {
+  "from": "healthcentre.iisc.ac.in: the home banner (whole front) and four gallery pictures (porch, road frontage, a side wall); the name is on the building in three of them",
+  "seen": "Brick-red coursed walls; a two-storey entrance block with a band of three grilled windows under one cream sunshade and a white three-language board; a cream porch slab with a deep fascia and the name in red on cream piers, glazed doors; a one-storey wing to the right with cream-framed windows; a sheet-roofed shelter to the left; paved forecourt",
+  "todo": "The plan (still OSM's 22 × 18 m box, split by eye; the real building is probably longer and may extend east); that the front faces north to the road; depths, side and back faces"
+ },
+ "sac": {
+  "from": "The aerial view; height: 1 tall storey (guess)",
+  "seen": "A grey-brown ribbed sheet roof on the outline, turned about 24°",
+  "todo": "Outline kept; white walls; roof drawn flat"
+ },
+ "nesara": {
+  "from": "YouTube DpyfFHXyTLs: the name board on an outside wall, then the inside. No full outside view found",
+  "seen": "Plain grey-beige plaster; a white name board with green lettering; inside one tall hall with big upright windows and timber doors, so one tall storey",
+  "todo": "Weak: which wall the board and door are on (put on the south face where the paving meets it); the window rhythm outside; the west part under trees"
+ },
+ "canara-bank": {
+  "from": "The aerial view; height: 1 storey each (guess)",
+  "seen": "Grey flat roofs, partly (SBI almost wholly) under trees",
+  "todo": "Outlines kept; walls, doors on the east"
+ },
+ "sbi": {
+  "from": "The aerial view; height: 1 storey each (guess)",
+  "seen": "Grey flat roofs, partly (SBI almost wholly) under trees",
+  "todo": "Outlines kept; walls, doors on the east"
+ },
+ "one-more-coffee": {
+  "from": "YouTube 2QFTgBSUKMM (Nov 2022, from the footbridge stairs) and wQsLINjQF64 (Nov 2024, from the road)",
+  "seen": "A small one-storey kiosk in pale grey plaster; a white flat roof slab reaching out over the serving end; white-framed windows and a brown door on the long face; a serving hatch over a dark counter with menu boards; a raised grey terrace with broad steps, a low wall, cafe tables",
+  "todo": "That it is this outline (by position only: no name board readable); which way it faces (inferred from two views); sizes; the faces away from the cameras"
+ },
+ "dese": {
+  "from": "The aerial view; height: 3 storeys (OSM height 10 m)",
+  "seen": "Roof matches the outline and its long court; flat terracotta roofs, solar along the east wing and the north-west roofs",
+  "todo": "Cream walls, door on the east"
+ },
+ "maths": {
+  "from": "math.iisc.ac.in: the home page's department photo (old, small, undated), the same on the department poster",
+  "seen": "White plaster; long faces in groups of three bays between broad white piers, each bay a maroon panel with a dark window over it; maroon sunshade bands; a dark strip under the tiled eaves. Where the wings meet: a cream two-storey gallery with white posts, a broad flight of steps with white balustrades up to a first-floor door, a round fountain in front",
+  "todo": "That the photo shows the north angle (no name board; inferred from the plan and tiled eaves), so where gallery, steps and fountain stand; the faces the photo does not show. The photo suggests the long wing runs about 6 m further than the plan: not proven, plan kept"
+ },
+ "iap": {
+  "from": "The aerial view; height: 3 storeys (guess)",
+  "seen": "Plan redrawn: blocks round a paved court; white roofs north and east, concrete south, a tiled strip west, a small hipped-tile pavilion at the south-east",
+  "todo": "Cream walls, door on the south"
+ },
+ "serc": {
+  "from": "serc.iisc.ac.in: a 2023 picture of the entrance with the SERC letters; open-day photo pages (two look out through the porch). The aerial's paler roof over the road places the entrance on the south face",
+  "seen": "Rough terracotta-coloured plaster; a wall of deep upright slots between piers, glass over a ribbed maroon panel, above a solid base with planter boxes; the entrance as a bridge carried over the road with SERC on its beam; a tiled ramp along the wall; stepped planters across the road",
+  "todo": "The third storey (two are seen); the bridge's exact reach (may stand a few metres too far south); the north, east and west faces"
+ },
+ "chemeng": {
+  "from": "The aerial view; height: 2 tall storeys (guess)",
+  "seen": "Plan redrawn: a square range under a dark grey flat roof round a lawn court with palms, two short east wings",
+  "todo": "Grey granite walls, door on the west"
+ },
+ "mbu": {
+  "from": "The aerial view; height: 3 storeys (guess)",
+  "seen": "Plan redrawn: stepped flat tan roofs, much under trees; a small red-tiled terrace on the west; a wing across the south",
+  "todo": "Cream walls; that a dark roof patch is solar"
+ },
+ "civil": {
+  "from": "The aerial view; height: 2 tall storeys, 3 in the middle (guess)",
+  "seen": "Plan redrawn: a long range under a dark grey roof, a taller middle block with a tan roof, a low south wing",
+  "todo": "Dark roof drawn flat; grey granite walls"
+ },
+ "mech": {
+  "from": "The aerial view; height: 2 tall storeys, 3 on the raised middle (guess)",
+  "seen": "Redrawn as four blocks: three along the north, a wide south block of terracotta roofs",
+  "todo": "The east side (under trees) is left out; cream walls"
+ },
+ "mrc": {
+  "from": "The aerial view; height: 3 storeys (guess)",
+  "seen": "Plan redrawn: a west block with a terracotta roof, a link, an east block of stepped concrete roofs",
+  "todo": "Cream walls, door"
+ },
+ "ceas": {
+  "from": "The aerial view; height: 2 storeys (guess)",
+  "seen": "Plan redrawn: flat terracotta roofs round a lawn court",
+  "todo": "Cream walls, door on the north"
+ },
+ "cidr": {
+  "from": "The aerial view; height: 2 storeys, 1 on the small block (guess)",
+  "seen": "Redrawn as three separate blocks: terracotta, grey sheet and concrete roofs",
+  "todo": "Cream walls; sheet roof drawn flat"
+ },
+ "cgpl": {
+  "from": "The aerial view; height: about 7.6 m (guess)",
+  "seen": "Plan redrawn: sheds under one grey sheet roof with rows of roof lights",
+  "todo": "Roof drawn flat; pale walls"
+ },
+ "arc": {
+  "from": "The aerial view; height: 2 storeys (guess)",
+  "seen": "Redrawn as blocks: a north block with tanks, a long south block, a plant yard with cooling units",
+  "todo": "Cream walls; plant as boxes"
+ },
+ "hydlab": {
+  "from": "The aerial view; height: shed about 8 m (map estimate)",
+  "seen": "Plan redrawn: a big shed under a grey sheet roof, low rooms on its west",
+  "todo": "The north strip (under trees) kept from the outline; walls"
+ },
+ "soillab": {
+  "from": "The aerial view; height: 2 storeys (guess)",
+  "seen": "South half: flat terracotta roofs inside the outline; north half under trees",
+  "todo": "The whole north half; walls"
+ },
+ "sscu": {
+  "from": "The aerial view; height: 2 storeys (guess)",
+  "seen": "East side: a flat concrete roof fitting the outline; the west two-thirds under trees",
+  "todo": "The west two-thirds; walls"
+ },
+ "oldces": {
+  "from": "The aerial view; height: 2 storeys (guess)",
+  "seen": "West end: terracotta roofs; the east two-thirds under trees",
+  "todo": "The east two-thirds; walls"
+ },
+ "dcps": {
+  "from": "The aerial view; height: 1 tall storey (map estimate)",
+  "seen": "Flat tan roof over the middle and east of the outline",
+  "todo": "Concrete walls"
+ },
+ "primate": {
+  "from": "The aerial view; height: 2 storeys (guess)",
+  "seen": "Pale flat roof over the north-east of the outline",
+  "todo": "Walls, the rest"
+ },
+ "structlab": {
+  "from": "The aerial view; height: 2 storeys (guess)",
+  "seen": "One patch of pale flat roof; the rest under trees",
+  "todo": "Nearly everything"
+ },
+ "caf": {
+  "from": "The aerial view; height: 2 storeys (guess)",
+  "seen": "Only a corner of pale flat roof",
+  "todo": "Nearly everything"
+ },
+ "greenhouse": {
+  "from": "The aerial view; height: 1 tall storey (guess)",
+  "seen": "Nothing: fully under trees",
+  "todo": "Everything: a stand-in on the outline"
+ },
+ "ipc": {
+  "from": "The aerial view; height: 2 storeys, 1 on small wings (guess)",
+  "seen": "Plan redrawn as about seven roofs: a long pitched Mangalore-tile wing on the north, more tiled wings west, a white-roofed link, newer flat-roofed blocks east and south-east",
+  "todo": "Cream walls (white on the newer block), window bays"
+ },
+ "orgchem": {
+  "from": "The aerial view; height: 2 storeys (guess)",
+  "seen": "Plan redrawn: a north row (terracotta terrace, pitched tile wing, white flat roof), a big flat block at the south-west, a small tiled roof at the east; the middle is trees",
+  "todo": "Cream walls, window bays"
+ },
+ "icwar": {
+  "from": "The aerial view; height: 2 storeys, 1 on small blocks (guess)",
+  "seen": "Plan redrawn: a north row of terracotta roofs, a big blue-grey sheet roof, terraces along the south, small tiled wings",
+  "todo": "That the north row is this centre's and not Organic Chemistry's; sheet roof drawn flat"
+ },
+ "caos": {
+  "from": "The aerial view; height: 2 storeys (guess)",
+  "seen": "Plan redrawn: pale flat-roofed wings round a wooded court, a block stepping out south-west, a pitched tile wing at the north-east",
+  "todo": "White walls; that the court is open on the north"
+ },
+ "cryo": {
+  "from": "The aerial view; height: 2 storeys (guess)",
+  "seen": "Outline matches: terracotta terraces on the east wing and middle bar, pitched tile roofs over the two northern parts",
+  "todo": "Cream walls, door on the east"
+ },
+ "spl": {
+  "from": "The same video: the canopy board reads SIGNAL PROCESSING, DEPARTMENT OF ECE",
+  "seen": "Two storeys. Buff dressed stone-block walls with upright window strips; one end face in pale blue-grey plaster with a window band per floor and a thin teal sunshade that runs into a flat entrance canopy on thin posts, teal fascia with the name in white; a pale blue sheet roof behind",
+  "todo": "Which faces these are (from the direction of the walk and the sun, no fixed landmark); the low lobby closing the yard mouth; the north, east and yard faces"
+ },
+ "stores": {
+  "from": "The aerial view; height: 2 storeys, 1 on the east end (guess)",
+  "seen": "Plan redrawn: a long terracotta-roofed block, a stub north, white and red roofs stepping east",
+  "todo": "Cream walls, door on the south"
+ },
+ "director": {
+  "from": "The aerial view; height: 2 storeys on the main house (guess)",
+  "seen": "Plan redrawn: a long house under a hipped Mangalore-tile roof, a lower tiled verandah roof along the north front, a tiled porch, a small flat block behind",
+  "todo": "Cream walls, verandah columns"
+ },
+ "halskill": {
+  "from": "The aerial view; height: 1 tall storey (guess)",
+  "seen": "One long hipped tile wing along the outline's north-east edge, two small tiled gables",
+  "todo": "The plan is that wing only; walls"
+ },
+ "afmm": {
+  "from": "The aerial view; height: 1 tall storey (guess)",
+  "seen": "Plan redrawn: a pitched tile wing about 20 × 11 m, a flat annexe on its end",
+  "todo": "Walls; two small tiled roofs further south are left out"
+ },
+ "oir": {
+  "from": "The aerial view; height: 2 storeys (guess)",
+  "seen": "Plan redrawn: a stepped block of flat tan roofs",
+  "todo": "Cream walls, door on the south"
+ },
+ "jncpres": {
+  "from": "The aerial view; height: 2 storeys (guess)",
+  "seen": "Plan redrawn: an L of pale flat roofs",
+  "todo": "White walls"
+ },
+ "jncguest": {
+  "from": "The aerial view; height: 1 storey (map estimate)",
+  "seen": "A strip of pale flat roof; the rest under trees",
+  "todo": "Outline kept; walls"
+ },
+ "littleelly": {
+  "from": "The aerial view; height: 1 storey (guess)",
+  "seen": "Plan redrawn: a small house of pale flat roofs, a pitched tile roof over one room",
+  "todo": "White walls"
+ },
+ "sco": {
+  "from": "The aerial view; height: 1 tall storey (guess)",
+  "seen": "A tiled roof at the north end; the rest under trees",
+  "todo": "Tile roof over the whole outline; walls"
+ },
+ "bsnl": {
+  "from": "The aerial view; height: 1 tall storey (guess)",
+  "seen": "One tiled roof through the canopy",
+  "todo": "Its size (about 15 × 20 m), ridge direction, walls"
+ },
+ "gassteam": {
+  "from": "The aerial view; height: 1 tall storey (guess)",
+  "seen": "Nothing: tree canopy only",
+  "todo": "Everything but the outline"
+ },
+ "temple": {
+  "from": "The aerial view; height: 1 storey (map estimate)",
+  "seen": "Nothing: tree canopy only",
+  "todo": "Everything: the outline, white walls, a small stepped tower"
+ },
+ "gymkhana": {
+  "from": "Commons \"IISC Bangalore Gymkhana\" (CC0, April 2022), \"IISc Gymkhana\" (CC BY-SA 4.0, Feb 2024) and \"IISc Gymkhana\" (CC BY-SA 3.0, 2013): the north front. OSM history of way 37976775 as of June 2023 (ODbL): the old outline. YouTube 2QFTgBSUKMM (2022), wkYLLVkxuZA (2020), wQsLINjQF64 (Nov 2024): entrance, interiors, the front still standing. IISc Connect, June 2025: the old Gymkhana \"was recently demolished\" for a new complex",
+  "seen": "This is the old building, demolished between Nov 2024 and June 2025; the site (w1570323574) is under construction and no picture or drawing of the new complex was found. Peach plaster; a low two-storey front wing with piers, dark windows and a brick-red upper band; a taller hall behind with a band of green-louvred clerestory windows, round vents and salmon pyramid skylights; a plain west block standing forward; an entrance with a flat canopy on black posts, a white name board on tall black posts, stone piers, steps; palms in front",
+  "todo": "How the hall, low wing and west block divide in plan; all heights; the south wing and back. Drawn on the old outline, which sticks out up to about 20 m west of the map's construction footprint. Whether a demolished building belongs in the map at all is the owner's call"
+ },
+ "nbh": {
+  "from": "Visitor photos and video tours (2021, 2024), the aerial view, measured height (Open Buildings 2023)",
+  "seen": "Seven storeys; warm cream plaster; stair and lift towers clad in grey granite; granite ground floor; rows of recessed balconies with steel railings; courtyards with trees; the raised entrance plaza on the north with broad steps and the white pergola; terracotta roofs with solar panels and yellow tanks",
+  "todo": "The stone entrance block with lattice doors behind the pergola; the passage through the ground floor; the second courtyard"
+ },
+ "sarvam": {
+  "from": "Visitor photos, a 2022 video tour, the aerial view, IISc pages and tenders",
+  "seen": "Buff plaster on a low plinth; red tile terrace with a low wall coped in black granite; the shop row behind a colonnade of round peach columns; deep stepped concrete sunshades; a gabled porch; the food court with its raised clerestory roof; five round skylights over the shop row; the Amul kiosk block; the laundry and pharmacy across the lane; the shelter, gazebos and water tank",
+  "todo": "Which side the porch is on (drawn SSW; a projection on the WNW face may be the real one); which end the upper hall is on; where the side steps to the messes are; the water tank height"
+ }
+}

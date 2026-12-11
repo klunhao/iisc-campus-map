@@ -27,4 +27,4 @@ function build(k, C0, b, toLocal) {
   k.box(a0 - 0.08, a0 + 0.02, (b0 + b1) / 2 - 1.1, (b0 + b1) / 2 + 1.1, 0, 2.5, C.door);
 }
 
-export default { id: N.id, name: 'National Institute of Advanced Studies (NIAS)', origin: N.origin, deg: 0, build };
+export default { basis: 'aerial', id: N.id, name: 'National Institute of Advanced Studies (NIAS)', origin: N.origin, deg: 0, build };

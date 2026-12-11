@@ -10,4 +10,4 @@ const N = { id: 'w50978306', origin: [-390.39, -426.03] };
 const FRAME = [-432, -474, -334, -378];
 const build = (k, C0, b, toLocal) => { plainHostel(k, C0, b, toLocal, { floors: 2, wall: 'cream', roof: 'tile', door: [-398, -422], frame: FRAME, seed: 45 }); };
 
-export default { id: N.id, name: 'N-Block', origin: N.origin, deg: 0, build };
+export default { basis: 'aerial', id: N.id, name: 'N-Block', origin: N.origin, deg: 0, build };

@@ -168,4 +168,4 @@ function buildNBH(k, C0, b, toLocal) {
   }
 }
 
-export default { id: NBH.id, name: 'New Boys Hostel', origin: NBH.origin, deg: 0, build: buildNBH };
+export default { basis: 'pictures', id: NBH.id, name: 'New Boys Hostel', origin: NBH.origin, deg: 0, build: buildNBH };

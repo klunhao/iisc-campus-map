@@ -12,4 +12,4 @@ const FRAME = [-736, -468, -682, -392];
 
 const build = (k, C0, b, toLocal) => { plainHostel(k, C0, b, toLocal, { floors: 3, wall: 'cream', parapet: 'trim', roof: 'flatRoof', frame: FRAME, seed: 233 }); };
 
-export default { id: P.id, name: 'P Block', origin: P.origin, deg: 0, build };
+export default { basis: 'aerial', id: P.id, name: 'P Block', origin: P.origin, deg: 0, build };
