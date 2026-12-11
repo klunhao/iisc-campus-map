@@ -5,6 +5,7 @@
   "city": "Bengaluru",
   "country": "IN",
   "timezone": "Asia/Kolkata",
+  "models": true,
   "osm": {
     "relation": 9676004,
     "keepTags": [
