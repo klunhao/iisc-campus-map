@@ -70,3 +70,25 @@ Blue outline = building with a name, magenta = no name (`*` after the id). `x0`,
 - The big 2019 block south of Central Purchase (Hoysala Guest House no. 159, Cryogenic Technology no. 42, around (0…40, −440…−400)) is missing from OSM; the data build fills it with about eleven small Overture footprints (`o8737f151fa` is the largest, 1403 m²). They do not overlap OSM buildings (checked with a point-in-polygon test), but they are fragments of one or two real buildings, so they will look like a cluster of sheds. No name given: I could not tell which fragment is which.
 - `w37974375` was auto-named "CiSTUP" from the nearest POI; it is the SID building (fixed in overrides).
 - Buildings tagged `building=construction` are sites, not finished buildings: draw them as low construction plots, not as 2-storey blocks.
+
+## Buildings vs aerial: the private review page (Dec 2026)
+
+`ref/aerial/index.html` (git-ignored, open it at http://127.0.0.1:8777/ref/aerial/ with `npm run serve`): every building in `campus.json` as a card with its Google satellite crop and the same crop with the map's outline (yellow) and neighbours (cyan), Open Buildings 2.5D coverage, and links to the map, OSM and Google Maps. Made by the geo-reference skill's `review.py`; the imagery is look-only and must never be published or committed.
+
+What it shows: many OSM outlines on campus are off in shape or place against the roofs: e.g. Amenities Hall `w346811776` sits beside the green-roofed hall it should cover, the Advanced Facility for Microscopy `w705794437` is drawn larger than its roof, the PD Block and Jawahar Visitors House (ref/landmarks.md §5b). 150 of 355 cards are flagged by the Open Buildings check, which also fires where trees hide a roof: a flag is a lead to look at, not a finding. A fix goes to OSM through a person who has checked it on the ground (`upstream.md`), not straight into `overrides.json` from Google imagery.
+
+## Tender documents: counts and sizes the imagery can't give (Dec 2026)
+
+**What to do:** search for the institute's own tender notices, e.g. "IISc <place> tender" or "<thing> site:iisc.ac.in". The tender PDFs at `iisc.ac.in/wp-content/uploads/...` include a **bill of quantities (BOQ)** that lists every item with its number and size.
+
+**Reading them:** fetching the PDF returns raw bytes. Save it and extract the text locally (`pypdf` or `pdftotext -layout`), then go to the BOQ pages near the end.
+
+**First use:** the Gymkhana floodlights. Tender IISc/Tender-ELE-4/2022-23 (Feb 2023), pages 79–82, gave the count, height and lamps of each mast: cricket 4 × 30 m, football 4 × 20 m, hockey 8 × 16 m. The aerial had shown only a few shadows. See `landmarks.md` §10.
+
+**Caveats:**
+- A tender is a plan, not proof the thing was built. Check it against the aerial or a photo; here the shadows matched.
+- It gives no positions. Those still come from the aerial.
+
+**Evidence mark:** [cited]; give the tender number and page.
+
+**Worth trying next:** tenders for buildings (storeys, floor areas), roads (lengths, widths) and landscaping.

@@ -1,6 +1,15 @@
 {
   "trees": {
     "canopy": "canopy.png",
+    "species": {
+      "earleafAcacia": { "model": "dome", "leaf": "mahogany", "r": [4.5, 6.4], "h": [1.05, 1.25] },
+      "hogPlum": { "model": "airy", "leaf": "mango", "r": [4, 5.7], "h": [1.05, 1.25] }
+    },
+    "stands": [
+      { "ring": [[473,-620],[569,-611],[568,-592],[472,-601]], "species": "ashoka", "share": 1 },
+      { "area": "w49320521", "species": "earleafAcacia", "share": 0.68 }
+    ],
+    "verge": 6,
     "mix": {
       "mapped": [["rain", 4], ["mahogany", 2], ["neem", 2], ["gulmohar", 1.5], ["copperpod", 1], ["tabebuia", 1], ["mango", 1]],
       "avenue": [["rain", 45], ["mahogany", 20], ["neem", 15], ["silveroak", 10], ["arjuna", 10]],
@@ -61,13 +70,13 @@
     "avenues": [
       ["gulmohar", "gulmoharAvenue"],
       ["javanica", "javanicaAvenue"],
-      ["\\btala\\b", "tala"],
+      ["\\btala\\b", "copperpodAvenue"],
       ["silver\\s*oak", "silveroak"],
       ["mahogany", "mahogany"],
       ["badam", "badam"],
       ["kadamba", "kadambaAvenue"],
       ["arjuna", "arjuna"],
-      ["\\bamra\\b", "mango"],
+      ["\\bamra\\b", "hogPlum"],
       ["nila?giri", "eucalyptus"],
       ["casuarina", "casuarina"],
       ["madhuka", "madhuca"],
@@ -199,7 +208,7 @@
     "outerRoads": ["CV Raman Road", "MS Ramaiah Road", "New BEL Road"]
   },
   "camera": {
-    "fronts": { "w93585381": 2.691592653589793, "w37931109": 1.2207963267948965, "w103539128": 2.481592653589793 },
+    "fronts": { "r8727294": -1.4975, "w93585381": 2.691592653589793, "w37931109": 1.2207963267948965, "w103539128": 2.481592653589793 },
     "hero": { "dy": 14, "az": 2.721592653589793, "pol": 1.16, "dist": 230, "distPortrait": 380 },
     "overview": { "dx": -55, "dy": 290, "az": -0.06, "pol": 1.16, "dist": 1150 },
     "overviewPortrait": { "dx": -65, "dy": 297, "az": 0.12, "pol": 1.05, "dist": 1350 }

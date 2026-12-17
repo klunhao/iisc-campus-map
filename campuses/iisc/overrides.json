@@ -50,6 +50,7 @@
       "addPlaces": ["SSCU Auditorium"],
       "map2019": [14, 91]
     },
+    "w1286609386": { "aliases": ["Aryabhata Hostel", "Aryabhata Tower"], "source": "IISc hostel directory and OSM" },
     "w1391861756": {
       "name": "Aryabhata Married Apartments",
       "kind": "residential",
@@ -289,7 +290,7 @@
       "map2019": [18]
     },
     "w37974512": { "addDepts": ["Electrical Engineering (EE)"], "note": "High Voltage Engineering (2019 map no. 61). The Open Day 2026 map puts its second EE dot (EE is listed at grids 3E and 4E) on this building.", "source": "2019 official map index + Open Day 2026 map", "map2019": [61] },
-    "w37945495": { "depts": ["Department of Computational and Data Sciences (CDS)"], "source": "2019 official map index (nos. 23, 29) + Open Day 2026 map (CDS, SERC)", "map2019": [23, 29] },
+    "w37945495": { "aliases": ["CDS", "SERC", "Computational and Data Sciences"], "depts": ["Department of Computational and Data Sciences (CDS)"], "source": "2019 official map index (nos. 23, 29) + Open Day 2026 map (CDS, SERC)", "map2019": [23, 29] },
     "w37947768": { "addDepts": ["IISc Mathematics Initiative (IMI)"], "aliases": ["MATH"], "source": "2019 official map index (nos. 25, 44) + Open Day 2026 index 'Mathematics (MATH)'", "map2019": [25, 44] },
     "w398078184": { "short": "ICER", "source": "2019 official map index (no. 26)", "note": "2019 map no. 26. The Open Day 2026 map draws its ICER dot on the ICWaR building next door (w37947761).", "map2019": [26] },
     "w37947761": { "short": "ICWaR", "source": "2019 official map index (no. 27)", "map2019": [27] },
@@ -333,8 +334,8 @@
     "w37976777": { "source": "2019 official map index (no. 129) + Open Day 2026 index 'Health Centre'", "map2019": [129] },
     "w691764378": { "source": "OSM name (2019 no. 138 marker is 12 m away)", "map2019": [138] },
     "w696136995": { "aliases": ["C Mess", "D Mess", "C and D Mess"], "source": "2019 official map index (no. 142)", "map2019": [142] },
-    "w37931110": { "aliases": ["NHC Block 2"], "source": "2019 official map index (nos. 111, 141)", "map2019": [111, 141] },
-    "w37931111": { "aliases": ["NHC Block 1"], "source": "2019 official map index (nos. 112, 140)", "map2019": [112, 140] },
+    "w37931110": { "aliases": ["NHC Block 2", "B Block", "B Block Hostel", "B Mess"], "source": "2019 official map index (nos. 111, 141)", "map2019": [111, 141] },
+    "w37931111": { "aliases": ["NHC Block 1", "A Block", "A Block Hostel", "A Mess"], "source": "2019 official map index (nos. 112, 140)", "map2019": [112, 140] },
     "w700366985": { "source": "2019 official map index (no. 102)", "map2019": [102] },
     "w346811791": { "source": "2019 official map index (no. 103)", "map2019": [103] },
     "w696136968": { "source": "2019 official map index (no. 104)", "map2019": [104] },

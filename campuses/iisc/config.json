@@ -4,6 +4,9 @@
   "short": "IISc",
   "city": "Bengaluru",
   "country": "IN",
+  "mapVariants": { "Detailed": "iisc", "OSM": "iisc-osm" },
+  "models": true,
+  "modelCollections": { "Astra": "astra-" },
   "timezone": "Asia/Kolkata",
   "osm": {
     "relation": 9676004,

@@ -1,0 +1,105 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Astra · IISc building studies</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f7f2;color:#183832;font:15px/1.48 system-ui,sans-serif}
+main{max-width:1490px;margin:auto;padding:22px 4vw}header,nav,.row,.controls,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}
+header{padding-bottom:14px;border-bottom:1px solid #c7d0c8}strong{letter-spacing:.2em}small,.meta{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:#597268}
+h1{font:normal clamp(27px,3.4vw,49px)/1.12 Georgia,serif;margin:21px 0}h2{font:normal 24px Georgia,serif;margin:12px 0 8px}button{border:1px solid #cbd4ca;background:transparent;border-radius:7px;padding:9px 13px;color:inherit;font:inherit;cursor:pointer}
+button:hover{background:#e4ebe3}button[aria-pressed=true]{background:#19493e;color:white;border-color:#19493e}
+.layout{display:grid;grid-template-columns:minmax(0,2.7fr) minmax(265px,1fr);gap:24px}
+#stage{position:relative;overflow:hidden;border-radius:14px;height:clamp(408px,61vh,760px);background:#ebeadc}
+canvas,#large{width:100%;height:100%;display:block;touch-action:none;object-fit:contain}
+canvas{cursor:grab}canvas:active{cursor:grabbing}[hidden]{display:none!important}
+.controls{margin-top:12px}#caption{position:absolute;left:13px;bottom:11px;background:#fffffff0;padding:6px 11px;border-radius:6px;font-size:13px;pointer-events:none}
+aside img{width:100%;max-height:260px;object-fit:contain;background:#eae9dd;border-radius:10px;display:block;cursor:zoom-in}
+aside p{margin:6px 0 13px;font-size:14px}a{color:#336452;text-underline-offset:3px}
+footer{margin-top:18px;padding:14px 0;border-top:1px solid #c7d0c8;font-size:13px;color:#537066}
+#credit{font-size:12px}#credit a{display:inline-block}#tip{font-size:13px;color:#526f65;margin:9px 0}
+@media(max-width:850px){.layout{display:block}aside{margin-top:20px}#stage{height:min(53vh,68vw);min-height:245px}.row{margin-bottom:12px}button{font-size:13px;padding:8px}header{gap:12px}}
+</style>
+<main><header><div><strong>ASTRA</strong> &nbsp; / &nbsp; IISc building studies</div><nav id="buildings" aria-label="Buildings"></nav></header>
+<div class="row"><h1 id="name"></h1><nav id="version" aria-label="Compare versions"><button>Astra</button><button>Earlier model</button><button>Photo</button></nav></div>
+<div class="layout"><section>
+<div id="stage"><canvas aria-label="Rotatable building model" tabindex="0"></canvas><img id="large" hidden alt="Reference photograph"><div id="caption"></div></div>
+<div class="controls" id="controls"><nav id="view" aria-label="Camera"><button>Entrance</button><button>Whole building</button><button>Roof</button></nav>
+<button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="reset">Reset</button></div>
+<p id="tip">Drag to orbit · Shift-drag to pan · Scroll to zoom · Arrow keys to turn</p>
+</section>
+<aside><img id="photo" alt="Entrance photograph" tabindex="0" role="button"><p id="credit"></p>
+<h2>From the photograph</h2><p id="seen"></p><h2>Still to check</h2><p id="todo"></p>
+<details><summary>Sources</summary><p id="from"></p><a href="https://dese.iisc.ac.in/photo-gallery/">DESE gallery</a> · <a href="https://ee.iisc.ac.in/about-department/">EE history</a> · <a href="https://www.youtube.com/watch?v=J-klHGY78ak&t=47s">ECE walk</a></details></aside></div>
+<footer><span>Review models · Local comparison · Simplified daylight</span><span>Building footprints © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL</span></footer></main>
+<script>
+const gallery=/*MESHES*/;
+/*RENDER*/
+const $=id=>document.getElementById(id), canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+let selected=0,version=0,preset=0,cam,mesh,revision=0,request=0,drag;
+const decoded=new Map();
+function press(id,i){[...$(id).children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j))}
+function controls(id,fn){[...$(id).children].forEach((b,j)=>b.onclick=()=>fn(j))}
+function draw(quick=false){
+  cancelAnimationFrame(request);
+  request=requestAnimationFrame(()=>{
+    if(!mesh||version===2)return;
+    const r=canvas.getBoundingClientRect(), k=Math.min(quick?.65:2,(quick?660:1900)/r.width);
+    const w=canvas.width=Math.max(1,Math.round(r.width*k)),h=canvas.height=Math.max(1,Math.round(r.height*k));
+    ctx.putImageData(new ImageData(render(mesh,w,h,cam,quick),w,h),0,0);
+  });
+}
+function orient(i){preset=i;cam=framing(gallery[selected].key,['door','whole','roof'][i]);press('view',i);draw()}
+async function change(i){
+  version=i;const cur=++revision,entry=gallery[selected],key=entry.key+i;
+  press('version',i);$('large').hidden=i!==2;
+  canvas.hidden=$('controls').hidden=$('tip').hidden=i===2;
+  $('caption').textContent=i===2?'Photograph · '+entry.photo.year:'Loading model…';
+  if(i===2)return;
+  mesh=null;
+  try{
+    if(!decoded.has(key)){
+      const bytes=Uint8Array.from(atob(entry.variants[i]),c=>c.charCodeAt(0));
+      const result=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+      decoded.set(key,new Float32Array(result));
+    }
+    if(cur!==revision)return;
+    mesh=decoded.get(key);$('caption').textContent=(i?'Earlier model':'Astra')+'   /   '+entry.title;draw();
+  }catch(e){$('caption').textContent='Open in a current browser with gzip support.';console.error(e)}
+}
+function select(i){
+  selected=i;press('buildings',i);
+  const b=gallery[i],p=b.photo;
+  $('name').textContent=i===0?'Electronic Systems Engineering':b.title;
+  $('photo').src=$('large').src=p.src;
+  $('photo').alt=$('large').alt=b.title+' entrance, '+p.year;
+  $('credit').replaceChildren();
+  const a=document.createElement('a');a.href=p.source;a.textContent=p.author+' · '+p.year+' · '+p.license;
+  $('credit').append(a);
+  for(const k of ['seen','todo','from'])$(k).textContent=b.note[k];
+  orient(0);change(0);
+}
+gallery.forEach((item,i)=>{const b=document.createElement('button');b.textContent=['DESE','Signal Processing','Electrical Engineering'][i];$('buildings').append(b)});
+controls('buildings',select);controls('version',change);controls('view',orient);
+$('photo').onclick=()=>change(version===2?0:2);
+$('photo').onkeydown=e=>{if(e.key==='Enter')$('photo').click()};
+$('reset').onclick=()=>orient(preset);
+function zoom(f){cam.span=Math.min(360,Math.max(4,cam.span*f));draw()}
+$('plus').onclick=()=>zoom(.78);$('minus').onclick=()=>zoom(1.28);
+canvas.onwheel=e=>{e.preventDefault();zoom(Math.exp(Math.max(-.25,Math.min(.25,e.deltaY*.002))))};
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
+canvas.onlostpointercapture=()=>{drag=null;draw()};
+function turn(x,y){cam.a-=x;cam.e=Math.max(.025,Math.min(Math.PI/2,cam.e+y))}
+canvas.onpointermove=e=>{
+  if(!drag)return;
+  const dx=e.clientX-drag[0],dy=e.clientY-drag[1];drag=[e.clientX,e.clientY];
+  if(e.shiftKey){
+    const [r,u]=axes(cam.a,cam.e);
+    cam.center=cam.center.map((v,j)=>v+(dy*u[j]-dx*r[j])*cam.span/canvas.clientWidth);
+  }else turn(dx*.008,dy*.008);
+  draw(true);
+};
+canvas.onkeydown=e=>{
+  if(!e.key.startsWith('Arrow'))return;
+  e.preventDefault();turn(e.key==='ArrowRight'?.15:e.key==='ArrowLeft'?-.15:0,e.key==='ArrowUp'?.12:e.key==='ArrowDown'?-.12:0);draw()
+};
+addEventListener('resize',()=>draw());select(0);
+</script></html>

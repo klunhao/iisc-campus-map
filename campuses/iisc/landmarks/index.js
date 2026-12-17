@@ -17,6 +17,7 @@
 // Other photographed buildings (Electrical Engineering, Electronic Systems Engineering, Signal
 // Processing, Aerospace) are styled one by one in style.json (buildings.byId), so they are not
 // claimed here.
+import { district, shopIds, parking } from '../models/district.js';
 import { MAIN, buildMainBuilding, buildDressing } from './main-building.js';
 import { LIBRARY, buildLibrary } from './library.js';
 import { AUDITORIUM, buildAuditorium } from './auditorium.js';
@@ -29,19 +30,44 @@ import { icon } from './icons.js';
 function find(data, def) {
   const b = data.buildings.find((x) => x.id === def.id);
   if (!b) return null;
-  return Math.hypot(b.centroid[0] - def.origin[0], b.centroid[1] - def.origin[1]) < 12 ? b : null;
+  const anchor = def.anchor || def.origin; // some studies use the entrance as the local origin
+  return Math.hypot(b.centroid[0] - anchor[0], b.centroid[1] - anchor[1]) < 12 ? b : null;
 }
 
 const DEFS = [MAIN, LIBRARY, AUDITORIUM];
 
 function claims(data) {
-  return DEFS.map((d) => find(data, d)).filter(Boolean).map((b) => b.id);
+  const ids = [...DEFS, ...district].map((d) => find(data, d)).filter(Boolean).map((b) => b.id);
+  if (ids.includes(district[0].id)) ids.push(...shopIds.filter(id => data.buildings.some(b => b.id === id)));
+  return ids;
 }
 
 // tools (src/world3d/landmarks.js): kit() a new toolkit, place(kit, origin, deg, building, name)
 // puts a finished one in the world, localizer(origin, deg) maps campus points into its frame,
 // safely(name, fn) keeps one failing model from taking the others down, colours.
 function build(data, { kit, place, localizer, safely, colours: C }) {
+  for (const def of district) {
+    const b = find(data, def);
+    if (b) safely(def.name, () => {
+      const k = kit();
+      k.sharedGround = true;
+      if (def === district[0]) k.placeShop = (shop, build) => {
+        const footprint = data.buildings.find(x => x.id === shop.id);
+        if (!footprint) return;
+        const storefront = kit();
+        storefront.study = true;
+        build(storefront, shop, footprint.footprint);
+        place(storefront, def.origin, def.deg, footprint);
+      };
+      def.build(k, C, b, localizer(def.origin, def.deg));
+      place(k, def.origin, def.deg, b);
+    });
+  }
+  safely('hostel cycle parking', () => {
+    const racks = kit();
+    parking(racks, data);
+    if (racks.pos.length) place(racks, [0,0], 0, null, 'landmark:cycle-parking');
+  });
   const main = find(data, MAIN);
   if (main) safely('main building', () => {
     const k = kit(); buildMainBuilding(k, C);

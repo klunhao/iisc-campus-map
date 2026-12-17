@@ -31,6 +31,16 @@ The code that draws the map is [campus-map-engine](https://github.com/klunhao/ca
 | `site.js` | the campus this site opens on |
 | `manifest.webmanifest`, `icons/` | the installed app's name and icons (`npx campus-pwa`) |
 
+[Tree species by location, visual references and modelling assumptions](docs/tree-references.md)
+
+## Astra building studies
+
+Use the buildings button on the map to open the library. Choose **Astra** for the 22 studies, **Original** for the earlier model where available, or **Basic block** for the generic rendering of the selected footprint. [Open Sarvam and the hostels](http://127.0.0.1:8777/models.html?collection=Astra&m=astra-sarvam&v=area&d=full) or [read the reference register](docs/sarvam-references.md).
+
+[B Block, Aryabhata and engineering references](docs/hostels-engineering.md) include camera links and colour estimates.
+
+On the map, use **OSM** and **Detailed** to switch packs. Both share the same coordinate origin. [Detailed neighbourhood](http://127.0.0.1:8777/?view=3d&cam=-300,-387,345) · [OSM baseline](http://127.0.0.1:8777/?pack=iisc-osm&view=3d&cam=-300,-387,345). The baseline uses the saved OSM snapshot and generic rendering, with estimates for missing heights. `npm run build` refreshes both packs.
+
 ## Run it
 
 ```sh

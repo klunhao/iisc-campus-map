@@ -1,0 +1,20 @@
+{
+  "id": "iisc-osm",
+  "name": "Indian Institute of Science",
+  "short": "IISc",
+  "city": "Bengaluru",
+  "country": "IN",
+  "timezone": "Asia/Kolkata",
+  "osm": {
+    "relation": 9676004,
+    "keepTags": [
+      "name:kn"
+    ],
+    "styleTags": false
+  },
+  "mapVariants": {
+    "Detailed": "iisc",
+    "OSM": "iisc-osm"
+  },
+  "climate": "tropical-savanna"
+}

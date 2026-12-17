@@ -15,8 +15,8 @@
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "campus": "campus",
-    "build": "campus build iisc",
-    "check": "campus validate iisc && campus check iisc",
+    "build": "campus build iisc && node tools/osm-baseline.mjs",
+    "check": "campus validate iisc && campus check iisc && campus validate iisc-osm && campus check iisc-osm",
     "serve": "campus-serve",
     "shot": "campus-shot",
     "site": "campus-site"
