@@ -1,5 +1,6 @@
 {
   "trees": {
+    "canopy": "canopy.png",
     "mix": {
       "mapped": [["rain", 4], ["mahogany", 2], ["neem", 2], ["gulmohar", 1.5], ["copperpod", 1], ["tabebuia", 1], ["mango", 1]],
       "avenue": [["rain", 45], ["mahogany", 20], ["neem", 15], ["silveroak", 10], ["arjuna", 10]],

@@ -12,6 +12,7 @@
 //   JRD Tata Library        w37931109   library.js         rubble-stone centre panel, jali wings, sage fascia, court
 //   J.N. Tata Auditorium    w103539128  auditorium.js      NSSC: pink stone, white slab and canopy, raised hall
 //   Swimming Pool (area)    w93585376   pool.js            rim, coping, tiled deck and ladders round the OSM water
+//   Gymkhana grounds (areas) w27286098… gymkhana.js       running track, galleries, turf pitches, tennis courts
 //
 // Other photographed buildings (Electrical Engineering, Electronic Systems Engineering, Signal
 // Processing, Aerospace) are styled one by one in style.json (buildings.byId), so they are not
@@ -20,6 +21,7 @@ import { MAIN, buildMainBuilding, buildDressing } from './main-building.js';
 import { LIBRARY, buildLibrary } from './library.js';
 import { AUDITORIUM, buildAuditorium } from './auditorium.js';
 import { POOL, buildPool } from './pool.js';
+import { GYM, gymkhanaInPlace, buildGymkhana } from './gymkhana.js';
 import { plan } from './plan.js';
 import { icon } from './icons.js';
 
@@ -68,6 +70,12 @@ function build(data, { kit, place, localizer, safely, colours: C }) {
     if (Math.hypot(c[0] - POOL.origin[0], c[1] - POOL.origin[1]) > 12) return;
     const k = kit(); buildPool(k, C, pool.ring.map(localizer(c, 0)));
     place(k, c, 0, null, 'landmark:swimming-pool');
+  });
+
+  // the Gymkhana grounds are OSM areas too: drawn only while the cricket ground is where expected
+  if (gymkhanaInPlace(data.areas)) safely('gymkhana', () => {
+    const k = kit(); buildGymkhana(k, C, localizer(GYM.origin, 0));
+    place(k, GYM.origin, 0, null, 'landmark:gymkhana-grounds');
   });
 }
 

@@ -34,12 +34,15 @@ The code that draws the map is [campus-map-engine](https://github.com/klunhao/ca
 ## Run it
 
 ```sh
-npm install
+npm ci
+npm test
 npm run serve          # http://127.0.0.1:8777/
 npm run build          # campuses/iisc/campus.json from raw/ and overrides.json
 npm run check          # validate and check the pack
 npm run shot -- "index.html?view=3d" .shots/check.png
 ```
+
+The archive in `vendor/` is an unreleased snapshot of the engine with canopy support. The lockfile pins its contents. Once a release includes canopy support, switch the dependency to that tag, remove the archive and regenerate the lockfile.
 
 To work on the engine at the same time, link your checkout of it: `npm link` in campus-map-engine, then `npm link campus-map-engine` here. Anything that would help every campus (a tool, a check, a rendering rule) goes in the engine.
 

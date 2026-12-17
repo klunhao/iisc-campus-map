@@ -9,6 +9,8 @@
 //
 // t: the map's paint tools: { P (palette), layer, addRing, addLine, addCircle, addSweep, addShape,
 // offsetRing, minRect, mix, inPoly, ink, paper, thin, edge, byId, list }.
+import { gymkhanaInPlace, paintGymkhana } from './gymkhana.js';
+
 const MAIN_ID = 'w93585381', LIB_ID = 'w37931109', AUD_ID = 'w103539128';
 const LIB_COURT = 'w700172523', FORECOURT = 'w1319188507', STATUE = 'n445607292';
 // the auditorium's raised hall: the square of the outline turned 45 degrees at the south (OSM
@@ -34,10 +36,13 @@ function buildings(data, { P, byId, inPoly }) {
 }
 
 // the Main Building's forecourt is bare tan sand (ref/landmarks.md §1), not lawn
-function landuse(data, { P, list, layer, addRing }) {
+function landuse(data, t) {
+  const { P, list, layer, addRing } = t;
   const LM = P.landmarksRefiner || {};
   const fc = data.areas.find((a) => a.id === FORECOURT);
   if (fc) addRing(layer(list, { fill: LM.forecourt || P.path, fillAlpha: 0.5, rule: 'evenodd' }), fc.ring, fc.holes);
+  // the Gymkhana's track, turf and courts (gymkhana.js), while the cricket ground is in the data
+  if (gymkhanaInPlace(data.areas)) paintGymkhana(data, t);
 }
 
 function paint(data, t) {

@@ -23,6 +23,7 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
+      - run: npm test
       - name: Assemble the site
         run: npx campus-site _site
       - uses: actions/configure-pages@v5

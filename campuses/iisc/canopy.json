@@ -1,0 +1,29 @@
+{
+ "format": "campus-map-engine canopy v1",
+ "cell": 2.0,
+ "x0": -760.58,
+ "yTop": 948.43,
+ "w": 761,
+ "h": 949,
+ "value": "canopy height, whole metres (0 = no tree), row 0 north",
+ "sources": [
+  {
+   "name": "Meta/WRI High Resolution Canopy Height Maps v1 (Tolan et al. 2024)",
+   "licence": "CC BY 4.0",
+   "url": "https://dataforgood-fb-data.s3.amazonaws.com/forests/v1/alsgedi_global_v6_float/chm/123303312.tif",
+   "imagery": "2019-12-28",
+   "lane": "open",
+   "credit": "Meta and WRI canopy height (2019, CC BY 4.0)"
+  },
+  {
+   "name": "Sentinel-2 L2A S2C_43PGQ_20261123_0_L2A",
+   "licence": "Copernicus open data (credit: contains modified Copernicus Sentinel data)",
+   "imagery": "2026-11-23",
+   "lane": "open",
+   "use": "canopy dropped where 10 m NDVI < 0.35",
+   "credit": "contains modified Copernicus Sentinel data (2026)"
+  }
+ ],
+ "made": "2026-12-16",
+ "share": 0.533
+}

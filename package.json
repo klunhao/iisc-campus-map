@@ -5,6 +5,7 @@
   "type": "module",
   "license": "MIT",
   "files": [
+    "vendor/*.tgz",
     "campuses/",
     "!campuses/*/raw",
     "site.js",
@@ -12,6 +13,7 @@
     "icons/"
   ],
   "scripts": {
+    "test": "node --test test/*.test.mjs",
     "campus": "campus",
     "build": "campus build iisc",
     "check": "campus validate iisc && campus check iisc",
@@ -20,6 +22,6 @@
     "site": "campus-site"
   },
   "dependencies": {
-    "campus-map-engine": "github:klunhao/campus-map-engine#v0.4.0"
+    "campus-map-engine": "file:vendor/campus-map-engine-0.4.0.tgz"
   }
 }

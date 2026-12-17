@@ -85,6 +85,19 @@ Surroundings **[photo]**: the forecourt between the facade and the statue is **b
 - 2019 map no. 122 puts it at ≈ (−343, −634). In OSM (Nov 2026) that footprint is **`w1570323574`, tagged `building=construction`** inside a `landuse=construction` area, so it looks to be under redevelopment. Recorded in `data/overrides.json` as a note; **not renamed**. The grounds are separate (`w1319188521` IISc Gymkhana, cricket `w27286098`, hockey `w26983364`, football `w1319188526`, tennis ×2).
 - How it looked in 2024 **[photo]** `commons-IISc_Gymkhana_day_2024.jpg` (night: `commons-IISc_Gymkhana.jpg`): 2–3 storey block, **peach/salmon walls** `#f0c4a8`, a dark red-brown band `#9c4a3c` at first-floor level, a row of small square clerestory windows, a **sawtooth of small red pyramid roofs** along the top, a flat porch with the sign "INDIAN INSTITUTE OF SCIENCE GYMKHANA", royal palms in front.
 
+### 5b. The grounds (Dec 2026, `landmarks/gymkhana.js`, woods in `data.mjs`, two blocks in `overrides.json` `add`)
+
+Marks as in `ref/models.md`: **[looked]** seen on Google satellite (geo-reference skill, a 10 m campus-metre grid laid on it), nothing traced into OSM, the images kept only in git-ignored `ref/gymkhana/`; **[osm]** from OSM tags; **[photo]** an openly licensed photo.
+
+- The grounds sit south-west of C V Raman Road, reached by the covered footbridge `w37930147` **[osm]**.
+- **Cricket ground** `w27286098`: a red running track of about six lanes, 8 m wide, round the field; outer edge x −511.5…−373.5, y −537.5…−692.5, drawn as an ellipse centred (−442.5, −615) **[looked]**. OSM's ring sits 2–3 m inside the outer edge, 9 m inside on the north. Terraced galleries outside the track on the north-east, from just north of east round to north **[looked]**; their height (4 steps of 0.45 m) is a **[guess]**. A lattice floodlight mast shows behind the Gymkhana in the 2024 photo **[photo]**; not drawn, as the masts' number and places are not clear from above. Blue and purple patches at the field's east and west edges look like temporary covers: not drawn.
+- **Football** `w1319188526` and **hockey** `w26983364`: artificial turf **[osm]** (`surface=artificial_turf`), football the darker blue-green and hockey a brighter green, with full markings **[looked]**. Turf edges from the aerial: football x −607…−507, y −524…−470; hockey x −605…−513, y −585…−530 (OSM's football ring stopped 13 m short on the east; `data.mjs` sets both rings to these). Red paving round and between them, running east to the track **[looked]**.
+- **Tennis** `w346876301`, `w1319188525`: two blue hard courts on a green surround, enclosure x −497…−460, y −526…−481 **[looked]**.
+- **Two small blocks not in OSM or Overture** **[looked]**: grey-roofed, north of the football ground (x −605…−570, y −466…−455) and south of the hockey ground (x −568…−547, y −607.5…−596), each beside a red-paved strip. What they are (pavilion, changing rooms, store) and their storeys are a **[guess]**.
+- **Woods**: the aerial shows this corner as closed canopy, with clearings only for the grounds, the PD Block and the Jawahar Visitors House; OSM maps it as a park. Four wood outlines in `data.mjs` (`x_gym_wood1`–`4`), kept 4 m inside the campus wall, ±5 m **[looked]**.
+- **Not changed, for a person to check**: the **PD Block** `w346876430` footprint runs about 45 m further south than the roofs the aerial shows (x −669…−630, y −497…−530; the rest is canopy, which may hide a wing); the **Jawahar Visitors House** `w346876258` is a courtyard building whose roofs reach about 10 m further east than OSM's outline. Open Buildings 2.5D heights for both are weak (4–4.5 m median, under 40% of the footprint seen through the trees). The **Gymkhana building** `w1570323574` stood in the 2024 photos, and the aerial shows its row of pyramid roofs; OSM (2026) still tags it `building=construction`. Left as OSM has it until someone confirms whether it is being rebuilt.
+- The arc of slim trees along the road round the cricket ground's west side is the engine's casuarina avenue for that road (Casuarina Marg): not checked against the ground.
+
 ## 6. Main Guest House
 
 - **OSM id `r16170559`**, centroid (304, 86), ≈ 69 × 57 m with one courtyard. 2019 map no. 160. **[osm]**
@@ -105,3 +118,31 @@ Surroundings **[photo]**: the forecourt between the facade and the statue is **b
 - Seen from a height the campus is one continuous canopy with only the tall new blocks and the tower poking out (`commons-IISc_guest_house.jpg`).
 - Roads are tree tunnels. **Gulmohar Marg** runs under gulmohars that turn flame-orange in April–June (`commons-IISC_Bangalore_Campus.jpg`, `commons-Gulmohar_Marg_IISc_2018.jpg`, `commons-IISc_2.jpg`). Road names in OSM are tree names (Gulmohar, Mahogany, Badam, Silver Oak, Kadamba, Arjuna, Tala, Amra, Nilagiri, Casuarina), a good hint for which species to plant along each.
 - Ground under the trees is often bare red-brown laterite, not grass.
+
+## 9. Tree cover (canopy mode, Dec 2026)
+
+- `campuses/iisc/canopy.png` + `.json` (published): Meta/WRI 1 m canopy height (CC BY 4.0), imagery **2019-12-28** for the IISc tile, with canopy dropped where a **Sentinel-2 scene of 2026-11-23** shows 10 m NDVI under 0.35 (trees gone since). 53% of the box under canopy. **[measured]**
+- `ref/canopy/canopy-private.png` (git-ignored, never published): trees segmented from the Google satellite image (2024–25 by its buildings; Google gives no date), heights from the 2019 map where it has them, else 9 m. 59% under canopy. Matches the aerial better (e.g. the strip north of the cricket ground the 2019 map misses). Look at it locally: `index.html?canopy=ref/canopy/canopy-private.png`. **[looked]**
+- Both grids blank pitches, water, car parks and playgrounds. Made with the geo-reference skill's `canopy.py`; comparisons in `ref/gymkhana/7-tree-cover/`.
+- The hand-drawn Gymkhana woods (`data.mjs` `x_gym_wood1`–`4`) now only colour the ground and pick the wood mix of species: in canopy mode the grid decides where trees stand.
+- **Later (a visitor's note, Dec 2026):** canopy mode puts trees in the right places, but the species look wrong. The real canopy is mostly broad, spreading shade trees (rain tree, gulmohar, mango and the like), while the map mixes in many conical and columnar ones (casuarina, silver oak, eucalyptus columns). Next step: in canopy mode, weight the mix towards broad crowns, and keep the columnar species to the rows and avenues where they really stand (e.g. Casuarina Marg).
+
+## 10. Floodlights and nets (Dec 2026)
+
+In `landmarks/gymkhana.js` (`LIGHTS`, `NETS`); the pictures are in `ref/gymkhana/8-lights-nets/` and `9-claude-vs-astra/`.
+- **Counts, heights and lamps** come from IISc tender IISc/Tender-ELE-4/2022-23 (Feb 2023), its bill of quantities **[cited]** (https://iisc.ac.in/wp-content/uploads/2023/02/GymkhanaTDfloodLight.pdf, p. 79-82):
+  - cricket: 4 masts of 30 m, 36 x 960 W lamps each
+  - football: 4 masts of 20 m, 16 x 500 W each
+  - hockey: 8 masts of 16 m, 8 x 500 W each
+  - all tubular steel high masts with a head frame and a caged ladder
+- **Oval masts**: lamp-frame marks at bearings 120°, 217° and 298° from the oval's centre **[looked]**. A mast by the Gymkhana building is in the Commons photo IISc_Gymkhana (2024) **[photo]**; its bearing of 35° is a **[guess]**. Places ±8 m.
+- **Pitch masts**: along both long sides.
+  - Football, north side: x −585 and −528, from their shadows **[looked]**.
+  - Hockey, south side: about −577, −548 and −519 **[looked]**, spread to four.
+  - The strip between the pitches holds a row of shadows, read as the other side's masts **[looked]**.
+  - Each x is ±4 m.
+- **Nets**:
+  - Turf pitches: on their edges, from the dark fence line on the aerial **[looked]**.
+  - Cricket ground: a cage on the track's outer edge, from the dotted line of posts round it on the aerial and a visitor who knows the ground **[looked]**.
+  - Heights (pitch 7 m, oval 6 m) and gates are a **[guess]**.
+- To check on the ground: net heights, where the oval cage has gates, and the north-east mast's place.

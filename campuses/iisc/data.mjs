@@ -62,4 +62,60 @@ export const labels = {
   memorial: /tata/i,                     // the founder's statue
 };
 
+// ---------- the Gymkhana side of C V Raman Road ----------
+// The aerial (Google satellite, looked at only; ref/landmarks.md §5) shows this corner as woodland
+// with clearings for the grounds, where OSM maps only a park: these woods let the planting rules
+// fill it. Outlines on a 10 m campus grid, kept 4 m inside the campus wall; ±5 m.
+const GYM_WOODS = [
+  // between the football ground and C V Raman Road, west of the tennis courts
+  [[-618, -390], [-556, -429], [-525, -447], [-525, -451], [-618, -451]],
+  // west of Casuarina Marg, round and south of the PD Block
+  [[-629, -478], [-629, -562], [-640, -585], [-660, -596], [-690, -540], [-716, -492], [-716, -478]],
+  // south of the hockey ground down to the Student Amenities Centre
+  [[-590, -614], [-516, -614], [-512, -640], [-514, -684], [-540, -684], [-566, -628], [-590, -630]],
+  // between the tennis courts, the track's galleries and the road
+  [[-458, -486], [-400, -520], [-378, -533], [-392, -545], [-420, -536], [-458, -533]],
+];
+// OSM's turf pitches, set to the edges the aerial shows (its football ring stops 13 m short of the
+// east end), so the markings and the planting match the turf (landmarks/gymkhana.js TURF)
+const GYM_PITCHES = {
+  w1319188526: [[-607, -524], [-507, -524], [-507, -470], [-607, -470]],
+  w26983364: [[-605, -585], [-513, -585], [-513, -530], [-605, -530]],
+};
+
+const ccw = (r) => (r.reduce((s, p, i) => { const q = r[(i + 1) % r.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) > 0 ? r : [...r].reverse());
+
+// The cricket ground's cage stands on the running track's outer edge (landmarks/gymkhana.js NETS).
+// OSM's cricket area (w27286098) is a rough ring 0.9-1.04 of that edge; set it to the cage line, so
+// the engine keeps lamps, benches and trees off the track as it does off any pitch. The service
+// road w37930010 west of the oval runs 2-4 m from the track's edge in OSM, its 4.5 m surface over
+// the cage; the aerial shows the paving just outside it [looked]. Push it to at least 5 m out.
+import { GYM, gymkhanaInPlace, OVAL, NETS, ellipse } from './landmarks/gymkhana.js';
+const CAGE = () => ccw(ellipse(OVAL.a + NETS.ovalAt, OVAL.b + NETS.ovalAt, { n: 96 }));
+function clearOfTrack(line, min) {
+  const [cx, cy] = OVAL.c, dense = [];
+  for (let i = 0; i < line.length; i++) {
+    const p = line[i], q = line[i + 1]; dense.push(p);
+    if (!q) break;
+    const n = Math.floor(Math.hypot(q[0] - p[0], q[1] - p[1]) / 4);
+    for (let j = 1; j < n; j++) dense.push([p[0] + ((q[0] - p[0]) * j) / n, p[1] + ((q[1] - p[1]) * j) / n]);
+  }
+  return dense.map(([x, y]) => {
+    const dx = x - cx, dy = y - cy, k = Math.hypot(dx / OVAL.a, dy / OVAL.b), r = Math.hypot(dx, dy);
+    const out = r - r / k;                                      // metres outside the track's edge, along the radius
+    return out >= min ? [x, y] : [cx + (dx / r) * (r / k + min), cy + (dy / r) * (r / k + min)];
+  }).map(([x, y]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10]);
+}
+
+export function enrich(out, { warn = console.warn } = {}) {
+  if (!gymkhanaInPlace(out.areas)) {
+    warn('Gymkhana cricket ground missing or displaced. Skipping grounds adjustments.');
+    return;
+  }
+  GYM_WOODS.forEach((ring, i) => out.areas.push({ id: `x_gym_wood${i + 1}`, kind: 'wood', name: null, ring: ccw(ring), holes: [] }));
+  for (const a of out.areas) if (GYM_PITCHES[a.id]) a.ring = GYM_PITCHES[a.id];
+  for (const a of out.areas) if (a.id === GYM.cricket) a.ring = CAGE();
+  for (const r of out.roads) if (r.id === 'w37930010') r.line = clearOfTrack(r.line, 5);
+}
+
 export const summary = (out) => [`map2019 numbers on ${out.buildings.filter(b => b.map2019).length} buildings`];
