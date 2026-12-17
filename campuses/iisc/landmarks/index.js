@@ -17,7 +17,10 @@
 // Other photographed buildings (Electrical Engineering, Electronic Systems Engineering, Signal
 // Processing, Aerospace) are styled one by one in style.json (buildings.byId), so they are not
 // claimed here.
-import { district, shopIds, parking } from '../models/district.js';
+// The Astra studies (models/district.js) are for local dev only: they load on localhost and in
+// Node (tests, tools), never on the published site, which keeps the three landmarks above.
+const local = typeof location === 'undefined' || /^(localhost|127\.0\.0\.1|\[::1\])$|\.localhost$/.test(location.hostname);
+const { district, shopIds, parking } = local ? await import('../models/district.js') : { district: [], shopIds: [], parking: null };
 import { MAIN, buildMainBuilding, buildDressing } from './main-building.js';
 import { LIBRARY, buildLibrary } from './library.js';
 import { AUDITORIUM, buildAuditorium } from './auditorium.js';
@@ -38,7 +41,7 @@ const DEFS = [MAIN, LIBRARY, AUDITORIUM];
 
 function claims(data) {
   const ids = [...DEFS, ...district].map((d) => find(data, d)).filter(Boolean).map((b) => b.id);
-  if (ids.includes(district[0].id)) ids.push(...shopIds.filter(id => data.buildings.some(b => b.id === id)));
+  if (district.length && ids.includes(district[0].id)) ids.push(...shopIds.filter(id => data.buildings.some(b => b.id === id)));
   return ids;
 }
 
@@ -63,7 +66,7 @@ function build(data, { kit, place, localizer, safely, colours: C }) {
       place(k, def.origin, def.deg, b);
     });
   }
-  safely('hostel cycle parking', () => {
+  if (parking) safely('hostel cycle parking', () => {
     const racks = kit();
     parking(racks, data);
     if (racks.pos.length) place(racks, [0,0], 0, null, 'landmark:cycle-parking');
