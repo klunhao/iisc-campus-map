@@ -26,8 +26,6 @@ jobs:
       - run: npm test
       - name: Assemble the site
         run: npx campus-site _site
-      - name: Leave the local-dev studies out
-        run: node tools/live-site.mjs _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
