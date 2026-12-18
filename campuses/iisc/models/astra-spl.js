@@ -43,4 +43,4 @@ function build(k){
   k.box(-7.1,-4.1,-28,-1.2,8.04,8.29,'#d6d5c9');
   if(k.lod===2)for(let i=0;i<57;i++)k.box(-7.1,-4.1,-28+i*.47,-27.96+i*.47,8.29,8.34,white);
 }
-export default {id:'w346811798',origin:[41.2,148.6],deg:87,name:'Astra · Signal Processing',basis:'pictures',build};
+export default {id:'w346811798',origin:[41.2,148.6],deg:87,name:'Custom · Signal Processing',basis:'pictures',build};

@@ -1,6 +1,6 @@
 // A second version of a study. Each build uses its own Kit, including on the map.
 export function study(base, focus, finish) {
-  return { ...base, name: 'Astra · ' + base.name, focus, inMap: true,
+  return { ...base, name: 'Custom · ' + base.name, focus, inMap: true,
     build(k, C, b, local) {
       k.study = base.name.split(' ')[0].toUpperCase();
       k.sharedGround = true;

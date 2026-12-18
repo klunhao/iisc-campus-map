@@ -3,7 +3,7 @@ import { hostelColours, shell } from './parts.js';
 
 // Keep the surveyed outline and 42 m roofline. Twelve upper tiers and the
 // entrance level are a working interpretation, not a count from a facade photo.
-export default { ...base,name:'Astra · Aryabhatta Hostel', inMap:true,
+export default { ...base,name:'Custom · Aryabhatta Hostel', inMap:true,
   focus:[-651,-208,22,-0.42,1.19,144],
   neighbourhood:()=>import('./west.js'),
   build(k,C0,b,L) {

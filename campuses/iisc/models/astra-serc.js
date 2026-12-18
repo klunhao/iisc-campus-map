@@ -43,7 +43,7 @@ function corners(k,b,L,wall){
   });
 }
 
-export default {...base,name:'Astra · Computational and Data Sciences (CDS) / SERC',inMap:true,
+export default {...base,name:'Custom · Computational and Data Sciences (CDS) / SERC',inMap:true,
   focus:[580,-491,8.9,-0.82,1.45,51],
   viewpoints:{
     tower:['Rounded stair',[589,-489,9.5,0.54,1.46,44]],

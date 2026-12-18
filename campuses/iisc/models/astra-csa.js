@@ -201,7 +201,7 @@ function build(k,C0,b,L) {
   k.frame(...L([519,-614.8]),4,()=>k.roof(-19,19,-5.75,5.75,11.6,13.4,'u',C.shutter,{gable:white,over:0.4}));
 }
 
-export default {...base,name:'Astra · Computer Science and Automation (CSA)',inMap:true,
+export default {...base,name:'Custom · Computer Science and Automation (CSA)',inMap:true,
   focus:[487.6,-615.5,2.08,-1.50,1.56,13.6],
   viewpoints:{
     frontage:['Materials side',[488,-622,5.7,-1.85,1.4,33]],

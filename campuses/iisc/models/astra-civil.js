@@ -2,7 +2,7 @@ import base from './civil.js';
 import { glazing, courses } from './astra-parts.js';
 import { plainHostel } from './parts.js';
 
-export default {...base,name:'Astra · Civil Engineering',basis:'pictures',inMap:true,
+export default {...base,name:'Custom · Civil Engineering',basis:'pictures',inMap:true,
   focus:[480,-600,5,0.24,1.34,35],neighbourhood:()=>import('./engineering.js'),
   build(k,C,b,L) {
     // Split the long range at the taller central bay to avoid intersecting roofs.

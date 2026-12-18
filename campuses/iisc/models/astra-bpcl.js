@@ -1,6 +1,6 @@
 import base from './bpcl.js';
 
-export default {...base,name:'Astra · BPCL Hostel',basis:'pictures',inMap:true,
+export default {...base,name:'Custom · BPCL Hostel',basis:'pictures',inMap:true,
   neighbourhood:()=>import('./sarvam-area.js'),
   focus:[-197,-373,3.5,3.03,1.25,26],
   build(k,C,b,L) {

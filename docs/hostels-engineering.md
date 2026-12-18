@@ -1,6 +1,6 @@
 # Hostels and engineering studies
 
-[Open B Block](http://127.0.0.1:8777/models.html?collection=Astra&m=astra-nhc2&v=area&d=full) · [Open Aryabhata](http://127.0.0.1:8777/models.html?collection=Astra&m=astra-aryabhatta&v=area&d=full) · [Open EE, CSA, Civil and CDS](http://127.0.0.1:8777/models.html?collection=Astra&m=astra-ee&v=area&d=full)
+[Open B Block](http://127.0.0.1:8777/models.html?collection=Custom&m=astra-nhc2&v=area&d=full) · [Open Aryabhata](http://127.0.0.1:8777/models.html?collection=Custom&m=astra-aryabhatta&v=area&d=full) · [Open EE, CSA, Civil and CDS](http://127.0.0.1:8777/models.html?collection=Custom&m=astra-ee&v=area&d=full)
 
 Use the camera menu to visit individual entrances. Open **Sources & notes** for the relevant photo links and assumptions. **Original** retains the earlier model. The image links below point to their hosts. No third-party photos are bundled.
 
@@ -25,7 +25,7 @@ Image-search descriptions and the earlier project observations informed this pas
 
 ## CSA entrance revision
 
-[Approach](http://127.0.0.1:8777/models.html?collection=Astra&m=astra-csa&v=focus&d=full) · [Materials side](http://127.0.0.1:8777/models.html?collection=Astra&m=astra-csa&v=frontage&d=full) · [Lobby](http://127.0.0.1:8777/models.html?collection=Astra&m=astra-csa&v=porch&d=full) · [Civil side](http://127.0.0.1:8777/models.html?collection=Astra&m=astra-csa&v=corner&d=full) · [Both entrances](http://127.0.0.1:8777/models.html?collection=Astra&m=astra-csa&v=junction&d=full)
+[Approach](http://127.0.0.1:8777/models.html?collection=Custom&m=astra-csa&v=focus&d=full) · [Materials side](http://127.0.0.1:8777/models.html?collection=Custom&m=astra-csa&v=frontage&d=full) · [Lobby](http://127.0.0.1:8777/models.html?collection=Custom&m=astra-csa&v=porch&d=full) · [Civil side](http://127.0.0.1:8777/models.html?collection=Custom&m=astra-csa&v=corner&d=full) · [Both entrances](http://127.0.0.1:8777/models.html?collection=Custom&m=astra-csa&v=junction&d=full)
 
 ![CSA entrance from the four camera positions](csa-entrance.jpg)
 
@@ -35,7 +35,7 @@ The [department plans](https://www.csa.iisc.ac.in/contact-us/reaching-csa/csa-ma
 
 ## CDS and SERC
 
-[Bridge](http://127.0.0.1:8777/models.html?collection=Astra&m=astra-serc&v=focus&d=full) · [Rounded stair](http://127.0.0.1:8777/models.html?collection=Astra&m=astra-serc&v=tower&d=full) · [Lawn](http://127.0.0.1:8777/models.html?collection=Astra&m=astra-serc&v=lawn&d=full) · [South wing](http://127.0.0.1:8777/models.html?collection=Astra&m=astra-serc&v=south&d=full)
+[Bridge](http://127.0.0.1:8777/models.html?collection=Custom&m=astra-serc&v=focus&d=full) · [Rounded stair](http://127.0.0.1:8777/models.html?collection=Custom&m=astra-serc&v=tower&d=full) · [Lawn](http://127.0.0.1:8777/models.html?collection=Custom&m=astra-serc&v=lawn&d=full) · [South wing](http://127.0.0.1:8777/models.html?collection=Custom&m=astra-serc&v=south&d=full)
 
 ![CDS and SERC from four angles](cds-exterior.jpg)
 

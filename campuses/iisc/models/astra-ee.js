@@ -42,4 +42,4 @@ function build(k,C,b,local){
     for(let i=0;i<5;i++) k.sphere(x+Math.cos(i*1.25)*1.7,v+Math.sin(i*1.25)*1.7,4.6+i*.45,2.4,i%2?'#55795c':'#7d9658',7,5);
   }
 }
-export default {anchor:[606,-638],focus:[648,-602,4,3.04,1.31,33],inMap:true,neighbourhood:()=>import('./engineering.js'),id:'r8727295',origin:[648.75,-602.1],deg:4.1,name:'Astra · Electrical Engineering',basis:'pictures',build};
+export default {anchor:[606,-638],focus:[648,-602,4,3.04,1.31,33],inMap:true,neighbourhood:()=>import('./engineering.js'),id:'r8727295',origin:[648.75,-602.1],deg:4.1,name:'Custom · Electrical Engineering',basis:'pictures',build};

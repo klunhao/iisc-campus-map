@@ -1,7 +1,7 @@
 import { plainHostel } from './parts.js';
 
 export function apartments(base,east) {
-  return {...base,name:'Astra · '+base.name, inMap:true,
+  return {...base,name:'Custom · '+base.name, inMap:true,
     focus:[...base.origin,7,0.19,1.15,east?51:74],
     neighbourhood:()=>import('./west.js'),
     build(k,C0,b,L) {

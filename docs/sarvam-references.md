@@ -1,6 +1,6 @@
 # Sarvam and the hostel neighbourhood
 
-[Open the neighbourhood locally](http://127.0.0.1:8777/models.html?collection=Astra&m=astra-sarvam&v=area&d=full). Choose a Visit entry in the camera menu for a close-up. Trees use the campus canopy grid and the map's species rules. Turn them off to inspect the roofs. The grid measures cover, so individual trunks and species remain estimates. See [tree sources](tree-references.md).
+[Open the neighbourhood locally](http://127.0.0.1:8777/models.html?collection=Custom&m=astra-sarvam&v=area&d=full). Choose a Visit entry in the camera menu for a close-up. Trees use the campus canopy grid and the map's species rules. Turn them off to inspect the roofs. The grid measures cover, so individual trunks and species remain estimates. See [tree sources](tree-references.md).
 
 ![Offline renders from the eight close-up cameras](sarvam-closeups.jpg)
 

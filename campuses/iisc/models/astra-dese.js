@@ -45,4 +45,4 @@ function build(k,C,b,local){
   for(const spec of [[-26,-2,15,4],[7,-2,29,4],[-17,-27,18,4],[-11,-22,10,2]])
     panels(k,...spec,10.01);
 }
-export default {id:'r9722962',origin:[579.22,-239.9],deg:-88.78,name:'Astra · DESE',basis:'pictures',build};
+export default {id:'r9722962',origin:[579.22,-239.9],deg:-88.78,name:'Custom · DESE',basis:'pictures',build};

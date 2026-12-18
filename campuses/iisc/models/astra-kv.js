@@ -1,7 +1,7 @@
 import base from './kv.js';
 import { plainHostel } from './parts.js';
 
-export default {...base,name:'Astra · Kendriya Vidyalaya IISc',basis:'pictures',inMap:true,
+export default {...base,name:'Custom · Kendriya Vidyalaya IISc',basis:'pictures',inMap:true,
   focus:[-611,-280,3,0.52,0.66,64],neighbourhood:()=>import('./west.js'),
   build(k,C0,b,L) {
     const {C,holes,top}=plainHostel(k,{...C0,hostCream:'#ece8de',hostTrim:'#963f39',hostTile:'#b6785a'},b,L,

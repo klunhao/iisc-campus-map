@@ -38,7 +38,7 @@ function mess(k, C, x, y, letter, roof) {
 export function complex(base, east) {
   const letter = east ? 'B' : 'A';
   const hall = east ? [-296,-225.8] : [-333.8,-218.8];
-  return {...base, name:'Astra · '+letter+' Block & '+letter+' Mess',inMap:true,
+  return {...base, name:'Custom · '+letter+' Block & '+letter+' Mess',inMap:true,
     focus:[...hall,4, east ? -0.45 : 0.4,1.07,40],
     neighbourhood:()=>import('./north.js'),
     build(k,C0,b,L) {
