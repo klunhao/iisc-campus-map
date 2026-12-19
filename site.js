@@ -5,7 +5,7 @@ export const pack = 'iisc';
 // visitor) and shown after the attribution line as "· 1,234 visits". Only the published site
 // counts: not localhost, not dev mode (?changes). Every view counts as the one page, whatever
 // its ?cam= or ?view=. GoatCounter's settings must allow "visitor counts on your website".
-const GOATCOUNTER = '';   // the code name from goatcounter.com: https://<code>.goatcounter.com
+const GOATCOUNTER = 'iisc-campus';   // the code name from goatcounter.com: https://<code>.goatcounter.com
 if (GOATCOUNTER && typeof location !== 'undefined' && location.hostname.endsWith('.github.io')
     && !new URLSearchParams(location.search).has('changes')) {
   const base = `https://${GOATCOUNTER}.goatcounter.com`, page = location.pathname;
