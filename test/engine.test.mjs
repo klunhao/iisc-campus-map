@@ -2,11 +2,13 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {realpathSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
 import {Kit} from 'campus-map-engine/src/world3d/landmarks/kit.js';
 import {strip} from 'campus-map-engine/tools/lib/publish.mjs';
 
 // the engine's three.js: hoisted beside it by npm ci, inside it when it is a linked checkout
-const THREE=createRequire(realpathSync(new URL('../node_modules/campus-map-engine/package.json',import.meta.url)))('three');
+const deps=createRequire(realpathSync(new URL('../node_modules/campus-map-engine/package.json',import.meta.url)));
+const THREE=await import(new URL('three.module.js',pathToFileURL(deps.resolve('three'))));
 
 test('landmark meshes share corners and keep position, normal, colour and pattern',()=>{
   const k=new Kit(THREE);
