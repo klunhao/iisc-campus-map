@@ -46,7 +46,7 @@ function landuse(data, t) {
 }
 
 function paint(data, t) {
-  const { P, list, layer, addRing, addCircle, addSweep, addShape, offsetRing, mix, inPoly, ink, paper, edge, byId } = t;
+  const { P, list, layer, addRing, addCircle, addShape, offsetRing, mix, inPoly, ink, paper, edge, byId } = t;
   const LM = P.landmarksRefiner || {};
   const lib = byId.get(LIB_ID);
   if (lib) {
@@ -63,12 +63,10 @@ function paint(data, t) {
     addRing(slabEdge, offsetRing(aud.footprint, -0.55));
     const audEdge = mix(LM.audStone || P.stone, ink, 0.5);
     addRing(layer(list, { stroke: audEdge, width: edge }), aud.footprint, aud.holes);
-    // the 750-seat hall rises above the low roof: its stone walls, its own white fascia, its shadow
+    // the 750-seat hall rises above the low roof: its own white fascia
     const near = (q) => aud.footprint.some((p) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1.5);
     if ([AUD_HALL[0], AUD_HALL[2], AUD_HALL[4]].every(near)) {
       const hall = offsetRing(AUD_HALL, -1.6);
-      addSweep(layer(list, { fill: ink, fillAlpha: 0.15 }), hall, 3.3, -3.3);
-      addSweep(layer(list, { fill: LM.audStone || P.stone, stroke: audEdge, width: edge }), hall, 0, -1.3);
       addRing(layer(list, { fill: LM.audRoof || P.roofFlat, stroke: LM.audSlab || paper, width: (k) => Math.max(0.6, Math.min(1.1, 1.8 / k)) }), hall);
       addRing(layer(list, { stroke: audEdge, width: edge, minK: 0.8 }), offsetRing(hall, 0.4));
     }
@@ -90,8 +88,8 @@ function paint(data, t) {
 
 // The Main Building from above (ref/landmarks.md §1): one long hipped roof of red Mangalore
 // tiles, its north slope lit and its south slope shaded, the three north-facing pediments, the
-// two cupola turrets either side of the centre bay, and the 46 m tower with its long shadow.
-function mainBuilding(list, b, { P, layer, addRing, addLine, addCircle, addSweep, minRect, mix, ink, paper, thin }) {
+// two cupola turrets either side of the centre bay, and the 46 m tower.
+function mainBuilding(list, b, { P, layer, addRing, addLine, addCircle, minRect, mix, ink, paper, thin }) {
   const LM = P.landmarksRefiner || {};
   const m = minRect(b.footprint); if (!m) return;
   const pt = (u, v) => [m.cx + m.ux * u - m.uy * v, m.cy + m.uy * u + m.ux * v];
@@ -125,7 +123,6 @@ function mainBuilding(list, b, { P, layer, addRing, addLine, addCircle, addSweep
   // the tower: square, on the centre line, about mid-depth of the bar
   const tu = uc, tv = vr + front * 1.2, s = 3.3;
   const sq = (r) => [pt(tu - r, tv - r), pt(tu + r, tv - r), pt(tu + r, tv + r), pt(tu - r, tv + r)];
-  addSweep(layer(list, { fill: ink, fillAlpha: 0.2 }), sq(s), 23, -23);
   addRing(layer(list, { fill: granite, stroke: ink, width: thin(1.2, 0.6) }), sq(s));
   const oct = [];
   for (let i = 0; i < 8; i++) { const a = ((i + 0.5) * Math.PI) / 4; oct.push(pt(tu + Math.cos(a) * s * 0.95, tv + Math.sin(a) * s * 0.95)); }
