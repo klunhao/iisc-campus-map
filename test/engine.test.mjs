@@ -33,5 +33,6 @@ test('landmark meshes share corners and keep position, normal, colour and patter
 test('publishing drops whole-line comments and nothing else',()=>{
   assert.equal(strip("// a\nconst u='http://x'; // kept\n/* b\n * c */\nf(/* d */ 1);\n/* glsl */`x`;"),"const u='http://x'; // kept\nf(/* d */ 1);\n/* glsl */`x`;");
   assert.match(strip('/**\n * @license\n * MIT\n */\nlet a;'),/@license/);
+  for(const same of ['const u=`a\n//example.org/map\n${x?`/*`:1}\n// y\n`;','const r=/[/*]/g, q=a/b;\nlet s="/*";','/* @license MIT */\nlet a;']) assert.equal(strip(same),same);
   assert.equal(strip('let a; /* one\n// two */ let b;'),'let a; /* one\n// two */ let b;');
 });
