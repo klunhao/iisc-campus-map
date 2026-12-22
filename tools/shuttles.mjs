@@ -12,7 +12,10 @@ export function readLines(text) {
     const t = [...line.matchAll(/(\d{1,2})[.:]+(\d\d)\s*([AP])M/g)].map((x) => clock(x[1], x[2], x[3]));
     if (t.length === 4) rows.push([[t[0], t[1]], [t[2], t[3]]]);
   }
-  return { out: rows.map((r) => r[0]), back: rows.map((r) => r[1]) };
+  // "9.55 AM to 10.10 AM (15 Minutes Break)", "(12.20 to 12.50": the hour alone says morning or afternoon
+  const hour = (h, m) => clock(h, m, +h >= 8 && +h < 12 ? 'A' : 'P');
+  const breaks = [...text.matchAll(/(\d{1,2})\.(\d\d)\s*(?:[AP]M)?\s+to\s+(\d{1,2})\.(\d\d)/g)].map((x) => [hour(x[1], x[2]), hour(x[3], x[4])]);
+  return { out: rows.map((r) => r[0]), back: rows.map((r) => r[1]), breaks };
 }
 export function readTimetable() {
   const pages = fs.readFileSync(new URL('transvahan-timings.txt', REF), 'utf8').split('\f').filter((p) => /LINE/.test(p));
@@ -42,7 +45,7 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop()
   const json = {
     name: 'Campus shuttle', about: "Transvahan, IISc's electric rickshaws. Free.", days: [1, 2, 3, 4, 5, 6],
     note: "These are IISc's published times. Breaks may have changed in 2026, so check the board at your stop.",
-    source: { label: "IISc's timetable (PDF)", url: 'https://www.iisc.ac.in/wp-content/uploads/2022/08/Transvahan-timings.pdf' },
+    source: { label: "IISc's published timetable", url: 'https://www.iisc.ac.in/wp-content/uploads/2022/08/Transvahan-timings.pdf' },
     lines: LINES.map(([id, name, colour, from, to, stops, endsOnly]) => ({ id, name, colour, from, to, ...(endsOnly ? { endsOnly } : {}), stops, ...T[id] })),
   };
   // one trip list a line, so a change shows in a diff

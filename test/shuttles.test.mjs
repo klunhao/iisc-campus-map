@@ -12,7 +12,10 @@ const line=id=>tt.lines.find(l=>l.id===id);
 test('every published trip is in the file, exactly as in IISc\'s PDF',()=>{
   const pdf=readTimetable();
   assert.deepEqual(Object.keys(pdf).sort(),tt.lines.map(l=>l.id).sort());
-  for(const l of tt.lines) { assert.deepEqual(l.out,pdf[l.id].out); assert.deepEqual(l.back,pdf[l.id].back); }
+  for(const l of tt.lines) { assert.deepEqual(l.out,pdf[l.id].out); assert.deepEqual(l.back,pdf[l.id].back); assert.deepEqual(l.breaks,pdf[l.id].breaks); }
+  assert.deepEqual(line('red').breaks,[['09:55','10:10'],['12:25','12:55'],['16:10','16:25']]);
+  assert.deepEqual(line('green').breaks,[['10:00','10:15'],['12:30','13:00'],['16:15','16:30']]);
+  assert.deepEqual(line('yellow').breaks,[['10:10','10:25'],['12:20','12:50'],['16:20','16:35']]);
   // the Blue Line as read off the board at Maramma Circle (photo, October 2025)
   const board='8.00 8.20 8.40 9.00 9.20 9.40 10.10 10.30 10.50 11.10 11.30 11.50 12.10 12.55 1.15 1.35 1.55 2.15 2.35 2.55 3.15 3.35 3.55 4.25 4.45 5.05 5.25 5.45 6.05 6.25'.split(' ')
     .map(t=>{const [h,m]=t.split('.');return `${String(+h<8?+h+12:+h).padStart(2,'0')}:${m}`;});
@@ -23,6 +26,10 @@ test('trips run forward through the day, and take 10 to 15 minutes',()=>{
     const took=toMinutes(b)-toMinutes(a); assert.ok(took>=10&&took<=15,`${l.id} ${a}`);
     if(i) assert.ok(toMinutes(a)>=toMinutes(way[i-1][1]),`${l.id} ${a}`);
   });
+});
+test('no shuttle is on the road during a break',()=>{
+  for(const l of tt.lines) for(const [from,to] of l.breaks) for(const [a,b] of [...l.out,...l.back])
+    assert.ok(toMinutes(b)<=toMinutes(from)||toMinutes(a)>=toMinutes(to),`${l.id} ${a} in ${from} to ${to}`);
 });
 test('every stop is a place on the map',()=>{
   const ids=new Set([...data.buildings,...data.pois,...data.areas].map(e=>e.id));

@@ -45,7 +45,8 @@ function claims(data) {
 // tools (src/world3d/landmarks.js): kit() a new toolkit, place(kit, origin, deg, building, name)
 // puts a finished one in the world, localizer(origin, deg) maps campus points into its frame,
 // safely(name, fn) keeps one failing model from taking the others down, colours.
-function build(data, { kit, place, localizer, safely, colours: C }) {
+function build(data, { kit: newKit, place, localizer, safely, colours: C }) {
+  const kit = () => newKit().glass(...GLASS, C?.mainGlass, C?.audGlass, C?.libGlass, C?.libGlassDark);
   for (const def of district) {
     const b = find(data, def);
     if (b) safely(def.name, () => {
@@ -104,5 +105,8 @@ function build(data, { kit, place, localizer, safely, colours: C }) {
     place(k, GYM.origin, 0, null, 'landmark:gymkhana-grounds');
   });
 }
+
+// the window glass of the models (their own colours and the shared parts'): rooms with the light on after dark
+const GLASS = ['#4f5a64', '#314953', '#3b4046', '#3f4c55', '#4a545c', '#4c5862', '#4f6178', '#4f6672', '#56606a', '#6f8f9c'];
 
 export default { claims, build, plan, icons: icon };
