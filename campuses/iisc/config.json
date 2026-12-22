@@ -26,6 +26,7 @@
     "IISc"
   ],
   "photos": "photos.json",
+  "shuttles": "shuttles.json",
   "quick": [
     {
       "label": "Main Building",
