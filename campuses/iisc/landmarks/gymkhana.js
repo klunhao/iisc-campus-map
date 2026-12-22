@@ -214,8 +214,9 @@ function lines(k, rect, name, colour, loc) {
 }
 
 // the same, from above, for the 2D map (plan.landuse in plan.js)
-export function paintGymkhana(data, { list, layer, addRing, addCircle, ink, mix }) {
-  const C = COLOURS;
+export function paintGymkhana(data, { list, layer, addRing, addCircle, ink, mix, dim = (c) => c }) {
+  // the grounds' real colours, quieter to sit in the plan, and dimmed with it in dark mode
+  const C = Object.fromEntries(Object.entries(COLOURS).map(([k, c]) => [k, /^#[0-9a-f]{6}$/i.test(c) ? dim(mix(c, '#dfe4d2', 0.28)) : c]));
   addRing(layer(list, { fill: C.apron }), APRON);
   addRing(layer(list, { fill: C.turfFootball }), TURF.football);
   addRing(layer(list, { fill: C.turfHockey }), TURF.hockey);
