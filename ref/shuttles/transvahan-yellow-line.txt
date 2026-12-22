@@ -1,0 +1,35 @@
+                                    INDIAN INSTITUTE Of SCIENCE
+                                       BANGALORE - 560 012
+
+                               IISC E - Rickshaw Route Timings
+           YELLOW LINE                                YELLOW LINE
+                    TO BIOLOGICAL                             FROM BIOLOGICAL
+TRIPS   FROM CIDR                             TRIPS                             TO CIDR
+                       SCIENCE                                    SCIENCE
+ 1       8:00 AM         8:10 AM                 2                  8:15 AM     8.25 AM
+ 3       8:30 AM         8:40 AM                 4                  8:45 AM     8:55 AM
+ 5       9.00 AM         9.10 AM                 6                  9.15 AM     9:25 AM
+ 7       9:30 AM         9:40 AM                 8                  9:45 AM     9:55 AM
+                                       15 MINUTES BREAK
+ 9      10.00 AM         10.10 AM                                   10.25 AM    10.35 AM
+                                       (10.10 to 10.25 AM)
+ 11     10.40 AM         10:50 AM               12                  10:55 AM    11:05 AM
+ 13     11:10 AM         11:20 AM               14                  11:25 AM    11:35 AM
+ 15     11:40 AM         11:50 AM               16                  11:55 AM    12:05 PM
+                                       30 MINUTES LUNCH
+ 17     12:10 PM         12:20 PM     BREAK (12.20 to 12.50         12:50 PM    1:05 PM
+                                               PM)
+ 19      1:10 PM         1:20 PM                20                  1:25 PM     1:35 PM
+ 21      1:40 PM         1:50 PM                22                  1:55 PM     2:05 PM
+ 23      2:10 PM         2:20 PM                24                  2:25 PM     2:35 PM
+ 25      2:40 PM         2:50 PM                26                  2.55 PM     3:05 PM
+ 27      3:10 PM         3:20 PM                28                  3.25 PM     3.35 PM
+ 29      3:40 PM         3:50 PM                30                  3:55 PM     4.05 PM
+                                       15 MINUTES BREAK
+ 31      4.10 PM         4:20 PM                                    4.35 PM     4.45 PM
+                                        (4.20 to 4.35 PM)
+ 33      4.50 PM         5:00 PM                34                  5.05 PM     5.:15 PM
+ 35      5:20 PM         5.30 PM                36                  5.35 PM     5.45 PM
+ 37      5.50 PM         6.00 PM                38                  6.05 PM     6.15 PM
+ 39      6.20 PM         6.30 PM                40                  6.35 PM     6.45 PM
+

@@ -1,0 +1,229 @@
+                                     INDIAN INSTITUTE Of SCIENCE
+                                        BANGALORE - 560 012
+
+                              IISc E - RICKSHAW ROUTE TIMINGS
+               RED LINE 1                                                  RED LINE 2
+TRIPS   FROM MAIN GATE      TO D GATE                           FROM D GATE        TO MAIN GATE
+  1        8.00 AM           8.15 AM                               8.00 AM             8.15 AM
+  2        8.20 AM           8.35 AM                               8.20 AM             8.35 AM
+  3        8.40 AM           8.55 AM                               8.40 AM             8.55 AM
+  4        9.00 AM           9.15 AM                               9.00 AM             9.15 AM
+  5        9.20 AM           9.35 AM                               9.20 AM             9.35 AM
+  6        9.40 AM           9.55 AM                              9.40 AM              9.55 AM
+                                9.55 AM to 10.10 AM (15 Minutes Break)
+  7        10.10 AM         10.25 AM                              10.10 AM            10.25 AM
+  8        10.30 AM         10.45 AM                              10.30 AM            10.45 AM
+  9        10.50 AM         11.05 AM                              10.50 AM            11.05 AM
+ 10        11.10 AM         11.25 AM                              11.10 AM            11.25 AM
+ 11        11.30 AM          11.45 PM                             11.30 AM            11.45 PM
+ 12        11.50 PM          12.05 PM                             11.50 PM            12.05 PM
+ 13        12.10 PM          12.25 PM                             12.10 PM            12.25 PM
+                            12.25 PM to 12.55 PM( 30 Minutes Lunch Break)
+ 14        12.55 PM           1.10 PM                             12.55 PM             1.10 PM
+ 15         1.15 PM           1.30 PM                              1.15 PM             1.30 PM
+ 16         1.35 PM           1.50 PM                              1.35 PM             1.50 PM
+ 17         1.55 PM           2.10 PM                              1.55 PM             2.10 PM
+ 18         2.15PM            2.30 PM                              2.15PM              2.30 PM
+ 19         2.35 PM           2.50 PM                              2.35 PM             2.50 PM
+ 20         2.55 PM           3.10 PM                              2.55 PM             3.10 PM
+ 21         3.15 PM           3.30 PM                              3.15 PM             3.30 PM
+ 22         3.35 PM           3.50 PM                              3.35 PM             3.50 PM
+ 23         3.55 PM           4.10 PM                              3.55 PM             4.10 PM
+                                 4.10 PM to 4.25 PM (15 Minutes Break)
+ 24         4.25 PM           4.40 PM                              4.25 PM             4.40 PM
+ 25         4.45 PM           5.00 PM                              4.45 PM             5.00 PM
+ 26         5.05 PM           5.20 PM                              5.05 PM             5.20 PM
+ 27         5.25 PM           5.40 PM                              5.25 PM             5.40 PM
+ 28         5.45 PM           6.00 PM                              5.45 PM             6.00 PM
+ 29         6.05 PM           6.20 PM                              6.05 PM             6.20 PM
+ 30         6.25 PM           6.40 PM                              6.25 PM             6.40 PM
+                                               INDIAN INSTITUTE Of SCIENCE
+                                                  BANGALORE - 560 012
+
+                                         IISc E - RICKSHAW ROUTE TIMINGS
+                GREEN LINE 1                                                              GREEN LINE 2
+TRIPS   FROM MAIN GATE       TO RAMAIAH    GATE                            FROM   RAMAIAH  GATE       TO MAIN GATE
+  1        8.05 AM               8.20 AM                                           8.05 AM               8.20 AM
+  2        8.25 AM               8.40 AM                                           8.25 AM               8.40 AM
+  3        8.45 AM               9.00 AM                                           8.45 AM               9.00 AM
+  4        9.05 AM               9.20 AM                                           9.05 AM               9.20 AM
+  5        9.25 AM               9.40 AM                                           9.25 AM               9.40 AM
+  6        9.45 AM               10.00 AM                                         9.45 AM               10.00 AM
+                                           10.00 AM to 10.15 AM (15 Minutes Break)
+  7        10.15 AM              10.30 AM                                         10.15 AM              10.30 AM
+  8        10.35 AM              10.50 AM                                         10.35 AM              10.50 AM
+  9        10.55 AM              11.10 AM                                         10.55 AM              11.10 AM
+ 10        11.15 AM              11.30 AM                                         11.15 AM              11.30 AM
+ 11        11.35 AM              11.50 PM                                         11.35 AM              11.50 PM
+ 12        11.55 PM              12.10 PM                                         11.55 PM              12.10 PM
+ 13        12.15 PM              12.30 PM                                         12.15 PM              12.30 PM
+                                       12.30 PM to 01.00 PM( 30 Minutes Lunch Break)
+ 14         1.00 PM               1.15 PM                                          1.00 PM               1.15 PM
+ 15         1.20 PM               1.35 PM                                          1.20 PM               1.35 PM
+ 16         1.40 PM               1.55 PM                                          1.40 PM               1.55 PM
+ 17         2.00 PM               2.15 PM                                          2.00 PM               2.15 PM
+ 18         2.20 PM               2.35 PM                                          2.20 PM               2.35 PM
+ 19         2.40 PM               2.55 PM                                          2.40 PM               2.55 PM
+ 20         3.00 PM               3.15 PM                                          3.00 PM               3.15 PM
+ 21         3.20 PM               3.35 PM                                          3.20 PM               3.35 PM
+ 22         3.40 PM               3.55 PM                                          3.40 PM               3.55 PM
+ 23         4.00 PM               4.15 PM                                          4.00 PM               4.15 PM
+                                            4.15 PM to 4.30 PM (15 Minutes Break)
+ 24        4.30 PM                4.45 PM                                         4.30 PM                4.45 PM
+ 25         4.50 PM               5.05 PM                                          4.50 PM               5.05 PM
+ 26         5.10 PM               5.25 PM                                          5.10 PM               5.25 PM
+ 27        5.30 PM                5.45 PM                                         5.30 PM                5.45 PM
+ 28         5.50 PM               6.05 PM                                          5.50 PM               6.05 PM
+ 29         6.10 PM               6.25 PM                                          6.10 PM               6.25 PM
+ 30         6.30 PM               6.45 PM                                          6.30 PM               6.45 PM
+                                          INDIAN INSTITUTE Of SCIENCE
+                                             BANGALORE - 560 012
+
+                                  IISc E - RICKSHAW ROUTE TIMINGS
+                   BLUE LINE                                                        BLUE LINE
+TRIPS   FROM MARAMMA CIRCLE    TO D GATE                              FROM D GATE        TO MARAMMA CIRCLE
+  1           8.00 AM           8.15 AM                                   8.00 AM             8.15 AM
+  2           8.20 AM           8.35 AM                                   8.20 AM             8.35 AM
+  3           8.40 AM           8.55 AM                                   8.40 AM             8.55 AM
+  4           9.00 AM           9.15 AM                                   9.00 AM             9.15 AM
+  5           9.20 AM           9.35 AM                                   9.20 AM             9.35 AM
+  6           9.40 AM           9.55 AM                                  9.40 AM              9.55 AM
+  7                                  9.55 AM to 10.10 AM (15 Minutes Break)
+              10.10 AM         10.25 AM                                  10.10 AM            10.25 AM
+ 8            10.30 AM         10.45 AM                                  10.30 AM            10.45 AM
+ 9            10.50 AM         11.05 AM                                  10.50 AM            11.05 AM
+ 10           11.10 AM         11.25 AM                                  11.10 AM            11.25 AM
+ 11           11.30 AM          11.45 PM                                 11.30 AM            11.45 PM
+              11.50 PM          12.05 PM                                 11.50 PM            12.05 PM
+ 12           12.10 PM          12.25 PM                                 12.10 PM            12.25 PM
+ 13                              12.25 PM to 12.55 PM( 30 Minutes Lunch Break)
+ 14           12.55 PM          1.10 PM                                  12.55 PM             1.10 PM
+ 15           1.15 PM           1.30 PM                                   1.15 PM             1.30 PM
+ 16           1.35 PM           1.50 PM                                   1.35 PM             1.50 PM
+ 17           1.55 PM           2.10 PM                                   1.55 PM             2.10 PM
+ 18            2.15PM           2.30 PM                                   2.15PM              2.30 PM
+ 19           2.35 PM           2.50 PM                                   2.35 PM             2.50 PM
+ 20           2.55 PM           3.10 PM                                   2.55 PM             3.10 PM
+ 21           3.15 PM           3.30 PM                                   3.15 PM             3.30 PM
+ 22           3.35 PM           3.50 PM                                   3.35 PM             3.50 PM
+ 23           3.55 PM           4.10 PM                                   3.55 PM             4.10 PM
+ 24                                  4.10 PM to 4.25 PM (15 Minutes Break)
+              4.25 PM           4.40 PM                                   4.25 PM             4.40 PM
+ 25           4.45 PM           5.00 PM                                  4.45 PM              5.00 PM
+ 26           5.05 PM           5.20 PM                                   5.05 PM             5.20 PM
+ 27           5.25 PM           5.40 PM                                   5.25 PM             5.40 PM
+ 28           5.45 PM           6.00 PM                                   5.45 PM             6.00 PM
+ 29           6.05 PM           6.20 PM                                  6.05 PM              6.20 PM
+ 30           6.25 PM           6.40 PM                                   6.25 PM             6.40 PM
+                                                    INDIAN INSTITUTE Of SCIENCE
+                                                       BANGALORE - 560 012
+
+                                             IISc E - RICKSHAW ROUTE TIMINGS
+                    ORANGE LINE                                                                 ORANGE LINE
+TRIPS   FROM PRAKRUTHI UNDERPASS   TO ASHWINI HOSTEL                           FROM ASHWINI HOSTEL   TO PRAKRUTHI UNDERPASS
+  1             8.00 AM                  8.15 AM                                        8.00 AM              8.15 AM
+  2             8.20 AM                  8.35 AM                                        8.20 AM              8.35 AM
+  3             8.40 AM                  8.55 AM                                        8.40 AM              8.55 AM
+  4             9.00 AM                  9.15 AM                                        9.00 AM              9.15 AM
+  5             9.20 AM                  9.35 AM                                        9.20 AM              9.35 AM
+  6             9.40 AM                  9.55 AM                                       9.40 AM               9.55 AM
+  7                                             9.55 AM to 10.10 AM (15 Minutes Break)
+                10.10 AM                10.25 AM                                       10.10 AM             10.25 AM
+  8             10.30 AM                10.45 AM                                       10.30 AM             10.45 AM
+  9             10.50 AM                11.05 AM                                       10.50 AM             11.05 AM
+ 10             11.10 AM                11.25 AM                                       11.10 AM             11.25 AM
+ 11             11.30 AM                11.45 PM                                       11.30 AM             11.45 PM
+                11.50 PM                12.05 PM                                       11.50 PM             12.05 PM
+ 12             12.10 PM                12.25 PM                                       12.10 PM             12.25 PM
+ 13                                          12.25 PM to 12.55 PM( 30 Minutes Lunch Break)
+ 14             12.55 PM                 1.10 PM                                       12.55 PM              1.10 PM
+ 15              1.15 PM                 1.30 PM                                        1.15 PM              1.30 PM
+ 16              1.35 PM                 1.50 PM                                        1.35 PM              1.50 PM
+ 17              1.55 PM                 2.10 PM                                        1.55 PM              2.10 PM
+ 18              2.15PM                  2.30 PM                                        2.15PM               2.30 PM
+ 19              2.35 PM                 2.50 PM                                        2.35 PM              2.50 PM
+ 20              2.55 PM                 3.10 PM                                        2.55 PM              3.10 PM
+ 21              3.15 PM                 3.30 PM                                        3.15 PM              3.30 PM
+ 22              3.35 PM                 3.50 PM                                        3.35 PM              3.50 PM
+ 23              3.55 PM                 4.10 PM                                        3.55 PM              4.10 PM
+ 24                                              4.10 PM to 4.25 PM (15 Minutes Break)
+                4.25 PM                  4.40 PM                                        4.25 PM              4.40 PM
+ 25             4.45 PM                  5.00 PM                                       4.45 PM               5.00 PM
+ 26             5.05 PM                  5.20 PM                                        5.05 PM              5.20 PM
+ 27             5.25 PM                  5.40 PM                                        5.25 PM              5.40 PM
+ 28             5.45 PM                  6.00 PM                                        5.45 PM              6.00 PM
+ 29             6.05 PM                  6.20 PM                                       6.05 PM               6.20 PM
+ 30             6.25 PM                  6.40 PM                                        6.25 PM              6.40 PM
+                                              INDIAN INSTITUTE Of SCIENCE
+                                                 BANGALORE - 560 012
+                                      IISc E - RICKSHAW ROUTE TIMINGS
+                PURPLE LINE                                                             PURPLE LINE
+TRIPS   FROM ATM GATE       TO RAMAIAH GATE                             FROM RAMAIAH GATE           TO ATM GATE
+  1        8.00 AM              8.15 AM                                         8.00 AM               8.15 AM
+  2        8.20 AM              8.35 AM                                         8.20 AM               8.35 AM
+  3        8.40 AM              8.55 AM                                         8.40 AM               8.55 AM
+  4        9.00 AM              9.15 AM                                         9.00 AM               9.15 AM
+  5        9.20 AM              9.35 AM                                         9.20 AM               9.35 AM
+  6        9.40 AM              9.55 AM                                        9.40 AM                9.55 AM
+  7                                      9.55 AM to 10.10 AM (15 Minutes Break)
+           10.10 AM             10.25 AM                                       10.10 AM               10.25 AM
+  8        10.30 AM             10.45 AM                                       10.30 AM               10.45 AM
+  9        10.50 AM             11.05 AM                                       10.50 AM               11.05 AM
+ 10        11.10 AM             11.25 AM                                       11.10 AM               11.25 AM
+ 11        11.30 AM             11.45 PM                                       11.30 AM               11.45 PM
+           11.50 PM             12.05 PM                                       11.50 PM               12.05 PM
+ 12        12.10 PM             12.25 PM                                       12.10 PM               12.25 PM
+ 13                                 12.25 PM to 12.55 PM( 30 Minutes Lunch Break)
+ 14        12.55 PM              1.10 PM                                       12.55 PM                1.10 PM
+ 15         1.15 PM              1.30 PM                                        1.15 PM                1.30 PM
+ 16         1.35 PM              1.50 PM                                        1.35 PM                1.50 PM
+ 17         1.55 PM              2.10 PM                                        1.55 PM                2.10 PM
+ 18         2.15PM               2.30 PM                                        2.15PM                 2.30 PM
+ 19         2.35 PM              2.50 PM                                        2.35 PM                2.50 PM
+ 20         2.55 PM              3.10 PM                                        2.55 PM                3.10 PM
+ 21         3.15 PM              3.30 PM                                        3.15 PM                3.30 PM
+ 22         3.35 PM              3.50 PM                                        3.35 PM                3.50 PM
+ 23         3.55 PM              4.10 PM                                        3.55 PM                4.10 PM
+ 24                                      4.10 PM to 4.25 PM (15 Minutes Break)
+            4.25 PM              4.40 PM                                        4.25 PM                4.40 PM
+ 25        4.45 PM               5.00 PM                                        4.45 PM                5.00 PM
+ 26         5.05 PM              5.20 PM                                        5.05 PM                5.20 PM
+ 27         5.25 PM              5.40 PM                                        5.25 PM                5.40 PM
+ 28         5.45 PM              6.00 PM                                        5.45 PM                6.00 PM
+ 29        6.05 PM               6.20 PM                                        6.05 PM                6.20 PM
+ 30         6.25 PM              6.40 PM                                        6.25 PM                6.40 PM
+                                    INDIAN INSTITUTE Of SCIENCE
+                                       BANGALORE - 560 012
+
+                               IISC E - Rickshaw Route Timings
+           YELLOW LINE                                YELLOW LINE
+                    TO BIOLOGICAL                             FROM BIOLOGICAL
+TRIPS   FROM CIDR                             TRIPS                             TO CIDR
+                       SCIENCE                                    SCIENCE
+ 1       8:00 AM         8:10 AM                 2                  8:15 AM     8.25 AM
+ 3       8:30 AM         8:40 AM                 4                  8:45 AM     8:55 AM
+ 5       9.00 AM         9.10 AM                 6                  9.15 AM     9:25 AM
+ 7       9:30 AM         9:40 AM                 8                  9:45 AM     9:55 AM
+                                       15 MINUTES BREAK
+ 9      10.00 AM         10.10 AM                                   10.25 AM    10.35 AM
+                                       (10.10 to 10.25 AM)
+ 11     10.40 AM         10:50 AM               12                  10:55 AM    11:05 AM
+ 13     11:10 AM         11:20 AM               14                  11:25 AM    11:35 AM
+ 15     11:40 AM         11:50 AM               16                  11:55 AM    12:05 PM
+                                       30 MINUTES LUNCH
+ 17     12:10 PM         12:20 PM     BREAK (12.20 to 12.50         12:50 PM    1:05 PM
+                                               PM)
+ 19      1:10 PM         1:20 PM                20                  1:25 PM     1:35 PM
+ 21      1:40 PM         1:50 PM                22                  1:55 PM     2:05 PM
+ 23      2:10 PM         2:20 PM                24                  2:25 PM     2:35 PM
+ 25      2:40 PM         2:50 PM                26                  2.55 PM     3:05 PM
+ 27      3:10 PM         3:20 PM                28                  3.25 PM     3.35 PM
+ 29      3:40 PM         3:50 PM                30                  3:55 PM     4.05 PM
+                                       15 MINUTES BREAK
+ 31      4.10 PM         4:20 PM                                    4.35 PM     4.45 PM
+                                        (4.20 to 4.35 PM)
+ 33      4.50 PM         5:00 PM                34                  5.05 PM     5.:15 PM
+ 35      5:20 PM         5.30 PM                36                  5.35 PM     5.45 PM
+ 37      5.50 PM         6.00 PM                38                  6.05 PM     6.15 PM
+ 39      6.20 PM         6.30 PM                40                  6.35 PM     6.45 PM
+

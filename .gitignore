@@ -7,5 +7,6 @@ ref/*
 !ref/landmarks.md
 !ref/maps.md
 !ref/models.md
+!ref/shuttles/
 # iisc-plain borrows iisc's built data (README)
 campuses/iisc-plain/campus.json
