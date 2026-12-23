@@ -7,6 +7,7 @@ Each release is a git tag `v<version>`. The code's own changes are in [campus-ma
 - A new look, the signboard: plain panels, the 2D map as a printed plan, dark mode, calmer nights (engine 0.5.0).
 - The painted look the map had before stays, as it was, at `ghibli/`: help, Look, Ghibli (`tools/ghibli.mjs`).
 - Where you are, live, and walking directions to any place, step by step.
+- Explore at street level: first or third person, on foot, by bicycle or on a skateboard, with a minimap.
 - Shuttle times: all six Transvahan lines.
 - Departments as listed now, old names in search, city bus stops, ATMs by bank.
 
