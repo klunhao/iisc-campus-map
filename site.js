@@ -30,7 +30,7 @@ if (GOATCOUNTER && typeof location !== 'undefined' && location.hostname.endsWith
 // Two looks: the map as it is now, and the painted one it had before ("Ghibli": the earlier site,
 // frozen, at ghibli/; tools/ghibli.mjs). The help's settings switch between them, keeping the view,
 // the place and the time in the address. Only where both are published, not on a dev server.
-if (typeof document !== 'undefined') {
+if (typeof document !== 'undefined' && location.hostname.endsWith('.github.io')) {
   const old = /\/ghibli\/(index\.html)?$/.test(location.pathname);
   const root = new URL(old ? '../' : './', location.href);
   const go = (ghibli) => {
