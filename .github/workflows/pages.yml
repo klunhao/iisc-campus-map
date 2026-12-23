@@ -26,6 +26,8 @@ jobs:
       - run: npm test
       - name: Assemble the site
         run: npx campus-site _site
+      - name: Add the earlier look (ghibli/)
+        run: node tools/ghibli.mjs _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -19,7 +19,7 @@
     "check": "campus validate iisc && campus check iisc && campus validate iisc-osm && campus check iisc-osm",
     "serve": "campus-serve",
     "shot": "campus-shot",
-    "site": "campus-site"
+    "site": "campus-site && node tools/ghibli.mjs"
   },
   "dependencies": {
     "campus-map-engine": "file:vendor/campus-map-engine-0.5.0.tgz"

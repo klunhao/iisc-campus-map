@@ -28,7 +28,8 @@ The code that draws the map is [campus-map-engine](https://github.com/klunhao/ca
 | --- | --- |
 | `campuses/iisc/` | the IISc pack: `config.json` (name, links, feedback form), `style.json` (look), `overrides.json` (hand-checked fixes, each with a source), `photos.json` and `photos/`, `landmarks/` (the hand-made landmark models), `data.mjs` (what only IISc knows about its data), `raw/` (OSM), `campus.json` (built) |
 | `campuses/iisc-plain/` | IISc's data with an empty style (no landmark models, colours or tuning): the engine's default look, to see what the style adds. Copy `campuses/iisc/campus.json` in, then open `?pack=iisc-plain` |
-| `site.js` | the campus this site opens on |
+| `site.js` | the campus this site opens on, the visit counter, the switch between looks |
+| `tools/ghibli.mjs` | publishes the earlier, painted look at `ghibli/`, built from the last commit that had it |
 | `manifest.webmanifest`, `icons/` | the installed app's name and icons (`npx campus-pwa`) |
 
 [Tree species by location, visual references and modelling assumptions](docs/tree-references.md)

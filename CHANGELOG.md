@@ -2,6 +2,13 @@
 
 Each release is a git tag `v<version>`. The code's own changes are in [campus-map-engine's changelog](https://github.com/klunhao/campus-map-engine/blob/main/CHANGELOG.md).
 
+## Unreleased
+
+- A new look, the signboard: plain panels, the 2D map as a printed plan, dark mode, calmer nights (engine 0.5.0).
+- The painted look the map had before stays, as it was, at `ghibli/`: help, Look, Ghibli (`tools/ghibli.mjs`).
+- Shuttle times: all six Transvahan lines.
+- Departments as listed now, old names in search, city bus stops, ATMs by bank.
+
 ## 0.4.0 (2026-12-02)
 
 **This repo is now IISc's part only.** The code that draws the map moved to [campus-map-engine](https://github.com/klunhao/campus-map-engine), which makes maps of any campus; this repo keeps the IISc pack (`campuses/iisc/`), the app's name and icons, and pins the engine (v0.4.0). The site, its address and an installed app stay the same.

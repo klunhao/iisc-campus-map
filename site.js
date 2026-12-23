@@ -26,3 +26,41 @@ if (GOATCOUNTER && typeof location !== 'undefined' && location.hostname.endsWith
     put(20);
   }).catch(() => {});
 }
+
+// Two looks: the map as it is now, and the painted one it had before ("Ghibli": the earlier site,
+// frozen, at ghibli/; tools/ghibli.mjs). The help's settings switch between them, keeping the view,
+// the place and the time in the address. Only where both are published, not on a dev server.
+if (typeof document !== 'undefined') {
+  const old = /\/ghibli\/(index\.html)?$/.test(location.pathname);
+  const root = new URL(old ? '../' : './', location.href);
+  const go = (ghibli) => {
+    if (ghibli === old) return;
+    const to = new URL(ghibli ? 'ghibli/' : './', root);
+    to.search = location.search; to.searchParams.delete('rel'); to.hash = location.hash;
+    window.top.location.assign(to.href);               // (the comparison map is in a frame)
+  };
+  const add = (prefs) => {
+    const label = document.createElement('span'), segs = document.createElement('div');
+    label.className = 'detail-label'; label.id = 'look-label'; label.textContent = 'Look';
+    segs.className = 'segs'; segs.setAttribute('role', 'group'); segs.setAttribute('aria-labelledby', 'look-label');
+    for (const [name, ghibli] of [['Signboard', false], ['Ghibli', true]]) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'seg'; b.textContent = name;
+      b.setAttribute('aria-pressed', String(ghibli === old));
+      b.onclick = () => go(ghibli);
+      segs.append(b);
+    }
+    if (!old) { prefs.prepend(label, segs); return; }
+    const row = document.createElement('div');         // (the old panel wraps: keep the two on one line)
+    row.style.cssText = 'display:flex;flex:1 0 100%;align-items:center;justify-content:space-between';
+    row.append(label, segs); prefs.append(row);
+  };
+  const both = old ? Promise.resolve(true) : fetch(new URL('ghibli/version.json', root)).then((r) => r.ok, () => false);
+  both.then((ok) => {
+    if (!ok) return;
+    const find = () => { const p = document.querySelector('.help .prefs'); if (p) add(p); return !!p; };
+    if (find()) return;
+    const seen = new MutationObserver(() => { if (find()) seen.disconnect(); });
+    seen.observe(document.documentElement, { childList: true, subtree: true });
+  });
+}
